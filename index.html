@@ -2712,26 +2712,7 @@ function getVipInfoByTurn(turn) {
         if (turn >= VIP_LEVELS[i].minTurn) cur = VIP_LEVELS[i];
     }
     return cur;
-}
 
-function getUserLimitTier(uObj) {
-    const wkTurn = calcEffectiveTurnover(uObj);
-    const vip = getVipInfoByTurn(wkTurn);
-    const totalIn = Number(uObj.totalIn || 0);
-    if (vip.lv >= 7 && totalIn >= 500000) return 3;
-    if (vip.lv >= 4 && totalIn >= 50000) return 2;
-    return 1;
-}
-
-async function checkWeeklyAutoPayout(u) {
-    if (!u || (typeof ADMIN_USER !== 'undefined' && u === ADMIN_USER) || !db[u]) return;
-    const uObj = db[u];
-    const curWk = getTaiwanWeekKey();
-    if (!uObj.weekKey) {
-        uObj.weekKey = curWk;
-        uObj.weekTurnover = calcEffectiveTurnover(uObj);
-        return;
-    }
     if (uObj.weekKey === curWk) return;
 
     const lastTurn = Number(uObj.weekTurnover || 0);
@@ -2797,29 +2778,7 @@ function syncVipAndChipUI() {
     // 1. 更新大廳與開打房間頂部無小貼圖純稱號流光銘牌
     const titleStr = vip.name + ' · ' + curUser;
     ['lobby', 'game'].forEach(prefix => {
-        const box = document.getElementById(prefix + '-vip-badge');
-        const txt = document.getElementById(prefix + '-vip-text');
-        if (box && txt) {
-            txt.textContent = titleStr;
-            box.classList.remove('vip-tier-2', 'vip-tier-3');
-            if (vip.tier === 2) box.classList.add('vip-tier-2');
-            if (vip.tier === 3) box.classList.add('vip-tier-3');
-        }
-    });
 
-    // 2. 主桌、多桌、好路全同步 8 顆皇家立體滑動籌碼（一屏顯示 5～6 顆）
-    const chipClassMap = { 1:'chip-c-1', 5:'chip-c-5', 10:'chip-c-10', 50:'chip-c-50', 100:'chip-c-100', 500:'chip-c-500', 1000:'chip-c-1k', 5000:'chip-c-5k', 10000:'chip-c-10k', 20000:'chip-c-20k', 50000:'chip-c-50k', 100000:'chip-c-100k' };
-    const fmtChip = v => v >= 1000 ? (v / 1000) + 'K' : String(v);
-    if (!lim.chips.includes(curChip)) curChip = lim.chips[3] || 50;
-
-    const syncKey = tierId + '_' + curChip + '_' + document.querySelectorAll('.chip-bar').length;
-    if (syncKey !== _lastVipSyncKey) {
-        _lastVipSyncKey = syncKey;
-        document.querySelectorAll('.chip-bar').forEach(rack => {
-            rack.classList.add('chip-rack-scroll');
-            rack.innerHTML = lim.chips.map(val =>
-                `<button class="chip-btn ${chipClassMap[val] || 'chip-c-50'} ${curChip === val ? 'active' : ''}" onclick="selChip(${val}, this)">${fmtChip(val)}</button>`
-            ).join('');
         });
     }
 
@@ -2970,7 +2929,197 @@ if (typeof confirmBets === 'function') {
     };
 }
 
+/* 完整修復 VIP 尊榮中心、遊戲規則與動態限紅彈窗 HTML */
+window.openVipModal = function() {
+    if (!curUser || !db[curUser]) return;
+    const uObj = db[curUser];
+    const wkTurn = calcEffectiveTurnover(uObj);
+    const vip = getVipInfoByTurn(wkTurn);
+    const nextVip = VIP_LEVELS.find(v => v.lv === vip.lv + 1);
+    const tierId = getUserLimitTier(uObj);
+    const lim = LIMIT_TIERS[tierId];
+    const totalIn = Number(uObj.totalIn || 0);
+
+    let pct = 100, nextHint = '已達最高尊榮殿堂級別！';
+    if (nextVip) {
+        pct = Math.min(100, Math.round((wkTurn / nextVip.minTurn) * 100));
+        nextHint = '距離「' + nextVip.name + '」還差 ' + (nextVip.minTurn - wkTurn).toLocaleString() + ' 有效流水';
+    }
+
+    const rowsHtml = VIP_LEVELS.map(v => {
+        const isCur = v.lv === vip.lv;
+        const limTxt = v.tier === 1 ? '50-5K' : (v.tier === 2 ? '50-50K(入5萬)' : '50-100K(入50萬)');
+        return '<tr style="' + (isCur ? 'background:rgba(245,158,11,0.22);font-weight:900;' : '') + '">' +
+            '<td style="color:#fde047;">' + v.name + (isCur ? '(目前)' : '') + '</td>' +
+            '<td>' + (v.minTurn === 0 ? '開戶即享' : (v.minTurn / 10000) + '萬') + '</td>' +
+            '<td style="color:#4ade80;">' + (v.promo === 0 ? '—' : '+' + v.promo.toLocaleString()) + '</td>' +
+            '<td>' + (v.rebate * 100).toFixed(2) + '%</td>' +
+            '<td>' + limTxt + '</td></tr>';
+    }).join('');
+
+    document.getElementById('vip-modal-body').innerHTML =
+        '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:10px;margin-bottom:10px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                '<span style="font-size:0.95rem;font-weight:900;color:#fde047;">' + vip.name + '</span>' +
+                '<span style="font-size:0.72rem;color:#38bdf8;font-weight:700;">當前限紅：' + lim.main.at(0) + ' - ' + lim.main.at(1) + '</span>' +
+            '</div>' +
+            '<div style="font-size:0.74rem;color:#cbd5e1;margin-top:6px;">本週有效流水：<b style="color:#fff;">' + wkTurn.toLocaleString() + '</b> ｜ 累計總入分：<b style="color:#4ade80;">' + totalIn.toLocaleString() + '</b></div>' +
+            '<div class="vip-progress-bg"><div class="vip-progress-fill" style="width:' + pct + '%"></div></div>' +
+            '<div style="font-size:0.68rem;color:#fbbf24;">' + nextHint + '</div>' +
+        '</div>' +
+        '<div style="font-size:0.68rem;color:#94a3b8;line-height:1.5;margin-bottom:6px;">' +
+            '• 每週日 00:00 自動結算上週返水與達標升級獎金並匯入遊戲帳戶（不計入總入分）。<br>' +
+            '• 單週跳階只領最高達成階級禮金，每階終身限領一次；最低下注一律 50 起跳。' +
+        '</div>' +
+        '<table class="vip-rule-tbl"><thead><tr><th>尊榮稱號</th><th>週流水門檻</th><th>升級禮金</th><th>週返水</th><th>解鎖限紅</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+    document.getElementById('vip-modal').style.display = 'flex';
+};
+
+window.openRulesModal = function() {
+    document.getElementById('rules-modal-body').innerHTML =
+        '<div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:8px 10px;margin-bottom:8px;">' +
+            '<div style="color:#fde047;font-weight:900;margin-bottom:4px;">一、基本勝負與點數計算</div>' +
+            '• 使用 8 副撲克牌（共 416 張），A 計 1 點，2～9 依牌面計點，10、J、Q、K 均計 0 點。<br>' +
+            '• 雙方各發 2 張牌（依標準百家樂補牌例牌最多補至 3 張），總點數取個位數，最接近 <b>9 點</b>者獲勝；點數相同則為<b>和局</b>（莊、閒下注退回本金）。' +
+        '</div>' +
+        '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:8px 10px;margin-bottom:8px;">' +
+            '<div style="color:#38bdf8;font-weight:900;margin-bottom:4px;">二、國際標準與免傭賠率說明</div>' +
+            '• <b>標準模式</b>：閒贏 <b>1 : 1</b>、莊贏 <b>1 : 0.95</b>（抽水 5%）、和局 <b>1 : 8</b>。<br>' +
+            '• <b>免傭模式</b>：莊贏一律 <b>1 : 1</b>（免抽水），若莊家以 <b>6 點</b>勝出則賠率為 <b>1 : 0.5</b>。<br>' +
+            '• <b>邊注玩法</b>：莊對 / 閒對（前兩張同點數）<b>1 : 11</b>；幸運六（莊家 6 點勝出）兩張牌 <b>1 : 12</b>、三張牌 <b>1 : 20</b>。' +
+        '</div>' +
+        '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:8px 10px;margin-bottom:8px;">' +
+            '<div style="color:#4ade80;font-weight:900;margin-bottom:4px;">三、限紅解鎖與有效流水規範</div>' +
+            '• 全場單注最低固定 <b>50</b> 起跳；1 階限紅（50-5,000）、2 階限紅（50-50,000，需達鑽石貴賓且總入分滿 5 萬）、3 階限紅（50-100,000，需達皇冠公爵且總入分滿 50 萬）。<br>' +
+            '• <b>有效流水計算</b>：和局退本與同局雙向對壓金額不計入有效流水；每週日 00:00 自動結算派發上週返水與達標禮金（不列入總入分）。' +
+        '</div>' +
+        '<div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.45);border-radius:8px;padding:8px 10px;">' +
+            '<div style="color:#fca5a5;font-weight:900;margin-bottom:4px;">四、開分保證金、週日對帳與最終同意條款</div>' +
+            '• <b>開分保證金</b>：單次或累計開分<b>超過 10,000 點</b>者，須先繳納 <b>50% 保證金</b>，否則不得再次入分，且一律須於 <b>每週日 00:00 前</b> 完成結帳。<br>' +
+            '• <b>對帳交收時限</b>：玩家本週淨輸須於 <b>每週日 00:00 前</b> 全額付款結清；玩家本週淨贏則由平台於 <b>每週一 00:00 前</b> 完成全額出款結帳。<br>' +
+            '• <b>大額當面交收</b>：單次交收金額<b>超過 10 萬（含以上）</b>者，為保障雙方帳戶安全、避免銀行風控鎖戶，<b>一律採當面交收辦理</b>。<br>' +
+            '• <b>信用鐵律</b>：全場嚴禁賒帳、分期或跑帳。<br>' +
+            '• <b style="color:#fde047;">最終協議聲明：凡於本平台進行下注，即表示完全同意以上所有規章與交收條款；後續如有任何糾紛或爭議，一律以黑峰殿堂系統紀錄與管理方最終判定為準。</b>' +
+        '</div>';
+    document.getElementById('rules-modal').style.display = 'flex';
+};
+
+window.openLimitsModal = function() {
+    const uObj = (curUser && db[curUser]) ? db[curUser] : { totalIn: 0, logs: new Array() };
+    const vip = getVipInfoByTurn(calcEffectiveTurnover(uObj));
+    const tierId = getUserLimitTier(uObj);
+    const lim = LIMIT_TIERS[tierId];
+    document.getElementById('info-modal-title').textContent = '限紅與國際賠率';
+    document.getElementById('info-modal-body').innerHTML =
+        '<div style="background:rgba(245,158,11,0.15);border:1px solid #f59e0b;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px;">' +
+            '<div style="font-size:0.78rem;color:#fde047;font-weight:900;">當前等級：' + vip.name + '</div>' +
+            '<div style="font-size:1.35rem;font-weight:900;color:#fff;margin-top:2px;">' + lim.main.at(0) + ' - ' + lim.main.at(1) + '</div>' +
+        '</div>' +
+        '<table class="vip-rule-tbl"><thead><tr><th>投注項目</th><th>賠率</th><th>當前等級限紅</th></tr></thead><tbody>' +
+            '<tr><td>莊贏（標準 / 免傭）</td><td>1:0.95 / 1:1</td><td>' + lim.main.at(0) + ' - ' + lim.main.at(1) + '</td></tr>' +
+            '<tr><td>閒贏</td><td>1 : 1</td><td>' + lim.main.at(0) + ' - ' + lim.main.at(1) + '</td></tr>' +
+            '<tr><td>和局</td><td>1 : 8</td><td>' + lim.tie.at(0) + ' - ' + lim.tie.at(1) + '</td></tr>' +
+            '<tr><td>莊對 / 閒對</td><td>1 : 11</td><td>' + lim.pair.at(0) + ' - ' + lim.pair.at(1) + '</td></tr>' +
+            '<tr><td>幸運六（2張 / 3張）</td><td>1:12 / 1:20</td><td>' + lim.s6.at(0) + ' - ' + lim.s6.at(1) + '</td></tr>' +
+        '</tbody></table>';
+    document.getElementById('info-modal').style.display = 'flex';
+};
+
+/* 莊問路 / 閒問路點擊鎖定預覽 4 秒不被每秒重繪洗掉 */
+let _askLockUntil = 0;
+if (typeof askRoad === 'function') {
+    const _origAskRoad = askRoad;
+    window.askRoad = function() {
+        _askLockUntil = Date.now() + 4000;
+        return _origAskRoad.apply(this, arguments);
+    };
+}
+if (typeof renderRoads === 'function') {
+    const _origRenderRoads = renderRoads;
+    window.renderRoads = function() {
+        if (Date.now() < _askLockUntil) return;
+        return _origRenderRoads.apply(this, arguments);
+    };
+}
+
+/* 登入後自動喚醒背景音樂播放 */
+function forceResumeBgm() {
+    if (typeof bgmOn !== 'undefined' && !bgmOn) return;
+    try {
+        if (typeof ytPlayer !== 'undefined' && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(80);
+            ytPlayer.playVideo();
+        }
+        document.querySelectorAll('audio').forEach(a => {
+            if (a.paused) a.play().catch(() => {});
+        });
+    } catch (e) {}
+}
+document.addEventListener('pointerdown', () => {
+    if (typeof curUser !== 'undefined' && curUser) forceResumeBgm();
+}, { passive: true });
+
+/* 零遲鈍登入：按下登入同一毫秒同步直達 VVIP 大廳與喚醒音樂 */
+if (typeof handleLogin === 'function') {
+    const _origHandleLogin = handleLogin;
+    window.handleLogin = async function() {
+        forceResumeBgm();
+        await _origHandleLogin.apply(this, arguments);
+        if (typeof curUser !== 'undefined' && curUser) {
+            if (typeof openLobby === 'function') openLobby();
+            syncVipAndChipUI();
+            forceResumeBgm();
+            await checkWeeklyAutoPayout(curUser);
+        }
+    };
+}
+
+/* 經典百家 / 多桌廳 在白框內 50% 平均撐滿 + 帝王流光特效 + 狀態列防跑位 */
+(function upgradeLobbyTabsSafe() {
+    const st = document.createElement('style');
+    st.textContent =
+        '#bal-display, #bet-display, #pnl-display {' +
+            'display: inline-block; max-width: 72px; overflow: hidden;' +
+            'text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;' +
+            'font-size: 0.72rem !important; font-variant-numeric: tabular-nums;' +
+        '}' +
+        '.vip-lobby-tab-btn {' +
+            'flex: 1 1 50% !important; text-align: center !important;' +
+            'padding: 6px 4px !important; font-size: 0.78rem !important; font-weight: 900 !important;' +
+            'letter-spacing: 1.5px !important; border-radius: 7px !important;' +
+            'position: relative; overflow: hidden; transition: all 0.25s ease !important;' +
+            'white-space: nowrap !important;' +
+        '}' +
+        '.vip-lobby-tab-btn::after {' +
+            'content: ""; position: absolute; top: 0; left: 0; width: 35%; height: 100%;' +
+            'background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);' +
+            'animation: vipFoilSweep 4.2s ease-in-out infinite; pointer-events: none;' +
+        '}';
+    document.head.appendChild(st);
+
+    setInterval(() => {
+        const btns = Array.from(document.querySelectorAll('#lobby-modal button')).filter(b => {
+            const t = (b.textContent || '').trim();
+            return t === '經典百家' || t === '多桌廳';
+        });
+        if (btns.length === 2) {
+            const box = btns.at(0).parentElement;
+            if (box) {
+                box.style.display = 'flex';
+                box.style.flex = '1 1 auto';
+                box.style.gap = '6px';
+                box.style.marginRight = '8px';
+            }
+            const commBtn = Array.from(document.querySelectorAll('#lobby-modal button')).find(b => (b.textContent || '').includes('免傭'));
+            if (commBtn) commBtn.style.flex = '0 0 auto';
+            btns.forEach(b => b.classList.add('vip-lobby-tab-btn'));
+        }
+    }, 500);
+})();
+
 let _lastPayoutCheckWk = '';
+let _lastCloudSyncTs = 0;
 setInterval(() => {
     if (typeof curUser !== 'undefined' && curUser && db[curUser]) {
         syncVipAndChipUI();
@@ -2978,22 +3127,12 @@ setInterval(() => {
         if (_lastPayoutCheckWk !== curUser + '_' + wk) {
             _lastPayoutCheckWk = curUser + '_' + wk;
             checkWeeklyAutoPayout(curUser);
+        } else if (Date.now() - _lastCloudSyncTs > 3000) {
+            _lastCloudSyncTs = Date.now();
+            syncCloudUserNow(curUser);
         }
     }
 }, 800);
-/* 登入後自動停在 VVIP 大廳（不直接入桌） */
-let _lobbyBootedUser = '';
-setInterval(() => {
-    if (typeof curUser !== 'undefined' && curUser && _lobbyBootedUser !== curUser) {
-        const am = document.getElementById('auth-modal');
-        if (!am || am.style.display === 'none') {
-            _lobbyBootedUser = curUser;
-            if (typeof openLobby === 'function') openLobby();
-        }
-    } else if (!curUser) {
-        _lobbyBootedUser = '';
-    }
-}, 200);
 </script>
 </body>
 </html>
