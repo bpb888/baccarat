@@ -2410,7 +2410,10 @@ if (winEl) winEl.innerText = '0';
     setInterval(() => {
         if (curUser && document.getElementById('lobby-modal').style.display === 'flex') openLobby();
     }, 450);
-}
+}    
+</script>
+    <script>
+window.onerror = function(msg, url, line) { alert('報錯行號: 第 ' + line + ' 行\n原因: ' + msg); };
 </script>
 </body>
 </html>
