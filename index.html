@@ -1909,7 +1909,7 @@ function openReportDay(dateStr) {
     document.getElementById('info-modal-title').innerText = dateStr + ' 下注詳情';
     const list = dayObj.items.slice().reverse();
     const rows = list.map((it, i) => {
-        const netCol = it.net >= 0 ? '#4ade80' : '#f87171';
+                const netCol = it.net > 0 ? '#4ade80' : (it.net === 0 ? '#ffffff' : '#f87171');
         const netStr = it.net > 0 ? ('+' + it.net.toFixed(2)) : it.net.toFixed(2);
         const gameNo = it.gameNo || ('261220' + String(it.origIdx + 1).padStart(6, '0'));
         return '<tr style="border-bottom:1px solid rgba(255,255,255,0.08);cursor:pointer;" onclick="openReportRound(' + it.origIdx + ')">' +
@@ -1963,7 +1963,7 @@ function openReportRound(origIdx) {
     const detailRows = Object.entries(it.betMap || {}).filter(([,v]) => v > 0).map(([k, v]) => {
         const [nm, od] = sideNames[k] || [k, '-'];
         const winAmt = (it.sideNet && it.sideNet[k] !== undefined) ? it.sideNet[k] : it.net;
-        const c = winAmt >= 0 ? '#4ade80' : '#f87171';
+                const c = winAmt > 0 ? '#4ade80' : (winAmt === 0 ? '#ffffff' : '#f87171');
         return '<tr style="border-bottom:1px solid rgba(255,255,255,0.08);">' +
             '<td style="padding:9px 6px;text-align:center;">' + nm + '</td>' +
             '<td style="padding:9px 6px;text-align:center;color:#cbd5e1;">' + od + '</td>' +
@@ -1971,7 +1971,7 @@ function openReportRound(origIdx) {
             '<td style="padding:9px 6px;text-align:center;font-weight:900;color:' + c + ';">' + (winAmt > 0 ? ('+' + winAmt.toFixed(2)) : winAmt.toFixed(2)) + '</td>' +
         '</tr>';
     }).join('');
-    const nCol = it.net >= 0 ? '#4ade80' : '#f87171';
+        const nCol = it.net > 0 ? '#4ade80' : (it.net === 0 ? '#ffffff' : '#f87171');
     document.getElementById('info-modal-body').innerHTML =
         '<button class="nav-btn gold-outline" style="margin-bottom:8px;" onclick="openReportDay(\'' + (it.date || new Date().toISOString().slice(0,10)) + '\')">‹ 返回當日列表</button>' +
         '<div style="background:radial-gradient(circle,#1e293b,#090d16);border:1px solid rgba(234,179,8,0.45);border-radius:10px;padding:14px 10px;margin-bottom:10px;text-align:center;">' +
