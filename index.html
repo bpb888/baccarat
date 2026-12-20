@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>黑峰娛樂 VIP 殿堂百家樂</title>
+    <title>黑峰娛樂 BLACK PEAK · IMPERIAL BACCARAT</title>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
         :root {
             --bg-dark: #060911;
-            --panel-bg: #0f172a;
             --gold: #eab308;
             --gold-light: #fde047;
             --player: #38bdf8;
@@ -22,63 +21,113 @@
             height: 100dvh; width: 100vw; overflow: hidden;
             display: flex; flex-direction: column;
         }
-        button { cursor: pointer; font-family: inherit; border: none; outline: none; }
+        button { cursor: pointer; font-family: inherit; border: none; outline: none; transition: transform 0.1s; }
         button:active { transform: scale(0.96); }
+
         #login-screen {
             position: fixed; inset: 0; z-index: 9999;
-            background: radial-gradient(circle at top, #1e293b 0%, #050811 85%);
+            background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090e1a 55%, #04060c 100%);
             display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+            overflow: hidden;
         }
+        .gold-particles span {
+            position: absolute; width: 4px; height: 4px; border-radius: 50%;
+            background: #fde047; box-shadow: 0 0 8px #eab308; opacity: 0.75;
+            animation: floatDot 6s infinite ease-in-out;
+        }
+        .gold-particles span:nth-child(1) { top: 15%; left: 45%; animation-delay: 0s; }
+        .gold-particles span:nth-child(2) { top: 24%; right: 15%; animation-delay: 1.2s; }
+        .gold-particles span:nth-child(3) { top: 70%; left: 12%; animation-delay: 2.1s; }
+        .gold-particles span:nth-child(4) { bottom: 11%; right: 24%; animation-delay: 0.8s; }
+        .gold-particles span:nth-child(5) { top: 44%; left: 8%; animation-delay: 3s; }
+        .gold-particles span:nth-child(6) { bottom: 26%; left: 32%; animation-delay: 1.8s; }
+        @keyframes floatDot { 0%,100% { transform: translateY(0) scale(1); opacity: 0.35; } 50% { transform: translateY(-14px) scale(1.3); opacity: 1; } }
         .login-box {
-            width: 100%; max-width: 340px; background: rgba(15, 23, 42, 0.94);
-            border: 1px solid rgba(234, 179, 8, 0.55); border-radius: 16px;
-            padding: 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.9);
-            display: flex; flex-direction: column; gap: 12px;
+            position: relative; width: 100%; max-width: 330px;
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(9, 13, 22, 0.98));
+            border: 1.5px solid rgba(234, 179, 8, 0.75); border-radius: 18px;
+            padding: 26px 20px;
+            box-shadow: 0 0 32px rgba(234, 179, 8, 0.24), inset 0 0 18px rgba(234, 179, 8, 0.08), 0 24px 50px rgba(0,0,0,0.92);
+            display: flex; flex-direction: column; gap: 13px;
         }
         .login-input {
-            width: 100%; background: #090d16; border: 1px solid rgba(234, 179, 8, 0.35);
-            color: #fff; padding: 11px 12px; border-radius: 8px; font-size: 0.95rem;
+            width: 100%; background: #eef2f6; border: 1.5px solid rgba(234, 179, 8, 0.55);
+            color: #0f172a; font-weight: 800; padding: 11px 13px; border-radius: 9px; font-size: 0.95rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.18);
         }
         .gold-btn {
-            background: linear-gradient(180deg, #fde047 0%, #ca8a04 100%);
-            color: #090d16; font-weight: 900; padding: 11px; border-radius: 8px; font-size: 0.95rem;
+            background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+            color: #090d16; font-weight: 900; padding: 11px; border-radius: 9px; font-size: 0.92rem;
+            box-shadow: 0 4px 14px rgba(234, 179, 8, 0.4);
         }
+        .reg-btn {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            color: #f8fafc; font-weight: 900; padding: 11px; border-radius: 9px; font-size: 0.92rem;
+            border: 1px solid rgba(148, 163, 184, 0.38);
+        }
+
+        /* 2. 頂部尊爵導覽列（左返回圓框、中雙層金框廳名、右倒數圓圈＋三條線） */
         .top-nav {
-            height: 42px; background: linear-gradient(180deg, #111827, #090d16);
-            border-bottom: 1px solid rgba(234, 179, 8, 0.35);
+            height: 44px; background: linear-gradient(180deg, #101624, #070b14);
             display: flex; align-items: center; justify-content: space-between;
-            padding: 0 6px; flex-shrink: 0; gap: 4px;
+            padding: 0 10px; flex-shrink: 0;
         }
-        .nav-btn {
-            background: rgba(30, 41, 59, 0.88); color: #f8fafc;
-            border: 1px solid rgba(255,255,255,0.16); border-radius: 6px;
-            padding: 4px 7px; font-size: 0.68rem; font-weight: 800; white-space: nowrap;
+        .circle-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(234, 179, 8, 0.65);
+            color: #fde047; font-size: 0.9rem; font-weight: 900;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .gold-outline { border-color: rgba(234, 179, 8, 0.55); color: var(--gold-light); }
+        .timer-ring {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(9, 13, 22, 0.95); border: 2px solid #22c55e;
+            color: #4ade80; font-size: 0.82rem; font-weight: 900;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+        }
+        .hall-pill {
+            display: flex; align-items: center; gap: 6px;
+            background: linear-gradient(180deg, #182236, #0d1422);
+            border: 1.5px solid rgba(234, 179, 8, 0.65);
+            box-shadow: inset 0 0 0 1px rgba(253, 224, 71, 0.18), 0 2px 8px rgba(0,0,0,0.75);
+            border-radius: 999px; padding: 4px 14px; font-size: 0.78rem; font-weight: 900;
+        }
+        /* 3. 頂部牌盒預覽列（已開正面牌＋未開黑峰暗牌） */
         .hist-strip {
-            height: 36px; background: #0b1120;
-            border-bottom: 1px solid rgba(234, 179, 8, 0.35);
-            display: flex; align-items: center; gap: 4px; padding: 3px 6px;
+            height: 44px; background: #0a0f1c;
+            border-top: 1px solid rgba(234, 179, 8, 0.35);
+            border-bottom: 1px solid rgba(234, 179, 8, 0.55);
+            display: flex; align-items: center; gap: 3px; padding: 3px 6px;
             overflow-x: auto; flex-shrink: 0; scrollbar-width: none;
         }
         .hist-strip::-webkit-scrollbar { display: none; }
-        .hist-chip {
-            min-width: 34px; height: 28px; border-radius: 5px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            font-size: 0.6rem; font-weight: 900; line-height: 1.05; flex-shrink: 0;
+        .strip-card-open {
+            width: 28px; height: 36px; background: #fff; border-radius: 3px;
+            padding: 1px 2px; display: flex; flex-direction: column; justify-content: space-between;
+            font-weight: 900; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.8);
         }
+        .strip-card-back {
+            width: 28px; height: 36px; background: linear-gradient(135deg, #161d2e, #080b12);
+            border: 1px solid #ca8a04; border-radius: 3px;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            padding: 2px 1px; flex-shrink: 0;
+        }
+        .card-seq-tag {
+            background: #15803d; color: #fff; font-size: 0.44rem; font-weight: 900;
+            padding: 0 2px; border-radius: 2px; line-height: 1.1;
+        }
+
+        /* 4. 發牌檯（黃線切齊已使用/倒數＋斜放牌靴＋雙金框暗牌卡槽） */
         .stage-wrap {
             position: relative;
-            background: radial-gradient(ellipse at center, #162238 0%, #090e1a 100%);
-            border-top: 1px solid rgba(234, 179, 8, 0.55);
-            border-bottom: 1px solid rgba(234, 179, 8, 0.55);
-            display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
-            padding: 2px 6px 4px 6px; margin: 4px 0 4px 0;
+            background: radial-gradient(ellipse at center, #141e33 0%, #070b14 100%);
+            border-bottom: 1px solid rgba(234, 179, 8, 0.45);
+            display: flex; flex-direction: column; padding: 2px 6px 6px 6px;
             flex-shrink: 0; overflow: visible;
         }
         .status-pill {
-            background: rgba(9, 13, 22, 0.95);
-            border: 1px solid var(--gold); color: var(--gold-light);
+            background: rgba(9, 13, 22, 0.96);
+            border: 1.5px solid #22c55e; color: #4ade80;
             border-radius: 999px; font-weight: 900;
             box-shadow: 0 2px 8px rgba(0,0,0,0.85);
         }
@@ -88,75 +137,117 @@
             border-radius: 4px; display: flex; align-items: center; justify-content: center;
             box-shadow: 0 3px 8px rgba(0,0,0,0.85);
         }
-        .shoe-top-card {
-            font-family: 'Noto Serif TC', serif; font-size: 0.68rem; font-weight: 900;
-            color: #fde047; letter-spacing: 1px;
+        .shoe-top-card { font-family: 'Noto Serif TC', serif; font-size: 0.68rem; font-weight: 900; color: #fde047; letter-spacing: 1px; }
+        .arm-arena { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: -4px; gap: 6px; }
+        .hand-title { font-size: 0.8rem; font-weight: 900; letter-spacing: 0.5px; }
+        .slots-row { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 58px; }
+        .card-slot-third {
+            width: 48px; height: 36px; border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.35);
+            display: flex; align-items: center; justify-content: center;
         }
-        .arm-arena {
-            display: flex; flex-direction: row; justify-content: space-between; align-items: center;
-            width: 100%; padding: 0 2px; margin: -5px 0 0 0; gap: 4px;
+        .card-slot-main {
+            width: 38px; height: 54px; border-radius: 5px;
+            border: 1.5px solid rgba(234, 179, 8, 0.72);
+            box-shadow: inset 0 0 0 1px rgba(253, 224, 71, 0.22);
+            background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;
         }
-        .hand-title { font-size: 0.78rem; font-weight: 900; letter-spacing: 0.5px; }
-        .cards-box {
-            display: flex; flex-direction: row; align-items: center; justify-content: space-evenly;
-            min-height: 54px; background: rgba(0,0,0,0.34);
-            border: 1px solid rgba(255,255,255,0.08); border-radius: 7px; padding: 2px;
+        .arena-card-back {
+            width: 32px; height: 48px; border-radius: 3px;
+            background: repeating-linear-gradient(45deg, #161d2e, #161d2e 3px, #0d121d 3px, #0d121d 6px);
+            border: 1px solid #eab308; display: flex; flex-direction: column;
+            align-items: center; justify-content: space-between; padding: 2px 1px 6px 1px;
         }
-        .playing-card {
-            width: 34px; height: 48px; background: #fff; border-radius: 4px;
+        .arena-card-front {
+            width: 34px; height: 50px; background: #fff; border-radius: 4px;
             padding: 2px 3px; display: flex; flex-direction: column; justify-content: space-between;
-            font-weight: 900; font-size: 0.78rem; box-shadow: 0 2px 6px rgba(0,0,0,0.75);
-            animation: cardPop 0.25s ease-out;
+            font-weight: 900; font-size: 0.82rem; box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+            animation: cardFlip 0.28s ease-out;
         }
-        .playing-card.sideways {
-            width: 46px; height: 33px; flex-direction: row; align-items: center; padding: 2px 4px;
+        .arena-card-front.sideways {
+            width: 46px; height: 34px; flex-direction: row; align-items: center; padding: 2px 4px;
         }
-        @keyframes cardPop { from { transform: scale(0.75) translateY(-8px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+        @keyframes cardFlip { 0% { transform: scaleX(0.1); } 100% { transform: scaleX(1); } }
         .limit-bar {
-            height: 26px; background: #0c1322;
-            border-top: 1px solid rgba(234, 179, 8, 0.45);
-            border-bottom: 1px solid rgba(234, 179, 8, 0.35);
+            height: 28px; background: #0a0f1c;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
             display: flex; align-items: center; justify-content: space-between;
-            padding: 0 8px; font-size: 0.68rem; flex-shrink: 0;
+            padding: 0 10px; font-size: 0.72rem; flex-shrink: 0;
         }
+        /* 5. 六區奢華下注區（上排：閒對/幸運6/莊對；下排：閒/和/莊）+ 中獎閃爍 3 下燈光特效 */
         .bet-grid {
-            display: grid; grid-template-columns: 1fr 0.82fr 1fr; grid-template-rows: 1fr 0.62fr;
-            gap: 4px; padding: 4px 6px; height: 110px; flex-shrink: 0; background: #060911;
+            display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 0.78fr 1fr;
+            gap: 6px; padding: 6px 8px; height: 148px; flex-shrink: 0; background: #060911;
         }
         .bet-zone {
-            position: relative; border-radius: 8px; display: flex; flex-direction: column;
+            position: relative; border-radius: 10px; display: flex; flex-direction: column;
             align-items: center; justify-content: center; font-weight: 900;
-            border: 1px solid rgba(255,255,255,0.16);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.18), 0 4px 10px rgba(0,0,0,0.7);
+            transition: transform 0.1s, box-shadow 0.15s;
         }
-        .bz-player { grid-row: 1 / 2; grid-column: 1 / 2; background: linear-gradient(180deg, #1e3a8a, #172554); border-color: #3b82f6; color: #38bdf8; }
-        .bz-tie    { grid-row: 1 / 2; grid-column: 2 / 3; background: linear-gradient(180deg, #14532d, #052e16); border-color: #22c55e; color: #4ade80; }
-        .bz-banker { grid-row: 1 / 2; grid-column: 3 / 4; background: linear-gradient(180deg, #7f1d1d, #450a0a); border-color: #ef4444; color: #f87171; }
-        .bz-ppair  { grid-row: 2 / 3; grid-column: 1 / 2; background: rgba(30, 58, 138, 0.55); border-color: rgba(59, 130, 246, 0.6); color: #93c5fd; }
-        .bz-bpair  { grid-row: 2 / 3; grid-column: 3 / 4; background: rgba(127, 29, 29, 0.55); border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; }
-        .bz-middle-info {
-            grid-row: 2 / 3; grid-column: 2 / 3; display: flex; align-items: center; justify-content: center;
-            font-size: 0.64rem; color: #94a3b8; text-align: center;
-        }
+        .bet-zone:active { transform: scale(0.97); }
+        .bz-ppair  { background: linear-gradient(180deg, #1b2436, #111724); border: 1.5px solid #475569; color: #60a5fa; }
+        .bz-lucky6 { background: linear-gradient(180deg, #1f2430, #12161f); border: 1.5px solid #64748b; color: #fde047; }
+        .bz-bpair  { background: linear-gradient(180deg, #1b2436, #111724); border: 1.5px solid #475569; color: #f87171; }
+        .bz-player { background: linear-gradient(180deg, #172f6e, #0f1f4d); border: 1.5px solid #3b82f6; color: #60a5fa; }
+        .bz-tie    { background: linear-gradient(180deg, #11472c, #082b19); border: 1.5px solid #22c55e; color: #4ade80; }
+        .bz-banker { background: linear-gradient(180deg, #5e1922, #380d13); border: 1.5px solid #ef4444; color: #f87171; }
+
+        /* 開牌中獎燈光閃爍 3 下特效（支援多區同時閃爍） */
+        @keyframes winFlashBlue { 0%,100% { box-shadow: none; } 50% { background: #2563eb; border-color: #93c5fd; box-shadow: 0 0 22px #3b82f6, inset 0 0 14px #bfdbfe; } }
+        @keyframes winFlashRed  { 0%,100% { box-shadow: none; } 50% { background: #dc2626; border-color: #fca5a5; box-shadow: 0 0 22px #ef4444, inset 0 0 14px #fecaca; } }
+        @keyframes winFlashGreen{ 0%,100% { box-shadow: none; } 50% { background: #16a34a; border-color: #86efac; box-shadow: 0 0 22px #22c55e, inset 0 0 14px #bbf7d0; } }
+        @keyframes winFlashGold { 0%,100% { box-shadow: none; } 50% { background: #ca8a04; border-color: #fef08a; box-shadow: 0 0 22px #eab308, inset 0 0 14px #fef9c3; } }
+        .win-glow-blue  { animation: winFlashBlue 0.45s ease-in-out 3; }
+        .win-glow-red   { animation: winFlashRed 0.45s ease-in-out 3; }
+        .win-glow-green { animation: winFlashGreen 0.45s ease-in-out 3; }
+        .win-glow-gold  { animation: winFlashGold 0.45s ease-in-out 3; }
+
         .chip-badge {
-            position: absolute; top: 3px; right: 4px; background: #facc15; color: #090d16;
-            font-size: 0.64rem; font-weight: 900; padding: 0 5px; border-radius: 999px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.85);
+            position: absolute; top: 4px; right: 5px; background: #facc15; color: #090d16;
+            font-size: 0.66rem; font-weight: 900; padding: 0 6px; border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.9);
         }
         .chip-badge.pend { background: #38bdf8; }
+
+        /* 6. 籌碼列（1~50 立體雙圈圓形籌碼 + 100~5000 尊爵方形籌碼） */
         .chip-bar {
-            height: 44px; background: #0b1120; border-top: 1px solid rgba(255,255,255,0.1);
+            height: 46px; background: #090d16;
             display: flex; align-items: center; justify-content: space-between;
-            padding: 0 6px; gap: 3px; flex-shrink: 0;
+            padding: 0 8px; gap: 4px; flex-shrink: 0;
         }
-        .chip-btn {
-            width: 34px; height: 34px; border-radius: 50%; font-size: 0.62rem; font-weight: 900;
-            color: #fff; border: 2px dashed rgba(255,255,255,0.68);
+        .chip-round {
+            width: 36px; height: 36px; border-radius: 50%; font-size: 0.68rem; font-weight: 900;
+            color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+            border: 2.5px dashed rgba(255,255,255,0.88);
+            box-shadow: inset 0 0 0 2.5px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.4), 0 3px 6px rgba(0,0,0,0.85);
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .chip-btn.active { transform: translateY(-4px) scale(1.08); box-shadow: 0 0 10px #fde047; border-color: #fde047; }
+        .chip-rect {
+            height: 28px; min-width: 40px; padding: 0 5px; border-radius: 6px;
+            font-size: 0.68rem; font-weight: 900; color: #fff;
+            border: 1.5px solid rgba(255,255,255,0.55);
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), 0 3px 6px rgba(0,0,0,0.85);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .chip-active { transform: translateY(-4px) scale(1.08); border-color: #fde047 !important; box-shadow: 0 0 12px #fde047 !important; }
+
+        /* 7. 餘額／下注／輸贏與金色最新好路按鈕列 */
+        .stat-bar {
+            height: 36px; background: #0c1220; border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 8px; font-size: 0.74rem; font-weight: 800; flex-shrink: 0;
+        }
+        .goodroad-pill-btn {
+            background: linear-gradient(180deg, #facc15, #ca8a04); color: #090d16;
+            font-weight: 900; font-size: 0.74rem; padding: 5px 10px; border-radius: 7px;
+            display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(234,179,8,0.45);
+        }
+
+        /* 8. 路單區（正圓珠盤路 + 圈內帶點數大路 + 下三路） */
         .road-section {
             flex: 1; min-height: 0; background: #fff; display: grid;
-            grid-template-columns: 36% 64%; border-top: 1px solid var(--gold);
+            grid-template-columns: 34% 66%; border-top: 1px solid #cbd5e1;
         }
         .bead-grid {
             display: grid; grid-template-rows: repeat(6, 1fr); grid-template-columns: repeat(6, 1fr);
@@ -173,51 +264,60 @@
             border-right: 1px solid #cbd5e1;
         }
         .sub-road-grid:last-child { border-right: none; }
-
         .rc {
             border-right: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9;
             display: flex; align-items: center; justify-content: center; position: relative;
         }
         .bead-dot {
-            width: 82%; height: 82%; border-radius: 50%; color: #fff;
+            width: 78%; aspect-ratio: 1 / 1; max-height: 82%; border-radius: 50%; color: #fff;
             font-size: 0.56rem; font-weight: 900; display: flex; align-items: center; justify-content: center;
         }
         .bg-B { background: #dc2626; } .bg-P { background: #2563eb; } .bg-T { background: #16a34a; }
-        .ring-big { width: 82%; height: 82%; border-radius: 50%; border: 2px solid; position: relative; }
-        .c-B { border-color: #dc2626; } .c-P { border-color: #2563eb; }
-        .tie-slash { position: absolute; width: 110%; height: 1.5px; background: #16a34a; transform: rotate(-45deg); }
+        .ring-big {
+            width: 82%; aspect-ratio: 1 / 1; max-height: 86%; border-radius: 50%; border: 1.6px solid;
+            position: relative; display: flex; align-items: center; justify-content: center;
+            font-size: 0.52rem; font-weight: 900; line-height: 1;
+        }
+        .c-B { border-color: #dc2626; color: #dc2626; } .c-P { border-color: #2563eb; color: #2563eb; }
+        .tie-slash { position: absolute; width: 115%; height: 1.5px; background: #16a34a; transform: rotate(-45deg); }
         .pair-dot-b { position: absolute; top: -1px; left: -1px; width: 4px; height: 4px; border-radius: 50%; background: #dc2626; }
         .pair-dot-p { position: absolute; bottom: -1px; right: -1px; width: 4px; height: 4px; border-radius: 50%; background: #2563eb; }
-        .eye-dot { width: 72%; height: 72%; border-radius: 50%; border: 1.5px solid; }
-        .small-dot { width: 65%; height: 65%; border-radius: 50%; }
+        .eye-dot { width: 72%; aspect-ratio: 1 / 1; max-height: 76%; border-radius: 50%; border: 1.5px solid; }
+        .small-dot { width: 65%; aspect-ratio: 1 / 1; max-height: 70%; border-radius: 50%; }
         .roach-slash { width: 80%; height: 1.5px; transform: rotate(-45deg); }
-        .bottom-nav {
-            height: 36px; background: #090d16; border-top: 1px solid rgba(234, 179, 8, 0.4);
-            display: grid; grid-template-columns: repeat(4, 1fr); flex-shrink: 0;
+
+        /* 9. 最底部統計與莊問路／閒問路列 */
+        .ask-bar {
+            height: 30px; background: #f8fafc; border-top: 1px solid #cbd5e1; color: #0f172a;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 6px; font-size: 0.66rem; font-weight: 900; flex-shrink: 0;
         }
-        .bnav-btn {
-            background: transparent; color: #cbd5e1; font-size: 0.72rem; font-weight: 800;
-            border-right: 1px solid rgba(255,255,255,0.08);
+        .ask-pill {
+            display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px;
+            color: #fff; font-size: 0.64rem; font-weight: 900;
         }
-        .drawer-mask { position: fixed; inset: 0; z-index: 800; background: rgba(0,0,0,0.75); display: none; }
+
+        /* 10. 側邊選單、彈窗、多桌廳與勾叉懸浮按鈕 */
+        .drawer-mask { position: fixed; inset: 0; z-index: 800; background: rgba(0,0,0,0.75); display: none; justify-content: flex-end; }
         .drawer-panel {
-            width: 240px; height: 100%; background: #0f172a; border-right: 1px solid rgba(234,179,8,0.45);
-            padding: 16px 12px; display: flex; flex-direction: column; gap: 10px;
+            width: 245px; height: 100%; background: #0f172a; border-left: 1px solid rgba(234,179,8,0.45);
+            padding: 16px 12px; display: flex; flex-direction: column; gap: 9px;
         }
         .drawer-item {
-            background: rgba(30,41,59,0.75); border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(30,41,59,0.78); border: 1px solid rgba(255,255,255,0.1);
             border-radius: 8px; padding: 10px 12px; color: #f8fafc; font-size: 0.82rem; font-weight: 800;
             display: flex; justify-content: space-between; align-items: center;
         }
         .modal-mask { position: fixed; inset: 0; z-index: 500; background: rgba(5, 8, 17, 0.97); display: none; flex-direction: column; }
-        .lobby-grid-classic {
-            display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, 1fr);
-            gap: 6px; padding: 6px; flex: 1; min-height: 0;
+        .nav-btn {
+            background: rgba(30, 41, 59, 0.9); color: #f8fafc;
+            border: 1px solid rgba(255,255,255,0.16); border-radius: 6px;
+            padding: 4px 8px; font-size: 0.7rem; font-weight: 800; white-space: nowrap;
         }
-        .lobby-card {
-            background: #111827; border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 8px;
-            display: flex; flex-direction: column; overflow: hidden;
-        }
+        .gold-outline { border-color: rgba(234, 179, 8, 0.65); color: var(--gold-light); }
+        .lobby-grid-classic { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, 1fr); gap: 6px; padding: 6px; flex: 1; min-height: 0; }
+        .lobby-list-scroll { display: flex; flex-direction: column; gap: 6px; padding: 6px 6px 24px 6px; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .lobby-card { background: #111827; border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
         .lobby-card-head { background: #1e293b; padding: 3px 6px; display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 900; }
         .lobby-card-body { flex: 1; display: grid; grid-template-columns: 32% 68%; background: #fff; }
         .lobby-num { background: #0f172a; color: var(--gold-light); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 1rem; }
@@ -235,112 +335,154 @@
     </style>
 </head>
 <body>
-    <!-- 1. 登入畫面 -->
+    <!-- 1. 專屬奢華登入畫面（13:49 原版六角雙峰皇冠 Logo） -->
     <div id="login-screen">
+        <div class="gold-particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="login-box">
-            <div style="text-align:center;">
-                <div style="font-family:'Noto Serif TC',serif;font-size:1.5rem;font-weight:900;color:#fde047;letter-spacing:4px;">黑峰娛樂</div>
-                <div style="font-family:'Cinzel',serif;font-size:0.65rem;color:#94a3b8;letter-spacing:2px;margin-top:2px;">BLACK PEAK VIP BACCARAT</div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                <svg width="70" height="70" viewBox="0 0 100 100" style="filter:drop-shadow(0 4px 14px rgba(234,179,8,0.6));">
+                    <defs>
+                        <linearGradient id="pkGold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="50%" stop-color="#eab308"/>
+                            <stop offset="100%" stop-color="#a16207"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="50,5 91,27 91,73 50,95 9,73 9,27" fill="#090d16" stroke="url(#pkGold)" stroke-width="4.5"/>
+                    <polygon points="50,12 85,31 85,69 50,88 15,69 15,31" fill="none" stroke="rgba(253,224,71,0.38)" stroke-width="1.2"/>
+                    <polygon points="50,20 55,26 50,32 45,26" fill="#fde047"/>
+                    <circle cx="36" cy="29" r="2.2" fill="#fde047"/>
+                    <circle cx="64" cy="29" r="2.2" fill="#fde047"/>
+                    <path d="M22,68 L43,36 L64,68 Z" fill="none" stroke="url(#pkGold)" stroke-width="3.2" stroke-linejoin="round"/>
+                    <path d="M44,68 L61,43 L78,68 Z" fill="rgba(234,179,8,0.18)" stroke="url(#pkGold)" stroke-width="3.2" stroke-linejoin="round"/>
+                    <line x1="20" y1="73" x2="80" y2="73" stroke="url(#pkGold)" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                <div style="font-family:'Noto Serif TC',serif;font-size:1.68rem;font-weight:900;color:#fde047;letter-spacing:6px;text-shadow:0 2px 12px rgba(234,179,8,0.5);margin-top:2px;">黑峰娛樂</div>
+                <div style="font-family:'Cinzel',serif;font-size:0.66rem;color:#cbd5e1;letter-spacing:2.5px;text-align:center;line-height:1.4;">BLACK PEAK · IMPERIAL<br>BACCARAT</div>
             </div>
             <input id="login-user" class="login-input" type="text" placeholder="請輸入會員帳號">
             <input id="login-pass" class="login-input" type="password" placeholder="請輸入登入密碼">
-            <button class="gold-btn" onclick="handleLogin()">會員登入</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+                <button class="gold-btn" onclick="handleLogin()">會員登入</button>
+                <button class="reg-btn" onclick="handleRegister()">立即註冊</button>
+            </div>
         </div>
     </div>
 
-    <!-- 2. 頂部導覽列 -->
+    <!-- 2. 頂部尊爵導覽列（左返回圓框、中雙層金框廳名＋會員、右圓形倒數圈＋三條線） -->
     <div class="top-nav">
-        <div style="display:flex;align-items:center;gap:4px;">
-            <button class="nav-btn" onclick="toggleDrawer(true)">☰</button>
-            <button id="cur-table-btn" class="nav-btn gold-outline" onclick="openLobby('classic')">如意廳 (EB01) ▾</button>
+        <button class="circle-btn" onclick="openLobby('classic')">↩</button>
+        <div class="hall-pill" onclick="openLobby('classic')" style="cursor:pointer;">
+            <span id="cur-table-txt" style="color:#fde047;">如意廳 (EB01)</span>
+            <span style="color:rgba(255,255,255,0.28);">|</span>
+            <span style="color:#cbd5e1;">👤 <b id="ui-username">BOSS</b></span>
         </div>
-        <div style="display:flex;align-items:center;gap:4px;">
-            <span style="font-size:0.68rem;color:#cbd5e1;">👤 <b id="ui-username">BOSS</b></span>
-            <button id="top-admin-btn" class="nav-btn" style="display:none;background:#15803d;border-color:#4ade80;" onclick="openAdmin()">⚙️ 後台</button>
-            <span style="font-size:0.7rem;color:#fde047;font-weight:900;">餘:<span id="ui-balance">0.00</span></span>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div id="top-timer-ring" class="timer-ring">15</div>
+            <button class="circle-btn" onclick="toggleDrawer(true)">☰</button>
         </div>
     </div>
-
-    <!-- 3. 頂部歷史開牌列 -->
+    <!-- 3. 頂部 DG 區塊鏈牌盒預覽列（已開正面牌＋未開黑峰暗牌） -->
     <div id="hist-strip" class="hist-strip"></div>
 
-    <!-- 4. 黑金碳纖發牌檯（已使用與倒數中間切齊黃線＋牌靴朝左下靠右上＋鏡像橫向補牌框） -->
+    <!-- 4. 發牌檯（黃線切齊已使用/倒數＋斜放牌靴＋雙金框暗牌卡槽） -->
     <div class="stage-wrap">
         <div style="position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:22px;font-size:0.7rem;color:#cbd5e1;overflow:visible;">
             <button class="nav-btn gold-outline" style="padding:2px 8px;z-index:2;transform:translateY(6px);" onclick="openFullShoe()">🃏 完整牌靴</button>
             <div style="position:absolute;left:50%;top:-5px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;pointer-events:none;">
                 <div style="font-size:0.56rem;color:#cbd5e1;line-height:1;background:rgba(15,23,42,0.88);padding:1px 6px;border-radius:3px;margin-bottom:5px;white-space:nowrap;">已使用: <b id="used-cards-num" style="color:#fde047;">0</b>/416</div>
-                <span id="stage-status-pill" class="status-pill" style="white-space:nowrap;padding:1px 12px;font-size:0.68rem;line-height:1.3;">下注倒數 15s</span>
+                <span id="stage-status-pill" class="status-pill" style="white-space:nowrap;padding:1px 14px;font-size:0.7rem;line-height:1.3;">下注倒數 15s</span>
             </div>
             <div class="shoe-box-icon" id="shoe-source" style="transform:translate(6px, -10px) rotate(-135deg) scale(0.58);transform-origin:center;margin:-10px 6px -10px 0;flex-shrink:0;z-index:2;"><div class="shoe-top-card">黑峰</div></div>
         </div>
         <div class="arm-arena">
-            <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
-                <div class="hand-title" style="color:#60a5fa;text-align:center;margin-bottom:1px;">閒 PLAYER <b id="p-pts" style="color:#fde047;">0</b></div>
-                <div class="cards-box" id="p-slots"></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;">
+                <div class="hand-title" style="color:#60a5fa;margin-bottom:3px;">閒 PLAYER <b id="p-pts" style="color:#fde047;">0</b></div>
+                <div class="slots-row">
+                    <div id="p-slot-2" class="card-slot-third"></div>
+                    <div id="p-slot-0" class="card-slot-main"></div>
+                    <div id="p-slot-1" class="card-slot-main"></div>
+                </div>
             </div>
-            <div style="width:1px;height:48px;background:rgba(255,255,255,0.22);flex-shrink:0;"></div>
-            <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
-                <div class="hand-title" style="color:#f87171;text-align:center;margin-bottom:1px;">莊 BANKER <b id="b-pts" style="color:#fde047;">0</b></div>
-                <div class="cards-box" id="b-slots"></div>
+            <div style="width:1px;height:56px;background:rgba(255,255,255,0.16);flex-shrink:0;"></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;">
+                <div class="hand-title" style="color:#f87171;margin-bottom:3px;">莊 BANKER <b id="b-pts" style="color:#fde047;">0</b></div>
+                <div class="slots-row">
+                    <div id="b-slot-0" class="card-slot-main"></div>
+                    <div id="b-slot-1" class="card-slot-main"></div>
+                    <div id="b-slot-2" class="card-slot-third"></div>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- 5. 限紅與免傭列 -->
     <div class="limit-bar">
-        <span style="color:#94a3b8;">限紅 <b style="color:#fde047;">50 - 5000</b></span>
-        <span id="round-info-txt" style="color:#cbd5e1;font-weight:800;">第 1 局</span>
-        <button id="comm-btn" class="nav-btn" style="padding:2px 6px;font-size:0.62rem;" onclick="toggleNoCommission()">免傭:關</button>
+        <span style="color:#94a3b8;cursor:pointer;" onclick="openLobby('multi')">限紅 <b style="color:#fde047;">50 - 5000 ▾</b></span>
+        <button id="comm-btn" class="nav-btn" style="padding:2px 8px;font-size:0.66rem;" onclick="toggleNoCommission()">免傭:關</button>
     </div>
 
-    <!-- 6. 下注區塊 -->
+    <!-- 6. 六區奢華下注區（上排：閒對/幸運6/莊對；下排：閒/和/莊） -->
     <div class="bet-grid">
-        <div class="bet-zone bz-player" onclick="stageBet('player')">
-            <span style="font-size:1.15rem;">閒 PLAYER</span>
-            <span style="font-size:0.65rem;color:#cbd5e1;">1 : 1</span>
-            <span id="badge-player" class="chip-badge" style="display:none;">0</span>
-        </div>
-        <div class="bet-zone bz-tie" onclick="stageBet('tie')">
-            <span style="font-size:1.05rem;">和 TIE</span>
-            <span style="font-size:0.65rem;color:#cbd5e1;">1 : 8</span>
-            <span id="badge-tie" class="chip-badge" style="display:none;">0</span>
-        </div>
-        <div class="bet-zone bz-banker" onclick="stageBet('banker')">
-            <span style="font-size:1.15rem;">莊 BANKER</span>
-            <span id="banker-odds-lbl" style="font-size:0.65rem;color:#cbd5e1;">1 : 0.95</span>
-            <span id="badge-banker" class="chip-badge" style="display:none;">0</span>
-        </div>
-        <div class="bet-zone bz-ppair" onclick="stageBet('ppair')">
-            <span style="font-size:0.78rem;">閒對 <small style="color:#cbd5e1;">1:11</small></span>
+        <div id="zone-ppair" class="bet-zone bz-ppair" onclick="stageBet('ppair')">
+            <span style="font-size:0.84rem;">閒對</span>
+            <span style="font-size:0.64rem;color:#94a3b8;margin-top:1px;">1:11</span>
             <span id="badge-ppair" class="chip-badge" style="display:none;">0</span>
         </div>
-        <div class="bz-middle-info" id="total-bet-lbl">本局總押: 0</div>
-        <div class="bet-zone bz-bpair" onclick="stageBet('bpair')">
-            <span style="font-size:0.78rem;">莊對 <small style="color:#cbd5e1;">1:11</small></span>
+        <div id="zone-lucky6" class="bet-zone bz-lucky6" onclick="stageBet('lucky6')">
+            <span style="font-size:0.84rem;">幸運6</span>
+            <span style="font-size:0.64rem;color:#94a3b8;margin-top:1px;">1:12/20</span>
+            <span id="badge-lucky6" class="chip-badge" style="display:none;">0</span>
+        </div>
+        <div id="zone-bpair" class="bet-zone bz-bpair" onclick="stageBet('bpair')">
+            <span style="font-size:0.84rem;">莊對</span>
+            <span style="font-size:0.64rem;color:#94a3b8;margin-top:1px;">1:11</span>
             <span id="badge-bpair" class="chip-badge" style="display:none;">0</span>
         </div>
+        <div id="zone-player" class="bet-zone bz-player" onclick="stageBet('player')">
+            <span style="font-size:1.38rem;">閒</span>
+            <span style="font-size:0.68rem;color:#cbd5e1;margin-top:1px;">1:1</span>
+            <span id="badge-player" class="chip-badge" style="display:none;">0</span>
+        </div>
+        <div id="zone-tie" class="bet-zone bz-tie" onclick="stageBet('tie')">
+            <span style="font-size:1.38rem;">和</span>
+            <span style="font-size:0.68rem;color:#cbd5e1;margin-top:1px;">1:8</span>
+            <span id="badge-tie" class="chip-badge" style="display:none;">0</span>
+        </div>
+        <div id="zone-banker" class="bet-zone bz-banker" onclick="stageBet('banker')">
+            <span style="font-size:1.38rem;">莊</span>
+            <span id="banker-odds-lbl" style="font-size:0.68rem;color:#cbd5e1;margin-top:1px;">1:0.95</span>
+            <span id="badge-banker" class="chip-badge" style="display:none;">0</span>
+        </div>
     </div>
 
-    <!-- 7. 籌碼與確定／取消列 -->
+    <!-- 7. 立體雙圈籌碼(1~50) ＋ 尊爵方形籌碼(100~5000) -->
     <div class="chip-bar">
-        <div style="display:flex;align-items:center;gap:3px;overflow-x:auto;">
-            <button class="chip-btn active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
-            <button class="chip-btn" style="background:#dc2626;" onclick="selectChip(5,this)">5</button>
-            <button class="chip-btn" style="background:#2563eb;" onclick="selectChip(10,this)">10</button>
-            <button class="chip-btn" style="background:#16a34a;" onclick="selectChip(50,this)">50</button>
-            <button class="chip-btn" style="background:#1d4ed8;" onclick="selectChip(100,this)">100</button>
-            <button class="chip-btn" style="background:#7e22ce;" onclick="selectChip(500,this)">500</button>
-            <button class="chip-btn" style="background:#b45309;" onclick="selectChip(1000,this)">1000</button>
-            <button class="chip-btn" style="background:#991b1b;" onclick="selectChip(5000,this)">5000</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
-            <button id="main-confirm-btn" class="nav-btn" style="background:#16a34a;border-color:#4ade80;padding:5px 7px;" onclick="confirmBets()">✓</button>
-            <button class="nav-btn" style="background:#dc2626;border-color:#f87171;padding:5px 7px;" onclick="cancelBets()">✕</button>
-        </div>
+        <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
+        <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
+        <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
+        <button class="chip-round chip-btn" style="background:#059669;" onclick="selectChip(50,this)">50</button>
+        <button class="chip-rect chip-btn" style="background:#2563eb;" onclick="selectChip(100,this)">100</button>
+        <button class="chip-rect chip-btn" style="background:#7c3aed;" onclick="selectChip(500,this)">500</button>
+        <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
+        <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
     </div>
 
-    <!-- 8. 路單區（珠盤路＋DG標準大路＋下三路） -->
+    <!-- 主桌勾叉懸浮確認／取消按鈕 -->
+    <div id="main-float-actions" class="float-actions">
+        <button class="fa-ok" onclick="confirmBets()">✓</button>
+        <button class="fa-no" onclick="cancelBets()">✕</button>
+    </div>
+
+    <!-- 8. 餘額／下注／輸贏與金色最新好路按鈕列 -->
+    <div class="stat-bar">
+        <span>餘額: <b id="ui-balance" style="color:#fde047;">0</b></span>
+        <span>下注: <b id="ui-total-bet" style="color:#38bdf8;">0</b></span>
+        <span>輸贏: <b id="ui-winloss" style="color:#4ade80;">0</b></span>
+        <button class="goodroad-pill-btn" onclick="openGoodRoad()">⚡ 最新好路 <span id="gr-count-badge" style="background:#dc2626;color:#fff;border-radius:999px;padding:0 5px;font-size:0.65rem;">0</span></button>
+    </div>
+
+    <!-- 9. 路單區（正圓珠盤路 + 圈內帶點數大路 + 下三路） -->
     <div class="road-section">
         <div id="bead-road" class="bead-grid"></div>
         <div class="right-roads">
@@ -353,39 +495,52 @@
         </div>
     </div>
 
-    <!-- 9. 底部功能列 -->
-    <div class="bottom-nav">
-        <button class="bnav-btn" onclick="openGoodRoad()">🔥 最新好路</button>
-        <button class="bnav-btn" onclick="openLobby('multi')">🎰 多桌廳</button>
-        <button class="bnav-btn" onclick="openReport()">📊 帳務報表</button>
-        <button class="bnav-btn" onclick="toggleBGM()">🎵 音樂:<span id="bgm-lbl">開</span></button>
+    <!-- 10. 最底部統計與莊問路／閒問路列 -->
+    <div class="ask-bar">
+        <div id="road-stats-txt">莊 <b style="color:#dc2626;">0</b> 閒 <b style="color:#2563eb;">0</b> 和 <b style="color:#16a34a;">0</b> 莊對 <b style="color:#dc2626;">0</b> 閒對 <b style="color:#2563eb;">0</b> 總 <b>0</b></div>
+        <div style="display:flex;align-items:center;gap:4px;">
+            <span class="ask-pill" style="background:#dc2626;">莊問路 <span id="ask-b-icons">○ • /</span></span>
+            <span class="ask-pill" style="background:#2563eb;">閒問路 <span id="ask-p-icons">○ • /</span></span>
+        </div>
     </div>
-    <!-- 10. 側邊設定選單 -->
+    <!-- 11. 三條線側邊功能選單 -->
     <div id="drawer-mask" class="drawer-mask" onclick="toggleDrawer(false)">
         <div class="drawer-panel" onclick="event.stopPropagation()">
-            <div style="text-align:center;padding-bottom:8px;border-bottom:1px solid rgba(234,179,8,0.3);">
-                <div style="font-family:'Noto Serif TC',serif;font-size:1.1rem;font-weight:900;color:#fde047;letter-spacing:3px;">黑峰娛樂</div>
-                <div style="font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:2px;color:#94a3b8;">BLACK PEAK VIP</div>
+            <div style="text-align:center;padding-bottom:10px;border-bottom:1px solid rgba(234,179,8,0.35);">
+                <div style="font-family:'Noto Serif TC',serif;font-size:1.15rem;font-weight:900;color:#fde047;letter-spacing:4px;">黑峰娛樂</div>
+                <div style="font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:2px;color:#94a3b8;">BLACK PEAK IMPERIAL</div>
             </div>
+            <button class="drawer-item" onclick="toggleDrawer(false);openLobby('classic');"><span>🏛️ 經典百家大廳</span><span>›</span></button>
+            <button class="drawer-item" onclick="toggleDrawer(false);openLobby('multi');"><span>🎰 多桌廳同時下注</span><span>›</span></button>
             <button class="drawer-item" onclick="toggleDrawer(false);openReport();"><span>📊 投注帳務報表</span><span>›</span></button>
             <button class="drawer-item" onclick="toggleDrawer(false);openFullShoe();"><span>🃏 檢視完整牌靴</span><span>›</span></button>
+            <button class="drawer-item" onclick="toggleDrawer(false);openRules();"><span>📖 遊戲規則與賠率</span><span>›</span></button>
             <button id="drawer-admin-btn" class="drawer-item" style="display:none;border-color:#4ade80;color:#86efac;" onclick="toggleDrawer(false);openAdmin();"><span>⚙️ 管理者總帳後台</span><span>›</span></button>
-            <button class="drawer-item" onclick="toggleBGM()"><span>🎵 背景音樂切換</span><span id="drawer-bgm-lbl">開</span></button>
+            <button class="drawer-item" onclick="toggleBGM()"><span>🎵 AI 背景音樂</span><span id="drawer-bgm-lbl" style="color:#4ade80;">開</span></button>
             <button class="drawer-item" style="margin-top:auto;border-color:#f87171;color:#fca5a5;" onclick="toggleDrawer(false);logoutUser();"><span>🚪 安全登出帳號</span><span>›</span></button>
         </div>
     </div>
 
-    <!-- 11. 大廳 & 多桌廳彈窗（自帶勾叉懸浮按鈕與底部籌碼列） -->
+    <!-- 12. 大廳 & 多桌廳彈窗（14:19 原版一頁 1～5 廳＋勾叉懸浮按鈕＋立體籌碼列） -->
     <div id="lobby-modal" class="modal-mask">
-        <div class="top-nav">
-            <div style="display:flex;gap:4px;">
+        <div class="top-nav" style="border-bottom:1px solid rgba(234,179,8,0.35);">
+            <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-family:'Noto Serif TC',serif;color:#fde047;font-weight:900;font-size:0.9rem;">🏛️ 黑峰娛樂</span>
+                <button class="nav-btn" onclick="toggleDrawer(true)">⚙️ 設定</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+                <span style="font-size:0.7rem;color:#cbd5e1;">👤 <b id="lb-user">BOSS</b></span>
+                <button id="lb-admin-btn" class="nav-btn" style="display:none;background:#15803d;border-color:#4ade80;" onclick="openAdmin()">⚙️ 後台</button>
+                <span style="font-size:0.72rem;color:#fde047;font-weight:900;">餘:<span id="lb-balance">0.00</span></span>
+                <button class="nav-btn" style="background:#7f1d1d;border-color:#ef4444;" onclick="closeLobby()">✕</button>
+            </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0a0f1c;border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex;gap:6px;">
                 <button id="tab-classic" class="nav-btn gold-outline" onclick="switchLobbyMode('classic')">🏛️ 經典百家</button>
                 <button id="tab-multi" class="nav-btn" onclick="switchLobbyMode('multi')">🎰 多桌廳</button>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:0.7rem;color:#fde047;font-weight:900;">餘:<span id="lb-balance">0.00</span></span>
-                <button class="nav-btn" style="background:#7f1d1d;border-color:#ef4444;" onclick="closeLobby()">✕ 返回</button>
-            </div>
+            <button id="lb-comm-btn" class="nav-btn" onclick="toggleNoCommission()">免傭:關</button>
         </div>
         <div id="lobby-list" class="lobby-grid-classic"></div>
         <div id="lb-float-actions" class="float-actions">
@@ -393,25 +548,23 @@
             <button class="fa-no" onclick="cancelGoodRoadBets()">✕</button>
         </div>
         <div class="chip-bar">
-            <div style="display:flex;align-items:center;gap:3px;overflow-x:auto;">
-                <button class="chip-btn active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
-                <button class="chip-btn" style="background:#dc2626;" onclick="selectChip(5,this)">5</button>
-                <button class="chip-btn" style="background:#2563eb;" onclick="selectChip(10,this)">10</button>
-                <button class="chip-btn" style="background:#16a34a;" onclick="selectChip(50,this)">50</button>
-                <button class="chip-btn" style="background:#1d4ed8;" onclick="selectChip(100,this)">100</button>
-                <button class="chip-btn" style="background:#7e22ce;" onclick="selectChip(500,this)">500</button>
-                <button class="chip-btn" style="background:#b45309;" onclick="selectChip(1000,this)">1000</button>
-                <button class="chip-btn" style="background:#991b1b;" onclick="selectChip(5000,this)">5000</button>
-            </div>
+            <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
+            <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
+            <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
+            <button class="chip-round chip-btn" style="background:#059669;" onclick="selectChip(50,this)">50</button>
+            <button class="chip-rect chip-btn" style="background:#2563eb;" onclick="selectChip(100,this)">100</button>
+            <button class="chip-rect chip-btn" style="background:#7c3aed;" onclick="selectChip(500,this)">500</button>
+            <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
+            <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
         </div>
     </div>
 
-    <!-- 12. 最新好路彈窗（零重繪絲滑版＋勾叉懸浮按鈕） -->
+    <!-- 13. 最新好路彈窗 -->
     <div id="goodroad-modal" class="modal-mask">
-        <div class="top-nav">
-            <span style="color:#fde047;font-weight:900;font-size:0.85rem;">🔥 最新好路專區</span>
+        <div class="top-nav" style="border-bottom:1px solid rgba(234,179,8,0.35);">
+            <span style="color:#fde047;font-weight:900;font-size:0.88rem;">⚡ 最新好路專區</span>
             <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:0.7rem;color:#fde047;font-weight:900;">餘:<span id="gr-balance">0.00</span></span>
+                <span style="font-size:0.72rem;color:#fde047;font-weight:900;">餘:<span id="gr-balance">0.00</span></span>
                 <button class="nav-btn" style="background:#7f1d1d;border-color:#ef4444;" onclick="closeGoodRoad()">✕ 關閉</button>
             </div>
         </div>
@@ -421,28 +574,25 @@
             <button class="fa-no" onclick="cancelGoodRoadBets()">✕</button>
         </div>
         <div class="chip-bar">
-            <div style="display:flex;align-items:center;gap:3px;overflow-x:auto;">
-                <button class="chip-btn active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
-                <button class="chip-btn" style="background:#dc2626;" onclick="selectChip(5,this)">5</button>
-                <button class="chip-btn" style="background:#2563eb;" onclick="selectChip(10,this)">10</button>
-                <button class="chip-btn" style="background:#16a34a;" onclick="selectChip(50,this)">50</button>
-                <button class="chip-btn" style="background:#1d4ed8;" onclick="selectChip(100,this)">100</button>
-                <button class="chip-btn" style="background:#7e22ce;" onclick="selectChip(500,this)">500</button>
-                <button class="chip-btn" style="background:#b45309;" onclick="selectChip(1000,this)">1000</button>
-                <button class="chip-btn" style="background:#991b1b;" onclick="selectChip(5000,this)">5000</button>
-            </div>
+            <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
+            <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
+            <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
+            <button class="chip-round chip-btn" style="background:#059669;" onclick="selectChip(50,this)">50</button>
+            <button class="chip-rect chip-btn" style="background:#2563eb;" onclick="selectChip(100,this)">100</button>
+            <button class="chip-rect chip-btn" style="background:#7c3aed;" onclick="selectChip(500,this)">500</button>
+            <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
+            <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
         </div>
     </div>
 
-    <!-- 13. 帳務報表／完整牌靴／管理者後台通用彈窗 -->
+    <!-- 14. 帳務報表／完整牌靴／遊戲規則／管理者後台彈窗 -->
     <div id="info-modal" class="modal-mask" style="z-index:700;">
-        <div class="top-nav">
-            <span id="info-modal-title" style="color:#fde047;font-weight:900;font-size:0.85rem;">系統資訊</span>
+        <div class="top-nav" style="border-bottom:1px solid rgba(234,179,8,0.35);">
+            <span id="info-modal-title" style="color:#fde047;font-weight:900;font-size:0.86rem;">系統資訊</span>
             <button class="nav-btn" style="background:#7f1d1d;border-color:#ef4444;" onclick="document.getElementById('info-modal').style.display='none'">✕ 關閉</button>
         </div>
         <div id="info-modal-body" style="flex:1;overflow-y:auto;padding:12px;font-size:0.8rem;"></div>
     </div>
-
 <script>
 const cloudUrl = 'https://firebaseio.com';
 const TABLE_NAMES = ['如意廳 (EB01)','發財廳 (EB02)','至尊廳 (EB03)','皇冠廳 (EB04)','尊爵廳 (EB05)','金殿廳 (EB06)','龍騰廳 (EB07)','鳳舞廳 (EB08)','鴻運廳 (EB09)','巔峰廳 (EB10)'];
@@ -460,18 +610,18 @@ let noCommission = false;
 let lobbyMode = 'classic';
 let pending = {};
 let goodRoadPending = {};
-let isSettling = false;
-let lastSettledRound = -1;
+let lastWinLoss = 0;
 let bgmOn = true;
 let audioCtx = null;
 
 const tables = TABLE_NAMES.map((name, idx) => ({
     idx, name,
     history: [],
-    bets: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0 }
+    bets: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, lucky6: 0 }
 }));
 
 function sumObj(o) { return Object.values(o || {}).reduce((a, b) => a + Number(b || 0), 0); }
+
 function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -495,13 +645,12 @@ function playSoftNote(freq, dur = 0.08, vol = 0.05, type = 'triangle') {
 }
 
 function playChipSound() {
-    playSoftNote(1280, 0.045, 0.06, 'sine');
-    setTimeout(() => playSoftNote(1920, 0.04, 0.04, 'triangle'), 22);
+    playSoftNote(1320, 0.045, 0.06, 'sine');
+    setTimeout(() => playSoftNote(1980, 0.04, 0.04, 'triangle'), 22);
 }
 
 function playWinCoinSound() {
-    const notes = [1046.5, 1318.5, 1568, 2093];
-    notes.forEach((f, idx) => {
+    [1046.5, 1318.5, 1568, 2093].forEach((f, idx) => {
         setTimeout(() => playSoftNote(f, 0.16, 0.055, 'sine'), idx * 75);
     });
 }
@@ -515,8 +664,8 @@ setInterval(() => {
         [196, 246.9, 293.7, 369.9, 392, 369.9, 293.7, 246.9],
         [174.6, 220, 261.6, 329.6, 349.2, 329.6, 261.6, 220]
     ];
-    const seq = scales.at(track);
-    const freq = seq.at(bgmStep % seq.length);
+    const seq = scales[track];
+    const freq = seq[bgmStep % seq.length];
     playSoftNote(freq, 0.24, 0.022, 'sine');
     if (bgmStep % 4 === 0) playSoftNote(freq * 0.5, 0.28, 0.025, 'triangle');
     bgmStep++;
@@ -524,11 +673,8 @@ setInterval(() => {
 
 function toggleBGM() {
     bgmOn = !bgmOn;
-    const txt = bgmOn ? '開' : '關';
-    const b1 = document.getElementById('bgm-lbl');
-    const b2 = document.getElementById('drawer-bgm-lbl');
-    if (b1) b1.innerText = txt;
-    if (b2) b2.innerText = txt;
+    const lbl = document.getElementById('drawer-bgm-lbl');
+    if (lbl) { lbl.innerText = bgmOn ? '開' : '關'; lbl.style.color = bgmOn ? '#4ade80' : '#f87171'; }
     if (bgmOn) playChipSound();
 }
 
@@ -551,12 +697,32 @@ async function handleLogin() {
     curUser = u;
     document.getElementById('login-screen').style.display = 'none';
     const isAdmin = (curUser === 'admin');
-    document.getElementById('top-admin-btn').style.display = isAdmin ? 'inline-block' : 'none';
     document.getElementById('drawer-admin-btn').style.display = isAdmin ? 'flex' : 'none';
+    const lbAdm = document.getElementById('lb-admin-btn');
+    if (lbAdm) lbAdm.style.display = isAdmin ? 'inline-block' : 'none';
     syncAllTablesHistory();
     updateUI();
     renderAllRoads();
     playChipSound();
+}
+
+async function handleRegister() {
+    initAudio();
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value.trim();
+    if (!u || !p) { alert('請先輸入要註冊的帳號與密碼！'); return; }
+    if (u === 'admin') { alert('此帳號為系統保留帳號！'); return; }
+    try {
+        const baseUrl = cloudUrl.replace(/\.json(\?.*)?$/, '');
+        const res = await fetch(`${baseUrl}/${encodeURIComponent(u)}.json?t=${Date.now()}`);
+        const exist = await res.json();
+        if (exist || db[u]) { alert('此帳號已被註冊，請換一個帳號或直接登入！'); return; }
+    } catch (e) {}
+
+    db[u] = { pass: p, balance: 0, logs: [] };
+    saveUserCloud(u);
+    alert(`註冊成功！歡迎加入黑峰娛樂（帳號：${u}），請聯繫管理員補分後即可開始遊戲！`);
+    handleLogin();
 }
 
 function logoutUser() {
@@ -565,29 +731,31 @@ function logoutUser() {
 }
 
 function toggleDrawer(open) {
-    document.getElementById('drawer-mask').style.display = open ? 'block' : 'none';
+    document.getElementById('drawer-mask').style.display = open ? 'flex' : 'none';
 }
 
-function selectChip(val, el) {
+function selectChip(val) {
     selectedChip = val;
     document.querySelectorAll('.chip-btn').forEach(b => {
-        b.classList.toggle('active', Number(b.innerText) === val);
+        b.classList.toggle('chip-active', Number(b.innerText) === val);
     });
     playChipSound();
 }
 
 function toggleNoCommission() {
     noCommission = !noCommission;
-    document.getElementById('comm-btn').innerText = noCommission ? '免傭:開' : '免傭:關';
-    document.getElementById('banker-odds-lbl').innerText = noCommission ? '1 : 1/0.5' : '1 : 0.95';
+    const txt = noCommission ? '免傭:開' : '免傭:關';
+    document.getElementById('comm-btn').innerText = txt;
+    const lbComm = document.getElementById('lb-comm-btn');
+    if (lbComm) lbComm.innerText = txt;
+    document.getElementById('banker-odds-lbl').innerText = noCommission ? '1:1/0.5' : '1:0.95';
     playChipSound();
 }
 
 function selectTable(idx) {
     curTableIdx = idx;
     pending = {};
-    lastSettledRound = -1;
-    document.getElementById('cur-table-btn').innerText = `${TABLE_NAMES[idx]} ▾`;
+    document.getElementById('cur-table-txt').innerText = TABLE_NAMES[idx];
     closeLobby();
     closeGoodRoad();
     updateUI();
@@ -630,7 +798,7 @@ function getShoeDeck(tIdx, shoeIdx) {
         const j = seed % (i + 1);
         const tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
     }
-    return deck;
+    return deck.map((c, idx) => ({ ...c, seq: String(idx + 1).padStart(3, '0') }));
 }
 
 function getSyncHand(tIdx, totalRound) {
@@ -663,23 +831,25 @@ function getSyncHand(tIdx, totalRound) {
     const pts = res === 'P' ? pPts : (res === 'B' ? bPts : pPts);
     const pp = p[0].rank === p[1].rank;
     const bp = b[0].rank === b[1].rank;
-    return { p, b, pPts, bPts, res, pts, pp, bp, usedCards: ptr };
+    const lucky6 = (res === 'B' && bPts === 6);
+    return { p, b, pPts, bPts, res, pts, pp, bp, lucky6, usedBefore: roundIdx * 6, usedAfter: ptr };
 }
-
-
 
 function syncAllTablesHistory() {
     tables.forEach((t, idx) => {
         const st = getSyncTableState(idx);
         const startRound = st.totalRound - (st.roundInShoe - 1);
-        const finishedCount = st.phase === 'DEALING' ? st.roundInShoe : st.roundInShoe - 1;
+        const finishedCount = st.phase === 'DEALING' && st.timeLeft <= 2 ? st.roundInShoe : st.roundInShoe - 1;
         const arr = [];
         for (let r = 0; r < finishedCount; r++) {
             const h = getSyncHand(idx, startRound + r);
-            arr.push({ res: h.res, pts: h.pts, pp: h.pp, bp: h.bp });
+            arr.push({ res: h.res, pts: h.pts, pp: h.pp, bp: h.bp, lucky6: h.lucky6, p: h.p, b: h.b });
         }
         t.history = arr;
     });
+    const goodCount = tables.filter(t => detectGoodRoad(t.history)).length;
+    const grBadge = document.getElementById('gr-count-badge');
+    if (grBadge) grBadge.innerText = goodCount;
 }
 
 function detectGoodRoad(hist) {
@@ -705,11 +875,13 @@ function getTableFlashProps(idx, st) {
 }
 
 function calcValidBetAdd(side, curTotalOnSide, allPendTotal, balance) {
-    const maxLim = (side === 'tie' || side === 'ppair' || side === 'bpair') ? 500 : 5000;
+    const maxLim = (side === 'tie' || side === 'ppair' || side === 'bpair' || side === 'lucky6') ? 500 : 5000;
     const availBal = Math.max(0, Math.floor(balance - allPendTotal));
     const room = Math.max(0, maxLim - curTotalOnSide);
     return Math.min(selectedChip, availBal, room);
 }
+
+
 function getMiniDealOverlayHtml(tIdx) {
     const st = getSyncTableState(tIdx);
     if (st.phase !== 'DEALING') return '';
@@ -837,7 +1009,6 @@ function openLobby(mode) {
         </div>`;
     }).join('');
 }
-
 function switchLobbyMode(m) {
     const box = document.getElementById('lobby-list');
     if (box) box.innerHTML = '';
@@ -853,7 +1024,7 @@ function closeLobby() {
 function openGoodRoad() {
     document.getElementById('goodroad-modal').style.display = 'flex';
     const box = document.getElementById('gr-list-body');
-    if (box) box.innerHTML = '';
+    if (box) { box.innerHTML = ''; box.dataset.key = ''; }
     renderGoodRoadList();
 }
 
@@ -870,6 +1041,7 @@ function renderGoodRoadList() {
     const goodTables = tables.map((t, i) => ({ t, i, tag: detectGoodRoad(t.history) })).filter(x => x.tag);
 
     if (goodTables.length === 0) {
+        box.dataset.key = '';
         box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:40px 10px;font-weight:800;">目前暫無符合條件的好路，請稍候或前往多桌廳！</div>';
         return;
     }
@@ -936,6 +1108,7 @@ function renderGoodRoadList() {
         </div>`;
     }).join('');
 }
+
 function stageGoodRoadBet(idx, side, e) {
     if (e) e.stopPropagation();
     const st = getSyncTableState(idx);
@@ -960,10 +1133,8 @@ function stageGoodRoadBet(idx, side, e) {
     const btnEl = e && e.currentTarget ? e.currentTarget : null;
     if (targetFloat && btnEl) {
         const rect = btnEl.getBoundingClientRect();
-        const leftPos = Math.max(46, Math.min(window.innerWidth - 46, rect.left + rect.width / 2));
-        const topPos = Math.max(50, rect.top - 36);
-        targetFloat.style.left = leftPos + 'px';
-        targetFloat.style.top = topPos + 'px';
+        targetFloat.style.left = Math.max(46, Math.min(window.innerWidth - 46, rect.left + rect.width / 2)) + 'px';
+        targetFloat.style.top = Math.max(50, rect.top - 36) + 'px';
         targetFloat.style.display = 'flex';
     }
 }
@@ -1009,9 +1180,19 @@ function stageBet(side) {
     const allPendTotal = sumObj(pending) + sumObj(goodRoadPending);
     const add = calcValidBetAdd(side, alreadyConf + alreadyPend, allPendTotal, db[curUser].balance);
     if (add <= 0) return;
+
     pending[side] = Math.round((alreadyPend + add) * 100) / 100;
     playChipSound();
     updateUI();
+
+    const zoneEl = document.getElementById(`zone-${side}`);
+    const floatEl = document.getElementById('main-float-actions');
+    if (zoneEl && floatEl) {
+        const rect = zoneEl.getBoundingClientRect();
+        floatEl.style.left = Math.max(46, Math.min(window.innerWidth - 46, rect.left + rect.width / 2)) + 'px';
+        floatEl.style.top = Math.max(50, rect.top - 34) + 'px';
+        floatEl.style.display = 'flex';
+    }
 }
 
 function confirmBets() {
@@ -1025,6 +1206,7 @@ function confirmBets() {
         if (amt > 0) t.bets[side] = Math.round(((t.bets[side] || 0) + amt) * 100) / 100;
     });
     pending = {};
+    document.getElementById('main-float-actions').style.display = 'none';
     saveUserCloud();
     updateUI();
     playWinCoinSound();
@@ -1032,40 +1214,131 @@ function confirmBets() {
 
 function cancelBets() {
     pending = {};
+    document.getElementById('main-float-actions').style.display = 'none';
     updateUI();
     playChipSound();
 }
-
-function renderCardHtml(c, isThird = false) {
-    const color = c.red ? '#dc2626' : '#0f172a';
-    if (isThird) {
-        return `<div class="playing-card sideways" style="color:${color};">
-            <div style="font-size:0.78rem;line-height:1;">${c.rank}</div>
-            <div style="font-size:0.85rem;line-height:1;">${c.suit}</div>
-        </div>`;
-    }
-    return `<div class="playing-card" style="color:${color};">
-        <div style="line-height:1;">${c.rank}</div>
-        <div style="text-align:right;line-height:1;">${c.suit}</div>
+function renderBackCardHtml(seq) {
+    return `<div class="arena-card-back">
+        <span class="card-seq-tag">${seq}</span>
+        <span style="font-family:'Noto Serif TC',serif;font-size:0.65rem;font-weight:900;color:#fde047;">黑峰</span>
     </div>`;
 }
 
-function renderArenaCards(pCards, bCards) {
-    const pSlot = document.getElementById('p-slots');
-    const bSlot = document.getElementById('b-slots');
-    let pHtml = '';
-    if (pCards.length >= 3) pHtml += renderCardHtml(pCards[2], true);
-    if (pCards.length >= 1) pHtml += renderCardHtml(pCards[0], false);
-    if (pCards.length >= 2) pHtml += renderCardHtml(pCards[1], false);
-    pSlot.innerHTML = pHtml;
-
-    let bHtml = '';
-    if (bCards.length >= 1) bHtml += renderCardHtml(bCards[0], false);
-    if (bCards.length >= 2) bHtml += renderCardHtml(bCards[1], false);
-    if (bCards.length >= 3) bHtml += renderCardHtml(bCards[2], true);
-    bSlot.innerHTML = bHtml;
+function renderFrontCardHtml(c, isThird = false) {
+    const color = c.red ? '#dc2626' : '#0f172a';
+    if (isThird) {
+        return `<div class="arena-card-front sideways" style="color:${color};">
+            <div style="font-size:0.8rem;line-height:1;">${c.rank}</div>
+            <div style="font-size:0.88rem;line-height:1;">${c.suit}</div>
+        </div>`;
+    }
+    return `<div class="arena-card-front" style="color:${color};">
+        <div style="display:flex;justify-content:space-between;align-items:center;line-height:1;">
+            <span>${c.rank}</span><span class="card-seq-tag">${c.seq}</span>
+        </div>
+        <div style="text-align:right;font-size:0.88rem;line-height:1;">${c.suit}</div>
+    </div>`;
 }
 
+function renderStageSlots(hand, openStep) {
+    // 閒家 3 槽：p-slot-2 (補牌在左), p-slot-0 (閒1), p-slot-1 (閒2)
+    // 莊家 3 槽：b-slot-0 (莊1), b-slot-1 (莊2), b-slot-2 (補牌在右)
+    const p0 = document.getElementById('p-slot-0');
+    const p1 = document.getElementById('p-slot-1');
+    const p2 = document.getElementById('p-slot-2');
+    const b0 = document.getElementById('b-slot-0');
+    const b1 = document.getElementById('b-slot-1');
+    const b2 = document.getElementById('b-slot-2');
+
+    if (!hand) {
+        [p0, p1, p2, b0, b1, b2].forEach(el => { if (el) el.innerHTML = ''; });
+        return;
+    }
+    p0.innerHTML = openStep >= 1 ? renderFrontCardHtml(hand.p[0], false) : renderBackCardHtml(hand.p[0].seq);
+    b0.innerHTML = openStep >= 2 ? renderFrontCardHtml(hand.b[0], false) : renderBackCardHtml(hand.b[0].seq);
+    p1.innerHTML = openStep >= 3 ? renderFrontCardHtml(hand.p[1], false) : renderBackCardHtml(hand.p[1].seq);
+    b1.innerHTML = openStep >= 4 ? renderFrontCardHtml(hand.b[1], false) : renderBackCardHtml(hand.b[1].seq);
+
+    if (hand.p.length >= 3 && openStep >= 5) p2.innerHTML = renderFrontCardHtml(hand.p[2], true);
+    else p2.innerHTML = '';
+
+    if (hand.b.length >= 3 && openStep >= 6) b2.innerHTML = renderFrontCardHtml(hand.b[2], true);
+    else b2.innerHTML = '';
+}
+
+function renderTopCardStrip(tIdx, st) {
+    const strip = document.getElementById('hist-strip');
+    if (!strip) return;
+    const hist = tables[tIdx].history;
+    const recentHands = hist.slice(-3);
+    let html = '';
+
+    recentHands.forEach(h => {
+        const cards = [...(h.p || []), ...(h.b || [])];
+        cards.forEach(c => {
+            const col = c.red ? '#dc2626' : '#0f172a';
+            html += `<div class="strip-card-open" style="color:${col};">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;line-height:1;">
+                    <span>${c.rank}</span><span class="card-seq-tag">${c.seq}</span>
+                </div>
+                <div style="text-align:center;font-size:0.75rem;line-height:1;">${c.suit}</div>
+            </div>`;
+        });
+    });
+
+    if (st.phase === 'BETTING' || st.phase === 'DEALING') {
+        const curH = getSyncHand(tIdx, st.totalRound);
+        const step = st.phase === 'BETTING' ? 0 : Math.min(6, Math.max(1, (7 - st.timeLeft)));
+        const seqList = [
+            { card: curH.p[0], opened: step >= 1 },
+            { card: curH.b[0], opened: step >= 2 },
+            { card: curH.p[1], opened: step >= 3 },
+            { card: curH.b[1], opened: step >= 4 }
+        ];
+        if (curH.p.length >= 3 && step >= 5) seqList.push({ card: curH.p[2], opened: true });
+        if (curH.b.length >= 3 && step >= 6) seqList.push({ card: curH.b[2], opened: true });
+
+        seqList.forEach(item => {
+            if (!item.card) return;
+            if (item.opened) {
+                const col = item.card.red ? '#dc2626' : '#0f172a';
+                html += `<div class="strip-card-open" style="color:${col};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;line-height:1;">
+                        <span>${item.card.rank}</span><span class="card-seq-tag">${item.card.seq}</span>
+                    </div>
+                    <div style="text-align:center;font-size:0.75rem;line-height:1;">${item.card.suit}</div>
+                </div>`;
+            } else {
+                html += `<div class="strip-card-back">
+                    <span class="card-seq-tag">${item.card.seq}</span>
+                    <span style="font-family:'Noto Serif TC',serif;font-size:0.58rem;font-weight:900;color:#fde047;">黑峰</span>
+                </div>`;
+            }
+        });
+    }
+    strip.innerHTML = html;
+    strip.scrollLeft = strip.scrollWidth;
+}
+
+function triggerWinLightEffects(h) {
+    const targets = [];
+    if (h.res === 'P') targets.push({ id: 'zone-player', cls: 'win-glow-blue' });
+    if (h.res === 'B') targets.push({ id: 'zone-banker', cls: 'win-glow-red' });
+    if (h.res === 'T') targets.push({ id: 'zone-tie', cls: 'win-glow-green' });
+    if (h.pp) targets.push({ id: 'zone-ppair', cls: 'win-glow-blue' });
+    if (h.bp) targets.push({ id: 'zone-bpair', cls: 'win-glow-red' });
+    if (h.lucky6) targets.push({ id: 'zone-lucky6', cls: 'win-glow-gold' });
+
+    targets.forEach(({ id, cls }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('win-glow-blue', 'win-glow-red', 'win-glow-green', 'win-glow-gold');
+        void el.offsetWidth;
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), 1450);
+    });
+}
 function buildBigRoadMatrix(hist, maxCols) {
     const grid = Array.from({ length: 6 }, () => Array(maxCols).fill(null));
     let col = 0, row = 0, streakStartCol = 0, lastSide = null;
@@ -1105,30 +1378,27 @@ function buildBigRoadMatrix(hist, maxCols) {
 
 function getDerivedSeq(hist, lookback) {
     const cols = [];
+    const seq = [];
     let curCol = null;
     hist.forEach(item => {
         if (item.res === 'T') return;
         if (!curCol || curCol.res !== item.res) {
             curCol = { res: item.res, len: 1 };
             cols.push(curCol);
+            const cIdx = cols.length - 1;
+            if (cIdx >= lookback + 1) {
+                seq.push(cols[cIdx - 1].len === cols[cIdx - 1 - lookback].len ? 'B' : 'P');
+            }
         } else {
             curCol.len++;
             const cIdx = cols.length - 1;
             if (cIdx >= lookback) {
-                const refCol = cols[cIdx - lookback];
-                const isRed = (curCol.len === refCol.len) || (curCol.len > refCol.len + 1);
-                cols._seq = cols._seq || [];
-                cols._seq.push(isRed ? 'B' : 'P');
+                const refLen = cols[cIdx - lookback].len;
+                seq.push((curCol.len === refLen || curCol.len > refLen + 1) ? 'B' : 'P');
             }
         }
-        const cIdx = cols.length - 1;
-        if (curCol.len === 1 && cIdx >= lookback + 1) {
-            const isRed = cols[cIdx - 1].len === cols[cIdx - 1 - lookback].len;
-            cols._seq = cols._seq || [];
-            cols._seq.push(isRed ? 'B' : 'P');
-        }
     });
-    return cols._seq || [];
+    return seq;
 }
 
 function buildSubMatrix(seq, maxCols) {
@@ -1162,16 +1432,6 @@ function buildSubMatrix(seq, maxCols) {
 
 function renderAllRoads() {
     const hist = tables[curTableIdx].history;
-    const strip = document.getElementById('hist-strip');
-    if (strip) {
-        strip.innerHTML = hist.slice(-18).map((h, i) => {
-            const bg = h.res === 'B' ? '#7f1d1d' : (h.res === 'P' ? '#1e3a8a' : '#14532d');
-            const bd = h.res === 'B' ? '#ef4444' : (h.res === 'P' ? '#3b82f6' : '#22c55e');
-            const lbl = h.res === 'B' ? '莊' : (h.res === 'P' ? '閒' : '和');
-            return `<div class="hist-chip" style="background:${bg};border:1px solid ${bd};"><span style="color:#fff;">${lbl}${h.pts}</span><span style="font-size:0.5rem;color:#cbd5e1;">#${hist.length - Math.min(18, hist.length) + i + 1}</span></div>`;
-        }).join('');
-        strip.scrollLeft = strip.scrollWidth;
-    }
 
     const beadEl = document.getElementById('bead-road');
     const sliceBead = hist.slice(-36);
@@ -1190,7 +1450,7 @@ function renderAllRoads() {
     for (let r = 0; r < 6; r++) {
         for (let c = 0; c < 16; c++) {
             const cell = bigMat[r][c];
-            bigHtml += `<div class="rc">${cell ? `<div class="ring-big c-${cell.res}">${cell.ties > 0 ? '<div class="tie-slash"></div>' : ''}${cell.bp ? '<div class="pair-dot-b"></div>' : ''}${cell.pp ? '<div class="pair-dot-p"></div>' : ''}</div>` : ''}</div>`;
+            bigHtml += `<div class="rc">${cell ? `<div class="ring-big c-${cell.res}">${cell.pts}${cell.ties > 0 ? '<div class="tie-slash"></div>' : ''}${cell.bp ? '<div class="pair-dot-b"></div>' : ''}${cell.pp ? '<div class="pair-dot-p"></div>' : ''}</div>` : ''}</div>`;
         }
     }
     document.getElementById('big-road').innerHTML = bigHtml;
@@ -1213,6 +1473,30 @@ function renderAllRoads() {
     renderSub('eye-road', 1, 'eye');
     renderSub('small-road', 2, 'small');
     renderSub('roach-road', 3, 'roach');
+
+    // 底部統計與即時莊問路 / 閒問路預測
+    const bCnt = hist.filter(x => x.res === 'B').length;
+    const pCnt = hist.filter(x => x.res === 'P').length;
+    const tCnt = hist.filter(x => x.res === 'T').length;
+    const bpCnt = hist.filter(x => x.bp).length;
+    const ppCnt = hist.filter(x => x.pp).length;
+    const stEl = document.getElementById('road-stats-txt');
+    if (stEl) stEl.innerHTML = `莊 <b style="color:#dc2626;">${bCnt}</b> 閒 <b style="color:#2563eb;">${pCnt}</b> 和 <b style="color:#16a34a;">${tCnt}</b> 莊對 <b style="color:#dc2626;">${bpCnt}</b> 閒對 <b style="color:#2563eb;">${ppCnt}</b> 總 <b>${hist.length}</b>`;
+
+    const calcAskIcons = (simSide) => {
+        const simHist = [...hist, { res: simSide }];
+        const s1 = getDerivedSeq(simHist, 1).slice(-1)[0];
+        const s2 = getDerivedSeq(simHist, 2).slice(-1)[0];
+        const s3 = getDerivedSeq(simHist, 3).slice(-1)[0];
+        const c1 = s1 ? (s1 === 'B' ? '#fca5a5' : '#93c5fd') : '#fff';
+        const c2 = s2 ? (s2 === 'B' ? '#fca5a5' : '#93c5fd') : '#fff';
+        const c3 = s3 ? (s3 === 'B' ? '#fca5a5' : '#93c5fd') : '#fff';
+        return `<span style="color:${c1};">○</span> <span style="color:${c2};">●</span> <span style="color:${c3};">/</span>`;
+    };
+    const askB = document.getElementById('ask-b-icons');
+    const askP = document.getElementById('ask-p-icons');
+    if (askB) askB.innerHTML = calcAskIcons('B');
+    if (askP) askP.innerHTML = calcAskIcons('P');
 }
 function openFullShoe() {
     const st = getSyncTableState(curTableIdx);
@@ -1222,8 +1506,20 @@ function openFullShoe() {
     document.getElementById('info-modal-title').innerText = `🃏 ${TABLE_NAMES[curTableIdx]} 完整牌靴 (第${shoeIdx + 1}靴 已用${used}/416)`;
     document.getElementById('info-modal-body').innerHTML = `<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;">${deck.map((c, idx) => {
         const isUsed = idx < used;
-        return `<div style="background:${isUsed ? '#1e293b' : '#fff'};color:${isUsed ? '#64748b' : (c.red ? '#dc2626' : '#0f172a')};border-radius:4px;padding:3px 2px;text-align:center;font-weight:900;font-size:0.68rem;opacity:${isUsed ? 0.55 : 1};">${c.suit}${c.rank}</div>`;
+        return `<div style="background:${isUsed ? '#1e293b' : '#fff'};color:${isUsed ? '#64748b' : (c.red ? '#dc2626' : '#0f172a')};border-radius:4px;padding:3px 2px;text-align:center;font-weight:900;font-size:0.66rem;opacity:${isUsed ? 0.55 : 1};"><div style="font-size:0.48rem;color:#16a34a;">${c.seq}</div>${c.suit}${c.rank}</div>`;
     }).join('')}</div>`;
+    document.getElementById('info-modal').style.display = 'flex';
+}
+
+function openRules() {
+    document.getElementById('info-modal-title').innerText = '📖 百家樂遊戲規則與賠率說明';
+    document.getElementById('info-modal-body').innerHTML = `
+        <div style="background:#111827;border:1px solid rgba(234,179,8,0.35);border-radius:10px;padding:12px;line-height:1.65;color:#e2e8f0;">
+            <div style="color:#fde047;font-weight:900;margin-bottom:6px;">一、DG 區塊鏈先發暗牌規則</div>
+            <p style="margin-bottom:10px;">每局倒數開始前，系統即從 8 副牌（416 張）牌靴依序抽出暗牌置於牌槽（含獨立牌序編號），倒數結束後原地翻開，確保 100% 公平透明。</p>
+            <div style="color:#fde047;font-weight:900;margin-bottom:6px;">二、標準賠率與幸運 6</div>
+            <p>・<b>閒贏</b>：1 賠 1（開和退還本金）<br>・<b>莊贏</b>：1 賠 0.95（免傭模式 1 賠 1，莊 6 點贏賠 1 賠 0.5）<br>・<b>和局</b>：1 賠 8<br>・<b>閒對 / 莊對</b>：1 賠 11（前兩張牌點數相同即中獎）<br>・<b>幸運 6</b>：莊家以 6 點勝出（兩張牌 6 點賠 1 賠 12，三張牌 6 點賠 1 賠 20）</p>
+        </div>`;
     document.getElementById('info-modal').style.display = 'flex';
 }
 
@@ -1300,13 +1596,15 @@ function updateUI() {
     const bal = Number(db[curUser].balance || 0).toFixed(2);
     document.getElementById('ui-username').innerText = curUser;
     document.getElementById('ui-balance').innerText = bal;
+    const lbU = document.getElementById('lb-user');
     const lbBal = document.getElementById('lb-balance');
     const grBal = document.getElementById('gr-balance');
+    if (lbU) lbU.innerText = curUser;
     if (lbBal) lbBal.innerText = bal;
     if (grBal) grBal.innerText = bal;
 
     const t = tables[curTableIdx];
-    ['player', 'banker', 'tie', 'ppair', 'bpair'].forEach(side => {
+    ['player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6'].forEach(side => {
         const el = document.getElementById(`badge-${side}`);
         if (!el) return;
         const conf = t.bets[side] || 0;
@@ -1317,8 +1615,14 @@ function updateUI() {
         el.innerText = tot;
     });
     const totBet = sumObj(t.bets) + sumObj(pending);
-    document.getElementById('total-bet-lbl').innerText = `本局總押: ${totBet}`;
+    document.getElementById('ui-total-bet').innerText = totBet;
+    const wlEl = document.getElementById('ui-winloss');
+    if (wlEl) {
+        wlEl.innerText = lastWinLoss > 0 ? `+${lastWinLoss}` : `${lastWinLoss}`;
+        wlEl.style.color = lastWinLoss >= 0 ? '#4ade80' : '#f87171';
+    }
 }
+
 function settleTableRound(tIdx, totalRound) {
     const t = tables[tIdx];
     const betSum = sumObj(t.bets);
@@ -1342,9 +1646,14 @@ function settleTableRound(tIdx, totalRound) {
     }
     if (h.pp) payout += (t.bets.ppair || 0) * 12;
     if (h.bp) payout += (t.bets.bpair || 0) * 12;
+    if (h.lucky6 && (t.bets.lucky6 || 0) > 0) {
+        const l6Mult = h.b.length === 2 ? 13 : 21;
+        payout += (t.bets.lucky6 || 0) * l6Mult;
+    }
 
     payout = Math.round(payout * 100) / 100;
     const net = Math.round((payout - betSum) * 100) / 100;
+    if (tIdx === curTableIdx) lastWinLoss = net;
 
     if (curUser && db[curUser]) {
         db[curUser].balance = Math.round((Number(db[curUser].balance || 0) + payout) * 100) / 100;
@@ -1360,10 +1669,10 @@ function settleTableRound(tIdx, totalRound) {
         saveUserCloud();
         if (net > 0) playWinCoinSound();
     }
-    t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0 };
+    t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, lucky6: 0 };
 }
-
 const settledMap = {};
+const flashedMap = {};
 
 async function tickSync() {
     syncAllTablesHistory();
@@ -1371,66 +1680,68 @@ async function tickSync() {
     tables.forEach((t, idx) => {
         const st = getSyncTableState(idx);
         const key = `${idx}_${st.totalRound}`;
-        if (st.phase === 'DEALING' && st.timeLeft <= 2 && !settledMap[key]) {
-            settledMap[key] = true;
-            settleTableRound(idx, st.totalRound);
-            if (idx === curTableIdx) {
-                renderAllRoads();
-                updateUI();
+        if (st.phase === 'DEALING' && st.timeLeft <= 2) {
+            if (!settledMap[key]) {
+                settledMap[key] = true;
+                settleTableRound(idx, st.totalRound);
+                if (idx === curTableIdx) {
+                    renderAllRoads();
+                    updateUI();
+                }
+            }
+            if (idx === curTableIdx && !flashedMap[key]) {
+                flashedMap[key] = true;
+                triggerWinLightEffects(getSyncHand(idx, st.totalRound));
             }
         }
     });
 
     const st = getSyncTableState(curTableIdx);
     const pill = document.getElementById('stage-status-pill');
-    const rndTxt = document.getElementById('round-info-txt');
+    const ring = document.getElementById('top-timer-ring');
     const usedEl = document.getElementById('used-cards-num');
+    const curHand = getSyncHand(curTableIdx, st.totalRound);
 
-    if (rndTxt) rndTxt.innerText = `第 ${st.roundInShoe} 局`;
-    if (usedEl) usedEl.innerText = Math.min(416, (st.phase === 'DEALING' ? st.roundInShoe : st.roundInShoe - 1) * 6);
+    renderTopCardStrip(curTableIdx, st);
+    if (usedEl) usedEl.innerText = Math.min(416, st.phase === 'DEALING' && st.timeLeft <= 2 ? curHand.usedAfter : curHand.usedBefore);
 
     if (st.phase === 'SHUFFLING') {
         if (pill) { pill.style.borderColor = '#38bdf8'; pill.style.color = '#7dd3fc'; pill.innerText = `洗牌切牌中 ${st.timeLeft}s`; }
-        document.getElementById('p-slots').innerHTML = '';
-        document.getElementById('b-slots').innerHTML = '';
+        if (ring) { ring.style.borderColor = '#38bdf8'; ring.style.color = '#7dd3fc'; ring.innerText = st.timeLeft; }
+        renderStageSlots(null, 0);
         document.getElementById('p-pts').innerText = '0';
         document.getElementById('b-pts').innerText = '0';
     } else if (st.phase === 'BETTING') {
-        if (pill) { pill.style.borderColor = '#eab308'; pill.style.color = '#fde047'; pill.innerText = `下注倒數 ${st.timeLeft}s`; }
-        const prevHand = st.roundInShoe > 1 ? getSyncHand(curTableIdx, st.totalRound - 1) : null;
-        if (prevHand && st.timeLeft > 11) {
-            renderArenaCards(prevHand.p, prevHand.b);
-            document.getElementById('p-pts').innerText = prevHand.pPts;
-            document.getElementById('b-pts').innerText = prevHand.bPts;
-        } else {
-            document.getElementById('p-slots').innerHTML = '';
-            document.getElementById('b-slots').innerHTML = '';
-            document.getElementById('p-pts').innerText = '0';
-            document.getElementById('b-pts').innerText = '0';
-        }
+        if (pill) { pill.style.borderColor = '#22c55e'; pill.style.color = '#4ade80'; pill.innerText = `下注倒數 ${st.timeLeft}s`; }
+        if (ring) { ring.style.borderColor = '#22c55e'; ring.style.color = '#4ade80'; ring.innerText = st.timeLeft; }
+        // DG 區塊鏈核心：下注倒數期間即發放帶編號「黑峰」暗牌進雙金框卡槽
+        renderStageSlots(curHand, 0);
+        document.getElementById('p-pts').innerText = '0';
+        document.getElementById('b-pts').innerText = '0';
     } else {
-        const h = getSyncHand(curTableIdx, st.totalRound);
         const step = Math.min(6, Math.max(1, (7 - st.timeLeft)));
+        renderStageSlots(curHand, step);
         const pOpen = [];
         const bOpen = [];
-        if (step >= 1) pOpen.push(h.p[0]);
-        if (step >= 2) bOpen.push(h.b[0]);
-        if (step >= 3) pOpen.push(h.p[1]);
-        if (step >= 4) bOpen.push(h.b[1]);
-        if (step >= 5 && h.p.length > 2) pOpen.push(h.p[2]);
-        if (step >= 6 && h.b.length > 2) bOpen.push(h.b[2]);
-        renderArenaCards(pOpen, bOpen);
+        if (step >= 1) pOpen.push(curHand.p[0]);
+        if (step >= 2) bOpen.push(curHand.b[0]);
+        if (step >= 3) pOpen.push(curHand.p[1]);
+        if (step >= 4) bOpen.push(curHand.b[1]);
+        if (step >= 5 && curHand.p.length > 2) pOpen.push(curHand.p[2]);
+        if (step >= 6 && curHand.b.length > 2) bOpen.push(curHand.b[2]);
         document.getElementById('p-pts').innerText = pOpen.reduce((s, c) => (s + c.val) % 10, 0);
         document.getElementById('b-pts').innerText = bOpen.reduce((s, c) => (s + c.val) % 10, 0);
+
+        if (ring) { ring.style.borderColor = '#ef4444'; ring.style.color = '#fca5a5'; ring.innerText = st.timeLeft; }
         if (pill) {
             pill.style.borderColor = '#ef4444';
             pill.style.color = '#fca5a5';
-            const resTxt = h.res === 'B' ? '莊贏' : (h.res === 'P' ? '閒贏' : '和局');
-            pill.innerText = st.timeLeft <= 2 ? `開牌結果 · ${resTxt}` : '開牌中...';
+            const resTxt = curHand.res === 'B' ? '莊贏' : (curHand.res === 'P' ? '閒贏' : '和局');
+            pill.innerText = st.timeLeft <= 2 ? `開牌結果 · ${resTxt}` : '開牌翻面中...';
         }
     }
 
-    if (curUser && curUser !== 'admin' && !isSettling && (Math.floor(Date.now() / 1000) % 2 === 0)) {
+    if (curUser && curUser !== 'admin' && (Math.floor(Date.now() / 1000) % 2 === 0)) {
         try {
             const baseUrl = cloudUrl.replace(/\.json(\?.*)?$/, '');
             const res = await fetch(`${baseUrl}/${encodeURIComponent(curUser)}.json?t=${Date.now()}`);
