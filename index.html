@@ -933,7 +933,9 @@ async function handleLogin() {
 
     if (!db[u] || db[u].pass !== p) { alert('暱稱或密碼錯誤！'); return; }
     curUser = u;
-    document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('login-screen').style.display = 'none';
+    openLobby('classic');
+    startSunoLoop();
     const isAdmin = (curUser === '黑峰');
     document.getElementById('drawer-admin-btn').style.display = isAdmin ? 'flex' : 'none';
     const lbAdm = document.getElementById('lb-admin-btn');
@@ -943,8 +945,6 @@ async function handleLogin() {
     syncAllTablesHistory();
     updateUI();
     renderAllRoads();
-    openLobby('classic');
-    startSunoLoop();
     playChipSound();
 }
 
@@ -953,7 +953,6 @@ function logoutUser() {
     bgmPlayer.pause();
     document.getElementById('login-screen').style.display = 'flex';
 }
-
 function toggleDrawer(open) {
     document.getElementById('drawer-mask').style.display = open ? 'flex' : 'none';
 }
