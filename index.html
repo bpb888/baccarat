@@ -2090,10 +2090,9 @@ function buildBigRoadCols(hist) {
     });
     return cols;
 }
-
 function buildBigRoadMatrix(hist, maxCols) {
     const grid = Array.from({ length: 6 }, () => Array(maxCols).fill(null));
-    let col = 0, row = 0, lastSide = null;
+    let col = 0, row = 0, streakStartCol = 0, lastSide = null;
     hist.forEach(item => {
         if (item.res === 'T') {
             if (lastSide !== null && grid.at(row) && grid.at(row).at(col)) {
@@ -2103,18 +2102,32 @@ function buildBigRoadMatrix(hist, maxCols) {
             }
             return;
         }
-        if (lastSide === null) { col = 0; row = 0; }
-        else if (item.res === lastSide) {
-            if (row + 1 < 6 && !grid.at(row + 1).at(col)) row++;
-            else col++;
-        } else {
-            col++;
-            while (col > 0 && grid.at(0).at(col)) col++;
+        if (lastSide === null) {
+            col = 0;
             row = 0;
+            streakStartCol = 0;
+        } else if (item.res === lastSide) {
+            if (row + 1 < 6 && !grid.at(row + 1).at(col)) {
+                row++;
+            } else {
+                col++;
+            }
+        } else {
+            col = streakStartCol + 1;
+            while (grid.at(0).at(col)) col++;
+            row = 0;
+            streakStartCol = col;
         }
         if (col >= maxCols) {
-            for (let r = 0; r < 6; r++) { grid.at(r).shift(); grid.at(r).push(null); }
+            const shiftCount = col - (maxCols - 1);
+            for (let s = 0; s < shiftCount; s++) {
+                for (let r = 0; r < 6; r++) {
+                    grid.at(r).shift();
+                    grid.at(r).push(null);
+                }
+            }
             col = maxCols - 1;
+            streakStartCol = Math.max(0, streakStartCol - shiftCount);
         }
         grid.at(row)[col] = { res: item.res, pts: item.pts, bp: item.bp, pp: item.pp, ties: 0 };
         lastSide = item.res;
