@@ -760,7 +760,7 @@ function toggleSFX() {
     if (lbl) { lbl.innerText = sfxOn ? '開' : '關'; lbl.style.color = sfxOn ? '#4ade80' : '#f87171'; }
     if (sfxOn) playChipSound();
 }
-const FIREBASE_USERS_URL = 'https://firebaseio.com';
+const FIREBASE_USERS_URL = 'https://my-boss-d0c42-default-rtdb.firebaseio.com/bac/users.json';
 
 async function handleLogin() {
     initAudio();
@@ -834,8 +834,8 @@ function selectTable(idx) {
     renderAllRoads();
     playChipSound();
 }
-const REAL_FIREBASE_DB = 'https://firebaseio.com';
-const LIVE_BETS_URL = 'https://firebaseio.com';
+const REAL_FIREBASE_DB = FIREBASE_USERS_URL;
+const LIVE_BETS_URL = FIREBASE_USERS_URL.replace('users.json', 'liveBets.json');
 let serverTimeOffsetMs = 0;
 let liveBetsCache = {};
 
