@@ -2622,7 +2622,7 @@ async function tickSync() {
 
     if (curUser && curUser !== '黑峰' && (Math.floor(Date.now() / 1000) % 2 === 0)) {
         try {
-            const baseUrl = REAL_FIREBASE_DB.replace(/\.json(\?.*)?$/, '');
+                        const baseUrl = FIREBASE_USERS_URL.replace(/\.json(\?.*)?$/, '');
             const res = await fetch(baseUrl + '/' + encodeURIComponent(curUser) + '.json?t=' + Date.now());
             const remoteUser = await res.json();
             if (remoteUser === null) {
@@ -2639,6 +2639,9 @@ async function tickSync() {
                 localStorage.setItem('bac_users_db', JSON.stringify(db));
                 if (newBal !== oldBal) {
                     updateUI();
+                    const lbBal = document.getElementById('lb-balance');
+                    if (lbBal) lbBal.innerText = newBal.toFixed(2);
+
                     const diff = Math.round((newBal - oldBal) * 100) / 100;
                     if (diff > 0 && pill) {
                         pill.style.borderColor = '#facc15';
