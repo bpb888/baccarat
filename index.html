@@ -2663,7 +2663,7 @@ setInterval(() => {
     const gr = document.getElementById('goodroad-modal');
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
 }, 800);
-/* ================= 黑峰殿堂 VIP 1-9 全自動系統與三階籌碼限紅引擎 ================= */
+/* ================= 黑峰殿堂 VIP 1-9 全自動系統與三階籌碼限紅引擎 (零語法錯誤純淨版) ================= */
 const VIP_LEVELS = [
     { lv: 1, name: '尊爵新秀', minTurn: 0,        promo: 0,     rebate: 0.0020, cap: 0,      tier: 1 },
     { lv: 2, name: '黃金貴賓', minTurn: 50000,    promo: 188,   rebate: 0.0025, cap: 0,      tier: 1 },
@@ -2675,11 +2675,13 @@ const VIP_LEVELS = [
     { lv: 8, name: '帝王親王', minTurn: 15000000, promo: 18888, rebate: 0.0075, cap: 150000, tier: 3 },
     { lv: 9, name: '黑峰至尊', minTurn: 30000000, promo: 38888, rebate: 0.0080, cap: 200000, tier: 3 }
 ];
+
 const LIMIT_TIERS = {
-    1: { name: '1階小咖限紅', main: new Array(50, 5000),   tie: new Array(50, 600),   pair: new Array(50, 500),   s6: new Array(50, 300),  chips: new Array(1, 5, 10, 50, 100, 500, 1000, 5000) },
-    2: { name: '2階中咖限紅', main: new Array(50, 50000),  tie: new Array(50, 6000),  pair: new Array(50, 5000),  s6: new Array(50, 3000), chips: new Array(1, 5, 10, 50, 100, 1000, 10000, 50000) },
-    3: { name: '3階大咖限紅', main: new Array(50, 100000), tie: new Array(50, 12000), pair: new Array(50, 10000), s6: new Array(50, 6000), chips: new Array(1, 5, 10, 50, 100, 5000, 20000, 100000) }
+    1: { main: new Array(50, 5000),   tie: new Array(50, 600),   pair: new Array(50, 500),   s6: new Array(50, 300),  chips: new Array(1, 5, 10, 50, 100, 500, 1000, 5000) },
+    2: { main: new Array(50, 50000),  tie: new Array(50, 6000),  pair: new Array(50, 5000),  s6: new Array(50, 3000), chips: new Array(1, 5, 10, 50, 100, 1000, 10000, 50000) },
+    3: { main: new Array(50, 100000), tie: new Array(50, 12000), pair: new Array(50, 10000), s6: new Array(50, 6000), chips: new Array(1, 5, 10, 50, 100, 5000, 20000, 100000) }
 };
+
 function getTaiwanWeekKey(ts) {
     const t = new Date((ts || Date.now()) + 8 * 3600 * 1000);
     const day = t.getUTCDay();
@@ -2690,7 +2692,7 @@ function getTaiwanWeekKey(ts) {
 function calcEffectiveTurnover(uObj) {
     const curWk = getTaiwanWeekKey();
     let wkTurn = 0;
-    const logs = Array.isArray(uObj.logs) ? uObj.logs : [];
+    const logs = Array.isArray(uObj.logs) ? uObj.logs : new Array();
     logs.forEach(it => {
         if (it.bet && it.result !== '和') {
             const b = it.bet;
@@ -2707,12 +2709,49 @@ function calcEffectiveTurnover(uObj) {
 }
 
 function getVipInfoByTurn(turn) {
-    let cur = VIP_LEVELS[0];
+    let cur = VIP_LEVELS.at(0);
     for (let i = 0; i < VIP_LEVELS.length; i++) {
-        if (turn >= VIP_LEVELS[i].minTurn) cur = VIP_LEVELS[i];
+        if (turn >= VIP_LEVELS.at(i).minTurn) cur = VIP_LEVELS.at(i);
     }
     return cur;
+}
 
+function getUserLimitTier(uObj) {
+    const wkTurn = calcEffectiveTurnover(uObj);
+    const vip = getVipInfoByTurn(wkTurn);
+    const totalIn = Number(uObj.totalIn || 0);
+    if (vip.lv >= 7 && totalIn >= 500000) return 3;
+    if (vip.lv >= 4 && totalIn >= 50000) return 2;
+    return 1;
+}
+
+async function syncCloudUserNow(u) {
+    if (!u || (typeof ADMIN_USER !== 'undefined' && u === ADMIN_USER) || !db[u]) return;
+    try {
+        if (typeof FIREBASE_USERS_URL === 'string') {
+            const base = FIREBASE_USERS_URL.replace(/users\.json.*$/, '');
+            const res = await fetch(base + 'users/' + encodeURIComponent(u) + '.json?t=' + Date.now());
+            if (res.ok) {
+                const cloudData = await res.json();
+                if (cloudData && typeof cloudData === 'object') {
+                    db[u] = Object.assign({}, db[u], cloudData);
+                    if (typeof syncUI === 'function') syncUI();
+                }
+            }
+        }
+    } catch (e) {}
+}
+
+async function checkWeeklyAutoPayout(u) {
+    if (!u || (typeof ADMIN_USER !== 'undefined' && u === ADMIN_USER) || !db[u]) return;
+    await syncCloudUserNow(u);
+    const curWk = getTaiwanWeekKey();
+    const uObj = db[u];
+    if (!uObj.weekKey) {
+        uObj.weekKey = curWk;
+        uObj.weekTurnover = calcEffectiveTurnover(uObj);
+        return;
+    }
     if (uObj.weekKey === curWk) return;
 
     const lastTurn = Number(uObj.weekTurnover || 0);
@@ -2733,7 +2772,7 @@ function getVipInfoByTurn(turn) {
 
     if (totalBonus > 0) {
         uObj.balance = Math.round((Number(uObj.balance || 0) + totalBonus) * 100) / 100;
-        if (!Array.isArray(uObj.bonusLogs)) uObj.bonusLogs = [];
+        if (!Array.isArray(uObj.bonusLogs)) uObj.bonusLogs = new Array();
         uObj.bonusLogs.unshift({
             time: new Date().toLocaleString('zh-TW', { hour12: false }),
             vipName: lastVip.name,
@@ -2775,161 +2814,55 @@ function syncVipAndChipUI() {
     const tierId = getUserLimitTier(uObj);
     const lim = LIMIT_TIERS[tierId];
 
-    // 1. 更新大廳與開打房間頂部無小貼圖純稱號流光銘牌
     const titleStr = vip.name + ' · ' + curUser;
-    ['lobby', 'game'].forEach(prefix => {
+    new Array('lobby', 'game').forEach(prefix => {
+        const box = document.getElementById(prefix + '-vip-badge');
+        const txt = document.getElementById(prefix + '-vip-text');
+        if (box && txt) {
+            txt.textContent = titleStr;
+            box.classList.remove('vip-tier-2', 'vip-tier-3');
+            if (vip.tier === 2) box.classList.add('vip-tier-2');
+            if (vip.tier === 3) box.classList.add('vip-tier-3');
+        }
+    });
 
+    const chipClassMap = { 1:'chip-c-1', 5:'chip-c-5', 10:'chip-c-10', 50:'chip-c-50', 100:'chip-c-100', 500:'chip-c-500', 1000:'chip-c-1k', 5000:'chip-c-5k', 10000:'chip-c-10k', 20000:'chip-c-20k', 50000:'chip-c-50k', 100000:'chip-c-100k' };
+    const fmtChip = v => v >= 1000 ? (v / 1000) + 'K' : String(v);
+    if (!lim.chips.includes(curChip)) curChip = lim.chips.at(3) || 50;
+
+    const syncKey = tierId + '_' + curChip + '_' + document.querySelectorAll('.chip-bar').length;
+    if (syncKey !== _lastVipSyncKey) {
+        _lastVipSyncKey = syncKey;
+        document.querySelectorAll('.chip-bar').forEach(rack => {
+            rack.classList.add('chip-rack-scroll');
+            rack.style.maxWidth = '100%';
+            rack.style.overflowX = 'visible';
+            rack.style.justifyContent = 'space-between';
+            rack.style.gap = '3px';
+            rack.innerHTML = '';
+            lim.chips.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'chip-btn ' + (chipClassMap[val] || 'chip-c-50') + (curChip === val ? ' active' : '');
+                btn.style.cssText = 'flex:1 1 0;min-width:0;max-width:36px;height:36px;font-size:0.58rem;';
+                btn.textContent = fmtChip(val);
+                btn.onclick = function() { if (typeof selChip === 'function') selChip(val, btn); };
+                rack.appendChild(btn);
+            });
         });
     }
 
-    // 3. 同步更新主桌、多桌、好路限紅文字與全場限紅變數
     window.ACTIVE_LIMITS = lim;
-    const limLabel = '限紅 ' + lim.main[0] + ' - ' + lim.main[1];
+    const limLabel = '限紅 ' + lim.main.at(0) + ' - ' + lim.main.at(1);
     document.querySelectorAll('.limit-indicator, #current-limit-text').forEach(el => { el.textContent = limLabel; });
 }
 
-function openVipModal() {
-    if (!curUser || !db[curUser]) return;
-    const uObj = db[curUser];
-    const wkTurn = calcEffectiveTurnover(uObj);
-    const vip = getVipInfoByTurn(wkTurn);
-    const nextVip = VIP_LEVELS.find(v => v.lv === vip.lv + 1);
-    const tierId = getUserLimitTier(uObj);
-    const lim = LIMIT_TIERS[tierId];
-    const totalIn = Number(uObj.totalIn || 0);
-
-    let pct = 100, nextHint = '已達最高尊榮殿堂級別！';
-    if (nextVip) {
-        pct = Math.min(100, Math.round((wkTurn / nextVip.minTurn) * 100));
-        nextHint = `距離「${nextVip.name}」還差 ${(nextVip.minTurn - wkTurn).toLocaleString()} 有效流水`;
-    }
-
-    const rowsHtml = VIP_LEVELS.map(v => {
-        const isCur = v.lv === vip.lv;
-        const limTxt = v.tier === 1 ? '50-5K' : (v.tier === 2 ? '50-50K(入5萬)' : '50-100K(入50萬)');
-        return `<tr style="${isCur ? 'background:rgba(245,158,11,0.22);font-weight:900;' : ''}">
-            <td style="color:#fde047;">${v.name}${isCur ? '(目前)' : ''}</td>
-            <td>${v.minTurn === 0 ? '開戶即享' : (v.minTurn / 10000) + '萬'}</td>
-            <td style="color:#4ade80;">${v.promo === 0 ? '—' : '+' + v.promo.toLocaleString()}</td>
-            <td>${(v.rebate * 100).toFixed(2)}%</td>
-            <td>${limTxt}</td>
-        </tr>`;
-    }).join('');
-
-    document.getElementById('vip-modal-body').innerHTML = `
-        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:10px;margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:0.95rem;font-weight:900;color:#fde047;">${vip.name}</span>
-                <span style="font-size:0.72rem;color:#38bdf8;font-weight:700;">${lim.name}（${lim.main[0]}-${lim.main[1]}）</span>
-            </div>
-            <div style="font-size:0.74rem;color:#cbd5e1;margin-top:6px;">本週有效流水：<b style="color:#fff;">${wkTurn.toLocaleString()}</b> ｜ 累計總入分：<b style="color:#4ade80;">${totalIn.toLocaleString()}</b></div>
-            <div class="vip-progress-bg"><div class="vip-progress-fill" style="width:${pct}%"></div></div>
-            <div style="font-size:0.68rem;color:#fbbf24;">${nextHint}</div>
-        </div>
-        <div style="font-size:0.68rem;color:#94a3b8;line-height:1.5;margin-bottom:6px;">
-            • 每週日 00:00 自動結算上週返水與達標升級獎金並匯入遊戲帳戶（不計入總入分）。<br>
-            • 單週跳階只領最高達成階級禮金，每階終身限領一次；最低下注一律 50 起跳。
-        </div>
-        <table class="vip-rule-tbl">
-            <thead><tr><th>尊榮稱號</th><th>週流水門檻</th><th>升級禮金</th><th>週返水</th><th>解鎖限紅</th></tr></thead>
-            <tbody>${rowsHtml}</tbody>
-        </table>
-    `;
-    document.getElementById('vip-modal').style.display = 'flex';
+function mkEl(tag, css, text) {
+    const e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (text !== undefined) e.textContent = text;
+    return e;
 }
 
-function openRulesModal() {
-    document.getElementById('rules-modal-body').innerHTML = `
-        <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:8px 10px;margin-bottom:8px;">
-            <div style="color:#fde047;font-weight:900;margin-bottom:4px;">一、基本勝負與點數計算</div>
-            • 使用 8 副撲克牌（共 416 張），A 計 1 點，2～9 依牌面計點，10、J、Q、K 均計 0 點。<br>
-            • 雙方各發 2 張牌（依標準百家樂補牌例牌最多補至 3 張），總點數取個位數，最接近 <b>9 點</b>者獲勝；點數相同則為<b>和局</b>（莊、閒下注退回本金）。
-        </div>
-        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:8px 10px;margin-bottom:8px;">
-            <div style="color:#38bdf8;font-weight:900;margin-bottom:4px;">二、國際標準與免傭賠率說明</div>
-            • <b>標準模式</b>：閒贏 <b>1 : 1</b>、莊贏 <b>1 : 0.95</b>（抽水 5%）、和局 <b>1 : 8</b>。<br>
-            • <b>免傭模式</b>：莊贏一律 <b>1 : 1</b>（免抽水），若莊家以 <b>6 點</b>勝出則賠率為 <b>1 : 0.5</b>。<br>
-            • <b>邊注玩法</b>：莊對 / 閒對（前兩張同點數）<b>1 : 11</b>；幸運六（莊家 6 點勝出）兩張牌 <b>1 : 12</b>、三張牌 <b>1 : 20</b>。
-        </div>
-        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:8px 10px;margin-bottom:8px;">
-            <div style="color:#4ade80;font-weight:900;margin-bottom:4px;">三、限紅解鎖與有效流水規範</div>
-            • 全場單注最低固定 <b>50</b> 起跳；1 階限紅（50-5,000）、2 階限紅（50-50,000，需達鑽石貴賓且總入分滿 5 萬）、3 階限紅（50-100,000，需達皇冠公爵且總入分滿 50 萬）。<br>
-            • <b>有效流水計算</b>：和局退本與同局雙向對壓金額不計入有效流水；每週日 00:00 自動結算派發上週返水與達標禮金（不列入總入分）。
-        </div>
-        <div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);border-radius:8px;padding:8px 10px;">
-            <div style="color:#fca5a5;font-weight:900;margin-bottom:4px;">四、開分保證金、週日對帳與當面交收規範</div>
-            • <b>開分保證金</b>：單次或累計開分<b>超過 10,000 點</b>者，須先繳納 <b>50% 保證金</b>，否則不得再次入分，且一律須於 <b>每週日 00:00 前</b> 完成結帳。<br>
-            • <b>對帳交收時限</b>：玩家本週淨輸須於 <b>每週日 00:00 前</b> 全額付款結清；玩家本週淨贏則由平台於 <b>每週一 00:00 前</b> 完成全額出款結帳。<br>
-            • <b>大額當面交收</b>：單次交收金額<b>超過 10 萬（含以上）</b>者，為保障雙方帳戶安全、避免銀行風控鎖戶，<b>一律採當面交收辦理</b>。<br>
-            • <b>信用鐵律與最終裁決</b>：全場嚴禁賒帳、分期或跑帳；<b>如對帳務、注單、入分或派彩有任何爭議，一律以黑峰殿堂系統紀錄與管理方最終判定為準。</b>
-        </div>
-    `;
-    document.getElementById('rules-modal').style.display = 'flex';
-}
-
-window.openLimitsModal = function() {
-    const uObj = (curUser && db[curUser]) ? db[curUser] : { totalIn: 0, logs: new Array() };
-    const vip = getVipInfoByTurn(calcEffectiveTurnover(uObj));
-    const tierId = getUserLimitTier(uObj);
-    const lim = LIMIT_TIERS[tierId];
-    document.getElementById('info-modal-title').textContent = '限紅與國際賠率';
-    document.getElementById('info-modal-body').innerHTML = `
-        <div style="background:rgba(245,158,11,0.15);border:1px solid #f59e0b;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px;">
-            <div style="font-size:0.75rem;color:#fde047;font-weight:900;">當前等級：${vip.name}（${lim.name}）</div>
-            <div style="font-size:1.35rem;font-weight:900;color:#fff;margin-top:2px;">${lim.main.at(0)} - ${lim.main.at(1)}</div>
-        </div>
-        <table class="vip-rule-tbl">
-            <thead><tr><th>投注項目</th><th>賠率</th><th>當前等級限紅</th></tr></thead>
-            <tbody>
-                <tr><td>莊贏（標準 / 免傭）</td><td>1:0.95 / 1:1</td><td>${lim.main.at(0)} - ${lim.main.at(1)}</td></tr>
-                <tr><td>閒贏</td><td>1 : 1</td><td>${lim.main.at(0)} - ${lim.main.at(1)}</td></tr>
-                <tr><td>和局</td><td>1 : 8</td><td>${lim.tie.at(0)} - ${lim.tie.at(1)}</td></tr>
-                <tr><td>莊對 / 閒對</td><td>1 : 11</td><td>${lim.pair.at(0)} - ${lim.pair.at(1)}</td></tr>
-                <tr><td>幸運六（2張 / 3張）</td><td>1:12 / 1:20</td><td>${lim.s6.at(0)} - ${lim.s6.at(1)}</td></tr>
-            </tbody>
-        </table>
-    `;
-    document.getElementById('info-modal').style.display = 'flex';
-};
-
-let lastConfirmedBetMap = null;
-function repeatLastBets() {
-    if (!lastConfirmedBetMap || Object.keys(lastConfirmedBetMap).length === 0) {
-        if (typeof showToast === 'function') showToast('尚無上一局下注紀錄！');
-        return;
-    }
-    let totalNeed = 0;
-    Object.values(lastConfirmedBetMap).forEach(v => { totalNeed += Number(v || 0); });
-    const curBal = Number((db[curUser] && db[curUser].balance) || 0);
-    if (curBal < totalNeed) {
-        if (typeof showToast === 'function') showToast('餘額不足！');
-        return;
-    }
-    if (typeof cancelBets === 'function') cancelBets();
-    Object.entries(lastConfirmedBetMap).forEach(([zone, amt]) => {
-        if (amt > 0 && typeof placeBet === 'function') {
-            const oldChip = curChip;
-            curChip = amt;
-            placeBet(zone);
-            curChip = oldChip;
-        }
-    });
-    if (typeof showToast === 'function') showToast('已帶入上一局注單，請按 ✓ 確認下注');
-}
-
-if (typeof confirmBets === 'function') {
-    const _origConfirmBets = confirmBets;
-    window.confirmBets = async function() {
-        const snap = (typeof pendingBets !== 'undefined') ? Object.assign({}, pendingBets) : null;
-        await _origConfirmBets.apply(this, arguments);
-        if (snap && Object.values(snap).some(v => v > 0)) {
-            lastConfirmedBetMap = snap;
-        }
-        syncVipAndChipUI();
-    };
-}
-
-/* 完整修復 VIP 尊榮中心、遊戲規則與動態限紅彈窗 HTML */
 window.openVipModal = function() {
     if (!curUser || !db[curUser]) return;
     const uObj = db[curUser];
@@ -2946,61 +2879,95 @@ window.openVipModal = function() {
         nextHint = '距離「' + nextVip.name + '」還差 ' + (nextVip.minTurn - wkTurn).toLocaleString() + ' 有效流水';
     }
 
-    const rowsHtml = VIP_LEVELS.map(v => {
-        const isCur = v.lv === vip.lv;
-        const limTxt = v.tier === 1 ? '50-5K' : (v.tier === 2 ? '50-50K(入5萬)' : '50-100K(入50萬)');
-        return '<tr style="' + (isCur ? 'background:rgba(245,158,11,0.22);font-weight:900;' : '') + '">' +
-            '<td style="color:#fde047;">' + v.name + (isCur ? '(目前)' : '') + '</td>' +
-            '<td>' + (v.minTurn === 0 ? '開戶即享' : (v.minTurn / 10000) + '萬') + '</td>' +
-            '<td style="color:#4ade80;">' + (v.promo === 0 ? '—' : '+' + v.promo.toLocaleString()) + '</td>' +
-            '<td>' + (v.rebate * 100).toFixed(2) + '%</td>' +
-            '<td>' + limTxt + '</td></tr>';
-    }).join('');
+    const body = document.getElementById('vip-modal-body');
+    body.innerHTML = '';
 
-    document.getElementById('vip-modal-body').innerHTML =
-        '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:10px;margin-bottom:10px;">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-                '<span style="font-size:0.95rem;font-weight:900;color:#fde047;">' + vip.name + '</span>' +
-                '<span style="font-size:0.72rem;color:#38bdf8;font-weight:700;">當前限紅：' + lim.main.at(0) + ' - ' + lim.main.at(1) + '</span>' +
-            '</div>' +
-            '<div style="font-size:0.74rem;color:#cbd5e1;margin-top:6px;">本週有效流水：<b style="color:#fff;">' + wkTurn.toLocaleString() + '</b> ｜ 累計總入分：<b style="color:#4ade80;">' + totalIn.toLocaleString() + '</b></div>' +
-            '<div class="vip-progress-bg"><div class="vip-progress-fill" style="width:' + pct + '%"></div></div>' +
-            '<div style="font-size:0.68rem;color:#fbbf24;">' + nextHint + '</div>' +
-        '</div>' +
-        '<div style="font-size:0.68rem;color:#94a3b8;line-height:1.5;margin-bottom:6px;">' +
-            '• 每週日 00:00 自動結算上週返水與達標升級獎金並匯入遊戲帳戶（不計入總入分）。<br>' +
-            '• 單週跳階只領最高達成階級禮金，每階終身限領一次；最低下注一律 50 起跳。' +
-        '</div>' +
-        '<table class="vip-rule-tbl"><thead><tr><th>尊榮稱號</th><th>週流水門檻</th><th>升級禮金</th><th>週返水</th><th>解鎖限紅</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>';
-    document.getElementById('vip-modal').style.display = 'flex';
+    const card = mkEl('div', 'background:rgba(255,255,255,0.04);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:10px;margin-bottom:10px;');
+    const topRow = mkEl('div', 'display:flex;justify-content:space-between;align-items:center;');
+    topRow.appendChild(mkEl('span', 'font-size:0.95rem;font-weight:900;color:#fde047;', vip.name));
+    topRow.appendChild(mkEl('span', 'font-size:0.72rem;color:#38bdf8;font-weight:700;', '當前限紅：' + lim.main.at(0) + ' - ' + lim.main.at(1)));
+        card.appendChild(topRow);
+        card.appendChild(mkEl('div', 'font-size:0.74rem;color:#cbd5e1;margin-top:6px;', '本週有效流水：' + wkTurn.toLocaleString() + ' ｜ 累計總入分：' + totalIn.toLocaleString()));
+
+        const pBg = mkEl('div', ''); pBg.className = 'vip-progress-bg';
+        const pFill = mkEl('div', 'width:' + pct + '%;'); pFill.className = 'vip-progress-fill';
+        pBg.appendChild(pFill);
+        card.appendChild(pBg);
+        card.appendChild(mkEl('div', 'font-size:0.68rem;color:#fbbf24;', nextHint));
+        body.appendChild(card);
+
+        body.appendChild(mkEl('div', 'font-size:0.68rem;color:#94a3b8;line-height:1.5;margin-bottom:6px;', '• 每週日 00:00 自動結算上週返水與達標升級獎金並匯入遊戲帳戶（不計入總入分）。\n• 單週跳階只領最高達成階級禮金，每階終身限領一次；最低下注一律 50 起跳。'));
+
+        const tbl = mkEl('table', ''); tbl.className = 'vip-rule-tbl';
+        const thead = document.createElement('thead');
+        const htr = document.createElement('tr');
+        new Array('尊榮稱號', '週流水門檻', '升級禮金', '週返水', '解鎖限紅').forEach(h => htr.appendChild(mkEl('th', '', h)));
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        VIP_LEVELS.forEach(v => {
+            const isCur = v.lv === vip.lv;
+            const tr = mkEl('tr', isCur ? 'background:rgba(245,158,11,0.22);font-weight:900;' : '');
+            const limTxt = v.tier === 1 ? '50-5K' : (v.tier === 2 ? '50-50K(入5萬)' : '50-100K(入50萬)');
+            tr.appendChild(mkEl('td', 'color:#fde047;', v.name + (isCur ? '(目前)' : '')));
+            tr.appendChild(mkEl('td', '', v.minTurn === 0 ? '開戶即享' : (v.minTurn / 10000) + '萬'));
+            tr.appendChild(mkEl('td', 'color:#4ade80;', v.promo === 0 ? '—' : '+' + v.promo.toLocaleString()));
+            tr.appendChild(mkEl('td', '', (v.rebate * 100).toFixed(2) + '%'));
+            tr.appendChild(mkEl('td', '', limTxt));
+            tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        body.appendChild(tbl);
+        document.getElementById('vip-modal').style.display = 'flex';
 };
 
 window.openRulesModal = function() {
-    document.getElementById('rules-modal-body').innerHTML =
-        '<div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:8px 10px;margin-bottom:8px;">' +
-            '<div style="color:#fde047;font-weight:900;margin-bottom:4px;">一、基本勝負與點數計算</div>' +
-            '• 使用 8 副撲克牌（共 416 張），A 計 1 點，2～9 依牌面計點，10、J、Q、K 均計 0 點。<br>' +
-            '• 雙方各發 2 張牌（依標準百家樂補牌例牌最多補至 3 張），總點數取個位數，最接近 <b>9 點</b>者獲勝；點數相同則為<b>和局</b>（莊、閒下注退回本金）。' +
-        '</div>' +
-        '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:8px 10px;margin-bottom:8px;">' +
-            '<div style="color:#38bdf8;font-weight:900;margin-bottom:4px;">二、國際標準與免傭賠率說明</div>' +
-            '• <b>標準模式</b>：閒贏 <b>1 : 1</b>、莊贏 <b>1 : 0.95</b>（抽水 5%）、和局 <b>1 : 8</b>。<br>' +
-            '• <b>免傭模式</b>：莊贏一律 <b>1 : 1</b>（免抽水），若莊家以 <b>6 點</b>勝出則賠率為 <b>1 : 0.5</b>。<br>' +
-            '• <b>邊注玩法</b>：莊對 / 閒對（前兩張同點數）<b>1 : 11</b>；幸運六（莊家 6 點勝出）兩張牌 <b>1 : 12</b>、三張牌 <b>1 : 20</b>。' +
-        '</div>' +
-        '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:8px 10px;margin-bottom:8px;">' +
-            '<div style="color:#4ade80;font-weight:900;margin-bottom:4px;">三、限紅解鎖與有效流水規範</div>' +
-            '• 全場單注最低固定 <b>50</b> 起跳；1 階限紅（50-5,000）、2 階限紅（50-50,000，需達鑽石貴賓且總入分滿 5 萬）、3 階限紅（50-100,000，需達皇冠公爵且總入分滿 50 萬）。<br>' +
-            '• <b>有效流水計算</b>：和局退本與同局雙向對壓金額不計入有效流水；每週日 00:00 自動結算派發上週返水與達標禮金（不列入總入分）。' +
-        '</div>' +
-        '<div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.45);border-radius:8px;padding:8px 10px;">' +
-            '<div style="color:#fca5a5;font-weight:900;margin-bottom:4px;">四、開分保證金、週日對帳與最終同意條款</div>' +
-            '• <b>開分保證金</b>：單次或累計開分<b>超過 10,000 點</b>者，須先繳納 <b>50% 保證金</b>，否則不得再次入分，且一律須於 <b>每週日 00:00 前</b> 完成結帳。<br>' +
-            '• <b>對帳交收時限</b>：玩家本週淨輸須於 <b>每週日 00:00 前</b> 全額付款結清；玩家本週淨贏則由平台於 <b>每週一 00:00 前</b> 完成全額出款結帳。<br>' +
-            '• <b>大額當面交收</b>：單次交收金額<b>超過 10 萬（含以上）</b>者，為保障雙方帳戶安全、避免銀行風控鎖戶，<b>一律採當面交收辦理</b>。<br>' +
-            '• <b>信用鐵律</b>：全場嚴禁賒帳、分期或跑帳。<br>' +
-            '• <b style="color:#fde047;">最終協議聲明：凡於本平台進行下注，即表示完全同意以上所有規章與交收條款；後續如有任何糾紛或爭議，一律以黑峰殿堂系統紀錄與管理方最終判定為準。</b>' +
-        '</div>';
+    const body = document.getElementById('rules-modal-body');
+    body.innerHTML = '';
+    const sections = new Array(
+        {
+            title: '一、基本勝負與點數計算', color: '#fde047', bg: 'rgba(245,158,11,0.1)', bd: 'rgba(245,158,11,0.3)',
+            lines: new Array(
+                '• 使用 8 副撲克牌（共 416 張），A 計 1 點，2～9 依牌面計點，10、J、Q、K 均計 0 點。',
+                '• 雙方各發 2 張牌（依標準百家樂補牌例牌最多補至 3 張），總點數取個位數，最接近 9 點者獲勝；點數相同則為和局（莊、閒下注退回本金）。'
+            )
+        },
+        {
+            title: '二、國際標準與免傭賠率說明', color: '#38bdf8', bg: 'rgba(255,255,255,0.04)', bd: 'rgba(255,255,255,0.12)',
+            lines: new Array(
+                '• 標準模式：閒贏 1 : 1、莊贏 1 : 0.95（抽水 5%）、和局 1 : 8。',
+                '• 免傭模式：莊贏一律 1 : 1（免抽水），若莊家以 6 點勝出則賠率為 1 : 0.5。',
+                '• 邊注玩法：莊對 / 閒對（前兩張同點數）1 : 11；幸運六（莊家 6 點勝出）兩張牌 1 : 12、三張牌 1 : 20。'
+            )
+        },
+        {
+            title: '三、限紅解鎖與有效流水規範', color: '#4ade80', bg: 'rgba(255,255,255,0.04)', bd: 'rgba(255,255,255,0.12)',
+            lines: new Array(
+                '• 全場單注最低固定 50 起跳；1 階限紅（50-5,000）、2 階限紅（50-50,000，需達鑽石貴賓且總入分滿 5 萬）、3 階限紅（50-100,000，需達皇冠公爵且總入分滿 50 萬）。',
+                '• 有效流水計算：和局退本與同局雙向對壓金額不計入有效流水；每週日 00:00 自動結算派發上週返水與達標禮金（不列入總入分）。'
+            )
+        },
+        {
+            title: '四、開分保證金、週日對帳與最終同意條款', color: '#fca5a5', bg: 'rgba(239,68,68,0.12)', bd: 'rgba(239,68,68,0.45)',
+            lines: new Array(
+                '• 開分保證金：單次或累計開分超過 10,000 點者，須先繳納 50% 保證金，否則不得再次入分，且一律須於每週日 00:00 前完成結帳。',
+                '• 對帳交收時限：玩家本週淨輸須於每週日 00:00 前全額付款結清；玩家本週淨贏則由平台於每週一 00:00 前完成全額出款結帳。',
+                '• 大額當面交收：單次交收金額超過 10 萬（含以上）者，為保障雙方帳戶安全、避免銀行風控鎖戶，一律採當面交收辦理。',
+                '• 信用鐵律：全場嚴禁賒帳、分期或跑帳。',
+                '• 最終協議聲明：凡於本平台進行下注，即表示完全同意以上所有規章與交收條款；後續如有任何糾紛或爭議，一律以黑峰殿堂系統紀錄與管理方最終判定為準。'
+            )
+        }
+    );
+    sections.forEach(sec => {
+        const box = mkEl('div', 'background:' + sec.bg + ';border:1px solid ' + sec.bd + ';border-radius:8px;padding:8px 10px;margin-bottom:8px;');
+        box.appendChild(mkEl('div', 'color:' + sec.color + ';font-weight:900;margin-bottom:4px;', sec.title));
+        sec.lines.forEach((ln, idx) => {
+            const isLast = (sec.color === '#fca5a5' && idx === sec.lines.length - 1);
+            box.appendChild(mkEl('div', isLast ? 'color:#fde047;font-weight:900;margin-top:3px;' : '', ln));
+        });
+        body.appendChild(box);
+    });
     document.getElementById('rules-modal').style.display = 'flex';
 };
 
@@ -3010,22 +2977,89 @@ window.openLimitsModal = function() {
     const tierId = getUserLimitTier(uObj);
     const lim = LIMIT_TIERS[tierId];
     document.getElementById('info-modal-title').textContent = '限紅與國際賠率';
-    document.getElementById('info-modal-body').innerHTML =
-        '<div style="background:rgba(245,158,11,0.15);border:1px solid #f59e0b;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px;">' +
-            '<div style="font-size:0.78rem;color:#fde047;font-weight:900;">當前等級：' + vip.name + '</div>' +
-            '<div style="font-size:1.35rem;font-weight:900;color:#fff;margin-top:2px;">' + lim.main.at(0) + ' - ' + lim.main.at(1) + '</div>' +
-        '</div>' +
-        '<table class="vip-rule-tbl"><thead><tr><th>投注項目</th><th>賠率</th><th>當前等級限紅</th></tr></thead><tbody>' +
-            '<tr><td>莊贏（標準 / 免傭）</td><td>1:0.95 / 1:1</td><td>' + lim.main.at(0) + ' - ' + lim.main.at(1) + '</td></tr>' +
-            '<tr><td>閒贏</td><td>1 : 1</td><td>' + lim.main.at(0) + ' - ' + lim.main.at(1) + '</td></tr>' +
-            '<tr><td>和局</td><td>1 : 8</td><td>' + lim.tie.at(0) + ' - ' + lim.tie.at(1) + '</td></tr>' +
-            '<tr><td>莊對 / 閒對</td><td>1 : 11</td><td>' + lim.pair.at(0) + ' - ' + lim.pair.at(1) + '</td></tr>' +
-            '<tr><td>幸運六（2張 / 3張）</td><td>1:12 / 1:20</td><td>' + lim.s6.at(0) + ' - ' + lim.s6.at(1) + '</td></tr>' +
-        '</tbody></table>';
+    const body = document.getElementById('info-modal-body');
+    body.innerHTML = '';
+
+    const top = mkEl('div', 'background:rgba(245,158,11,0.15);border:1px solid #f59e0b;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px;');
+    top.appendChild(mkEl('div', 'font-size:0.78rem;color:#fde047;font-weight:900;', '當前等級：' + vip.name));
+    top.appendChild(mkEl('div', 'font-size:1.35rem;font-weight:900;color:#fff;margin-top:2px;', lim.main.at(0) + ' - ' + lim.main.at(1)));
+    body.appendChild(top);
+
+    const tbl = mkEl('table', ''); tbl.className = 'vip-rule-tbl';
+    const thead = document.createElement('thead');
+    const htr = document.createElement('tr');
+    new Array('投注項目', '賠率', '當前等級限紅').forEach(h => htr.appendChild(mkEl('th', '', h)));
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    const rows = new Array(
+        new Array('莊贏（標準 / 免傭）', '1:0.95 / 1:1', lim.main.at(0) + ' - ' + lim.main.at(1)),
+        new Array('閒贏', '1 : 1', lim.main.at(0) + ' - ' + lim.main.at(1)),
+        new Array('和局', '1 : 8', lim.tie.at(0) + ' - ' + lim.tie.at(1)),
+        new Array('莊對 / 閒對', '1 : 11', lim.pair.at(0) + ' - ' + lim.pair.at(1)),
+        new Array('幸運六（2張 / 3張）', '1:12 / 1:20', lim.s6.at(0) + ' - ' + lim.s6.at(1))
+    );
+    rows.forEach(r => {
+        const tr = document.createElement('tr');
+        r.forEach(c => tr.appendChild(mkEl('td', '', c)));
+        tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    body.appendChild(tbl);
     document.getElementById('info-modal').style.display = 'flex';
 };
 
-/* 莊問路 / 閒問路點擊鎖定預覽 4 秒不被每秒重繪洗掉 */
+if (typeof placeBet === 'function') {
+    const _origPlaceBet = placeBet;
+    window.placeBet = function(zone) {
+        const curBal = Number((db[curUser] && db[curUser].balance) || 0);
+        const curZoneAmt = (typeof pendingBets !== 'undefined' && pendingBets[zone]) ? Number(pendingBets[zone]) : 0;
+        const nextAmt = curZoneAmt + Number(curChip || 0);
+        if (nextAmt < 50) {
+            if (curBal < 50) {
+                if (typeof showToast === 'function') showToast('餘額不足，請洽管理員！');
+                return;
+            }
+            const oldChip = curChip;
+            curChip = 50 - curZoneAmt;
+            _origPlaceBet.call(this, zone);
+            curChip = oldChip;
+            return;
+        }
+        if (curBal < nextAmt) {
+            if (typeof showToast === 'function') showToast('餘額不足，請洽管理員！');
+            return;
+        }
+        _origPlaceBet.call(this, zone);
+    };
+}
+
+let lastConfirmedBetMap = null;
+function repeatLastBets() {
+    if (!lastConfirmedBetMap || Object.keys(lastConfirmedBetMap).length === 0) {
+        if (typeof showToast === 'function') showToast('尚無上一局下注紀錄！');
+        return;
+    }
+    let totalNeed = 0;
+    Object.values(lastConfirmedBetMap).forEach(v => { totalNeed += Number(v || 0); });
+    const curBal = Number((db[curUser] && db[curUser].balance) || 0);
+    if (curBal < totalNeed) {
+        if (typeof showToast === 'function') showToast('餘額不足，請洽管理員！');
+        return;
+    }
+    if (typeof cancelBets === 'function') cancelBets();
+    Object.entries(lastConfirmedBetMap).forEach(([zone, amt]) => {
+        if (amt > 0 && typeof placeBet === 'function') {
+            const oldChip = curChip;
+            curChip = amt;
+            placeBet(zone);
+            curChip = oldChip;
+        }
+    });
+    if (typeof showToast === 'function') showToast('已帶入上一局注單，請按 ✓ 確認下注');
+}
+
 let _askLockUntil = 0;
 if (typeof askRoad === 'function') {
     const _origAskRoad = askRoad;
@@ -3042,7 +3076,6 @@ if (typeof renderRoads === 'function') {
     };
 }
 
-/* 登入後自動喚醒背景音樂播放 */
 function forceResumeBgm() {
     if (typeof bgmOn !== 'undefined' && !bgmOn) return;
     try {
@@ -3060,7 +3093,6 @@ document.addEventListener('pointerdown', () => {
     if (typeof curUser !== 'undefined' && curUser) forceResumeBgm();
 }, { passive: true });
 
-/* 零遲鈍登入：按下登入同一毫秒同步直達 VVIP 大廳與喚醒音樂 */
 if (typeof handleLogin === 'function') {
     const _origHandleLogin = handleLogin;
     window.handleLogin = async function() {
@@ -3075,7 +3107,18 @@ if (typeof handleLogin === 'function') {
     };
 }
 
-/* 經典百家 / 多桌廳 在白框內 50% 平均撐滿 + 帝王流光特效 + 狀態列防跑位 */
+if (typeof confirmBets === 'function') {
+    const _origConfirmBets = confirmBets;
+    window.confirmBets = async function() {
+        const snap = (typeof pendingBets !== 'undefined') ? Object.assign({}, pendingBets) : null;
+        await _origConfirmBets.apply(this, arguments);
+        if (snap && Object.values(snap).some(v => v > 0)) {
+            lastConfirmedBetMap = snap;
+        }
+        syncVipAndChipUI();
+    };
+}
+
 (function upgradeLobbyTabsSafe() {
     const st = document.createElement('style');
     st.textContent =
@@ -3118,21 +3161,23 @@ if (typeof handleLogin === 'function') {
     }, 500);
 })();
 
-let _lastPayoutCheckWk = '';
-let _lastCloudSyncTs = 0;
+let lastPayoutCheckWk = '';
+let lastCloudSyncTs = 0;
 setInterval(() => {
     if (typeof curUser !== 'undefined' && curUser && db[curUser]) {
         syncVipAndChipUI();
         const wk = getTaiwanWeekKey();
-        if (_lastPayoutCheckWk !== curUser + '_' + wk) {
-            _lastPayoutCheckWk = curUser + '_' + wk;
+        const keyNow = curUser + '-' + wk;
+        if (lastPayoutCheckWk !== keyNow) {
+            lastPayoutCheckWk = keyNow;
             checkWeeklyAutoPayout(curUser);
-        } else if (Date.now() - _lastCloudSyncTs > 3000) {
-            _lastCloudSyncTs = Date.now();
+        } else if (Date.now() - lastCloudSyncTs > 3000) {
+            lastCloudSyncTs = Date.now();
             syncCloudUserNow(curUser);
         }
     }
 }, 800);
+
 </script>
 </body>
 </html>
