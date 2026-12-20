@@ -1,10 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <script>
-window.onerror = function(msg, url, line) { alert('真正錯誤行號: 第 ' + line + ' 行\n原因: ' + msg); };
-</script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>黑峰娛樂 - 殿堂百家樂</title>
@@ -1598,8 +1594,6 @@ function openLobby() {
     const pendSum = sumObj(goodRoadPending);
     const cfBtn = document.getElementById('lb-confirm-btn');
     if (cfBtn) cfBtn.innerText = pendSum > 0 ? `✓ 確定 (${pendSum})` : '✓ 確定';
-    const bOddsTxt = (typeof noCommission !== 'undefined' && noCommission) ? '1:1/0.5' : '1:0.95';
-
     box.style.display = 'flex';
     box.style.flexDirection = 'column';
     box.style.gap = '6px';
