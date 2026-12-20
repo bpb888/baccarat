@@ -2290,23 +2290,11 @@ async function adminWithdrawBal(u) {
     await saveUserCloud(u);
     openAdmin();
 }
-
-async function adminClearUser(u) {
-    if (!db[u]) return;
-    if (!confirm('確定要幫「' + u + '」進行【清帳】嗎？\n（餘額、總入分、流水與輸贏報表將全數歸零並同步至玩家端）')) return;
-    db[u].balance = 0;
-    db[u].totalIn = 0;
-    db[u].logs = [];
-    db[u].syncVer = Date.now();
-    await saveUserCloud(u);
-    openAdmin();
-}
-
 async function adminDelUser(u) {
     if (!confirm('確定永久刪除會員「' + u + '」？')) return;
     delete db[u];
     localStorage.setItem('bac_users_db', JSON.stringify(db));
-    const baseUrl = REAL_FIREBASE_DB.replace(/\.json(\?.*)?$/, '');
+    const baseUrl = FIREBASE_USERS_URL.replace(/\.json(\?.*)?$/, '');
     await fetch(baseUrl + '/' + encodeURIComponent(u) + '.json', { method: 'DELETE' }).catch(() => {});
     openAdmin();
 }
@@ -2314,29 +2302,11 @@ async function adminDelUser(u) {
 async function saveUserCloud(targetUser = curUser) {
     if (!targetUser || targetUser === '黑峰' || !db[targetUser]) return;
     localStorage.setItem('bac_users_db', JSON.stringify(db));
-    const baseUrl = REAL_FIREBASE_DB.replace(/\.json(\?.*)?$/, '');
+    const baseUrl = FIREBASE_USERS_URL.replace(/\.json(\?.*)?$/, '');
     await fetch(baseUrl + '/' + encodeURIComponent(targetUser) + '.json', {
         method: 'PUT', body: JSON.stringify(db[targetUser])
     }).catch(() => {});
 }
-
-function getPlacedChipHtml(tot, isPend) {
-    if (tot <= 0) return '';
-    const isRect = tot >= 100;
-    let bg = '#475569';
-    if (tot >= 5000) bg = '#dc2626';
-    else if (tot >= 1000) bg = '#d97706';
-    else if (tot >= 500) bg = '#7c3aed';
-    else if (tot >= 100) bg = '#2563eb';
-    else if (tot >= 50) bg = '#059669';
-    else if (tot >= 10) bg = '#0284c7';
-    else if (tot >= 5) bg = '#e11d48';
-
-    const watermarkSvg = '<svg width="24" height="24" viewBox="0 0 120 120" style="position:absolute;inset:0;margin:auto;opacity:0.32;pointer-events:none;">' +
-        '<polygon points="60,4 98,19 115,60 98,101 60,116 22,101 5,60 22,19" fill="none" stroke="#fde047" stroke-width="6"/>' +
-        '<polygon points="30,84 52,38 74,84" fill="none" stroke="#fde047" stroke-width="5"/>' +
-        '<polygon points="50,84 68,46 88,84" fill="rgba(253,224,71,0.45)" stroke="#fde047" stroke-width="5"/>' +
-    '</svg>';
 
     return '<div class="placed-chip ' + (isRect ? 'rect' : 'round') + (isPend ? ' pend-ghost' : '') + '" style="background:' + bg + ';">' +
         watermarkSvg +
