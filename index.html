@@ -316,3 +316,1802 @@
         .flash-good { animation: pulseGold 1.2s infinite; border-color: #facc15 !important; }
     </style>
 </head>
+<body>
+    <!-- 1. 專屬奢華登入畫面（霸氣帝王雙龍雙峰皇冠流光徽章 + 純中文暱稱/英數密碼 + @bang0_816 獨家認證） -->
+    <div id="login-screen">
+        <div class="gold-particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="login-box">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+                <div class="logo-shine-wrap">
+                    <svg width="110" height="110" viewBox="0 0 120 120" style="filter:drop-shadow(0 8px 22px rgba(234,179,8,0.8));">
+                        <defs>
+                            <linearGradient id="imperialGold" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fef9c3"/>
+                                <stop offset="35%" stop-color="#fde047"/>
+                                <stop offset="70%" stop-color="#d97706"/>
+                                <stop offset="100%" stop-color="#78350f"/>
+                            </linearGradient>
+                            <radialGradient id="coreGlow" cx="50%" cy="45%" r="50%">
+                                <stop offset="0%" stop-color="rgba(250,204,21,0.38)"/>
+                                <stop offset="100%" stop-color="rgba(9,13,22,0.95)"/>
+                            </radialGradient>
+                        </defs>
+                        <polygon points="60,3 98,19 115,60 98,101 60,117 22,101 5,60 22,19" fill="url(#coreGlow)" stroke="url(#imperialGold)" stroke-width="3.8"/>
+                        <polygon points="60,10 93,24 108,60 93,96 60,110 27,96 12,60 27,24" fill="none" stroke="rgba(253,224,71,0.45)" stroke-width="1.2" stroke-dasharray="6 3"/>
+                        <polygon points="44,32 50,20 60,29 70,20 76,32" fill="url(#imperialGold)" stroke="#fef08a" stroke-width="1"/>
+                        <circle cx="60" cy="15" r="2.6" fill="#fef08a"/>
+                        <path d="M18,54 L32,44 L27,62 L36,68 L22,74 Z" fill="url(#imperialGold)" opacity="0.92"/>
+                        <path d="M102,54 L88,44 L93,62 L84,68 L98,74 Z" fill="url(#imperialGold)" opacity="0.92"/>
+                        <polygon points="30,84 52,38 74,84" fill="#0f172a" stroke="url(#imperialGold)" stroke-width="3.2" stroke-linejoin="round"/>
+                        <polygon points="52,38 52,84 74,84" fill="rgba(234,179,8,0.28)"/>
+                        <polygon points="50,84 68,46 88,84" fill="#090d16" stroke="url(#imperialGold)" stroke-width="3.2" stroke-linejoin="round"/>
+                        <polygon points="68,46 68,84 88,84" fill="rgba(253,224,71,0.36)"/>
+                        <polygon points="24,88 96,88 90,93 30,93" fill="url(#imperialGold)"/>
+                    </svg>
+                </div>
+                <div class="brand-title-luxury">黑峰殿堂</div>
+                <div style="font-family:'Cinzel',serif;font-size:0.68rem;color:#e2e8f0;letter-spacing:2.8px;text-align:center;line-height:1.4;">BLACK PEAK BACCARAT<br>PALACE</div>
+            </div>
+            <input id="login-user" class="login-input" type="text" placeholder="請輸入暱稱（限純中文）">
+            <input id="login-pass" class="login-input" type="password" placeholder="請輸入密碼（英文加數字）">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px;">
+                <button class="gold-btn" onclick="handleLogin()">會員登入</button>
+                <button class="reg-btn" onclick="handleRegister()">立即註冊</button>
+            </div>
+            <a class="ig-badge-link" href="https://instagram.com" target="_blank">
+                <span>黑峰殿堂百家樂 獨家專屬系統 · IG 官方認證 @bang0_816</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. 頂部尊爵導覽列 -->
+    <div class="top-nav">
+        <button class="circle-btn" onclick="openLobby('classic')">↩</button>
+        <div class="hall-pill" onclick="openLobby('classic')" style="cursor:pointer;">
+            <span id="cur-table-txt" style="color:#fde047;">如意廳 (EB01)</span>
+            <span style="color:rgba(255,255,255,0.28);">|</span>
+            <span style="color:#cbd5e1;">👤 <b id="ui-username">BOSS</b></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div id="top-timer-ring" class="timer-ring">15</div>
+            <button class="circle-btn" onclick="toggleDrawer(true)">☰</button>
+        </div>
+    </div>
+    <!-- 3. 頂部固定 10 張牌盒預覽列（不可滑動、與桌面同步開牌） -->
+    <div id="hist-strip" class="hist-strip"></div>
+
+    <!-- 4. 立體弧形賭桌邊緣發牌檯 -->
+    <div class="stage-wrap">
+        <div style="position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:22px;font-size:0.7rem;color:#cbd5e1;overflow:visible;">
+            <button class="nav-btn gold-outline" style="padding:2px 8px;z-index:2;transform:translateY(9px);" onclick="openFullShoe()">🃏 完整牌靴</button>
+            <div style="position:absolute;left:50%;top:-5px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;pointer-events:none;">
+                <div style="font-size:0.56rem;color:#cbd5e1;line-height:1;background:rgba(15,23,42,0.92);padding:1px 6px;border-radius:3px;margin-bottom:5px;white-space:nowrap;">已使用: <b id="used-cards-num" style="color:#fde047;">0</b>/416</div>
+                <span id="stage-status-pill" class="status-pill" style="white-space:nowrap;padding:1px 14px;font-size:0.7rem;line-height:1.3;">下注倒數 15s</span>
+            </div>
+            <div class="shoe-box-icon" id="shoe-source" style="transform:translate(4px, -6px) rotate(-145deg) scale(0.75);transform-origin:center;margin:-8px 4px -8px 0;flex-shrink:0;z-index:2;"><svg width="20" height="20" viewBox="0 0 120 120" style="position:relative;z-index:2;"><polygon points="60,4 98,19 115,60 98,101 60,116 22,101 5,60 22,19" fill="#090d16" stroke="#fde047" stroke-width="6"/><polygon points="30,84 52,38 74,84" fill="#1e293b" stroke="#fde047" stroke-width="5"/><polygon points="50,84 68,46 88,84" fill="rgba(234,179,8,0.4)" stroke="#fde047" stroke-width="5"/></svg></div>
+        </div>
+        <div class="arm-arena">
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;">
+                <div class="hand-title" style="color:#60a5fa;margin-bottom:3px;">閒 PLAYER <b id="p-pts" style="color:#fde047;">0</b></div>
+                <div class="slots-row">
+                    <div id="p-slot-2" class="card-slot-third"></div>
+                    <div id="p-slot-0" class="card-slot-main"></div>
+                    <div id="p-slot-1" class="card-slot-main"></div>
+                </div>
+            </div>
+            <div style="width:1px;height:56px;background:rgba(255,255,255,0.16);flex-shrink:0;"></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;">
+                <div class="hand-title" style="color:#f87171;margin-bottom:3px;">莊 BANKER <b id="b-pts" style="color:#fde047;">0</b></div>
+                <div class="slots-row">
+                    <div id="b-slot-0" class="card-slot-main"></div>
+                    <div id="b-slot-1" class="card-slot-main"></div>
+                    <div id="b-slot-2" class="card-slot-third"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 限紅（點擊開國際百家賠率表）與免傭列 -->
+    <div class="limit-bar">
+        <span style="color:#94a3b8;cursor:pointer;" onclick="openLimitModal()">限紅 <b style="color:#fde047;">50 - 5000 ▾</b></span>
+        <button id="comm-btn" class="nav-btn" style="padding:2px 8px;font-size:0.66rem;" onclick="toggleNoCommission()">免傭:關</button>
+    </div>
+
+    <!-- 6. 六區奢華下注區 -->
+    <div class="bet-grid">
+        <div id="zone-ppair" class="bet-zone bz-ppair" onclick="stageBet('ppair')">
+            <span style="font-size:0.84rem;">閒對</span>
+            <span style="font-size:0.64rem;color:#94a3b8;margin-top:1px;">1:11</span>
+            <span id="badge-ppair" class="chip-badge" style="display:none;">0</span>
+        </div>
+        <div id="zone-lucky6" class="bet-zone bz-lucky6" onclick="stageBet('lucky6')">
+            <span style="font-size:0.84rem;">幸運6</span>
+            <span style="font-size:0.64rem;color:#94a3b8;margin-top:1px;">1:12/20</span>
+            <span id="badge-lucky6" class="chip-badge" style="display:none;">0</span>
+        </div>
+        <div id="zone-bpair" class="bet-zone bz-bpair" onclick="stageBet('bpair')">
+            <span style="font-size:0.84rem;">莊對</span>
+            <span style="font-size:0.64rem;color:#94a3b8;margin-top:1px;">1:11</span>
+            <span id="badge-bpair" class="chip-badge" style="display:none;">0</span>
+        </div>
+        <div id="zone-player" class="bet-zone bz-player" onclick="stageBet('player')">
+            <span style="font-size:1.38rem;">閒</span>
+            <span style="font-size:0.68rem;color:#cbd5e1;margin-top:1px;">1:1</span>
+            <span id="badge-player" class="chip-badge" style="display:none;">0</span>
+        </div>
+        <div id="zone-tie" class="bet-zone bz-tie" onclick="stageBet('tie')">
+            <span style="font-size:1.38rem;">和</span>
+            <span style="font-size:0.68rem;color:#cbd5e1;margin-top:1px;">1:8</span>
+            <span id="badge-tie" class="chip-badge" style="display:none;">0</span>
+        </div>
+        <div id="zone-banker" class="bet-zone bz-banker" onclick="stageBet('banker')">
+            <span style="font-size:1.38rem;">莊</span>
+            <span id="banker-odds-lbl" style="font-size:0.68rem;color:#cbd5e1;margin-top:1px;">1:0.95</span>
+            <span id="badge-banker" class="chip-badge" style="display:none;">0</span>
+        </div>
+    </div>
+
+    <!-- 7. 立體雙圈籌碼(1~50) ＋ 尊爵方形籌碼(100~5000) -->
+    <div class="chip-bar">
+        <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
+        <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
+        <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
+        <button class="chip-round chip-btn" style="background:#059669;" onclick="selectChip(50,this)">50</button>
+        <button class="chip-rect chip-btn" style="background:#2563eb;" onclick="selectChip(100,this)">100</button>
+        <button class="chip-rect chip-btn" style="background:#7c3aed;" onclick="selectChip(500,this)">500</button>
+        <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
+        <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
+    </div>
+
+    <!-- 主桌勾叉懸浮確認／取消按鈕 -->
+    <div id="main-float-actions" class="float-actions">
+        <button class="fa-ok" onclick="confirmBets()">✓</button>
+        <button class="fa-no" onclick="cancelBets()">✕</button>
+    </div>
+
+    <!-- 8. 餘額／下注／輸贏與金色最新好路按鈕列 -->
+    <div class="stat-bar">
+        <span>餘額: <b id="ui-balance" style="color:#fde047;">0</b></span>
+        <span>下注: <b id="ui-total-bet" style="color:#38bdf8;">0</b></span>
+        <span>輸贏: <b id="ui-winloss" style="color:#4ade80;">0</b></span>
+        <button class="goodroad-pill-btn" onclick="openGoodRoad()">⚡ 最新好路 <span id="gr-count-badge" style="background:#dc2626;color:#fff;border-radius:999px;padding:0 5px;font-size:0.65rem;">0</span></button>
+    </div>
+
+    <!-- 9. 路單區（正圓珠盤路 + 圈內帶點數大路 + 下三路） -->
+    <div class="road-section">
+        <div id="bead-road" class="bead-grid"></div>
+        <div class="right-roads">
+            <div id="big-road" class="big-road-grid"></div>
+            <div class="derived-roads">
+                <div id="eye-road" class="sub-road-grid"></div>
+                <div id="small-road" class="sub-road-grid"></div>
+                <div id="roach-road" class="sub-road-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. 最底部統計與莊問路／閒問路列 -->
+    <div class="ask-bar">
+        <div id="road-stats-txt">莊 <b style="color:#dc2626;">0</b> 閒 <b style="color:#2563eb;">0</b> 和 <b style="color:#16a34a;">0</b> 莊對 <b style="color:#dc2626;">0</b> 閒對 <b style="color:#2563eb;">0</b> 總 <b>0</b></div>
+        <div style="display:flex;align-items:center;gap:4px;">
+            <span class="ask-pill" style="background:#dc2626;">莊問路 <span id="ask-b-icons">○ • /</span></span>
+            <span class="ask-pill" style="background:#2563eb;">閒問路 <span id="ask-p-icons">○ • /</span></span>
+        </div>
+    </div>
+    <!-- 11. 三條線側邊功能選單（純文字高質感排版） -->
+    <div id="drawer-mask" class="drawer-mask" onclick="toggleDrawer(false)">
+        <div class="drawer-panel" onclick="event.stopPropagation()">
+            <div style="text-align:center;padding-bottom:10px;border-bottom:1px solid rgba(234,179,8,0.35);">
+                <div style="font-family:'Noto Serif TC',serif;font-size:1.15rem;font-weight:900;color:#fde047;letter-spacing:4px;">黑峰殿堂</div>
+                <div style="font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:2px;color:#94a3b8;">BLACK PEAK BACCARAT</div>
+            </div>
+            <button class="drawer-item" onclick="toggleDrawer(false);openLobby('classic');"><span>經典百家大廳</span><span>›</span></button>
+            <button class="drawer-item" onclick="toggleDrawer(false);openLobby('multi');"><span>多桌廳同時下注</span><span>›</span></button>
+            <button class="drawer-item" onclick="toggleDrawer(false);openReport();"><span>投注帳務報表</span><span>›</span></button>
+            <button class="drawer-item" onclick="toggleDrawer(false);openFullShoe();"><span>檢視完整牌靴</span><span>›</span></button>
+            <button class="drawer-item" onclick="toggleDrawer(false);openLimitModal();"><span>限紅與國際賠率</span><span>›</span></button>
+            <button id="drawer-admin-btn" class="drawer-item" style="display:none;border-color:#4ade80;color:#86efac;" onclick="toggleDrawer(false);openAdmin();"><span>管理者總帳後台</span><span>›</span></button>
+            <button class="drawer-item" onclick="toggleBGM()"><span>AI 背景音樂</span><span id="drawer-bgm-lbl" style="color:#4ade80;">開</span></button>
+            <a class="ig-badge-link" href="https://instagram.com" target="_blank" style="margin-top:auto;">官方認證 IG @bang0_816</a>
+            <button class="drawer-item" style="border-color:#f87171;color:#fca5a5;" onclick="toggleDrawer(false);logoutUser();"><span>安全登出帳號</span><span>›</span></button>
+        </div>
+    </div>
+
+    <!-- 12. 大廳 & 多桌廳彈窗 -->
+    <div id="lobby-modal" class="modal-mask">
+        <div class="top-nav" style="border-bottom:1px solid rgba(234,179,8,0.35);">
+            <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-family:'Noto Serif TC',serif;color:#fde047;font-weight:900;font-size:0.9rem;">黑峰殿堂百家樂</span>
+                <button class="nav-btn" onclick="toggleDrawer(true)">選單</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+                <span style="font-size:0.7rem;color:#cbd5e1;">👤 <b id="lb-user">BOSS</b></span>
+                <button id="lb-admin-btn" class="nav-btn" style="display:none;background:#15803d;border-color:#4ade80;" onclick="openAdmin()">後台</button>
+                <span style="font-size:0.72rem;color:#fde047;font-weight:900;">餘:<span id="lb-balance">0.00</span></span>
+                <button class="nav-btn" style="background:#7f1d1d;border-color:#ef4444;" onclick="closeLobby()">✕</button>
+            </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0a0f1c;border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex;gap:6px;">
+                <button id="tab-classic" class="nav-btn gold-outline" onclick="switchLobbyMode('classic')">經典百家</button>
+                <button id="tab-multi" class="nav-btn" onclick="switchLobbyMode('multi')">多桌廳</button>
+            </div>
+            <button id="lb-comm-btn" class="nav-btn" onclick="toggleNoCommission()">免傭:關</button>
+        </div>
+        <div id="lobby-list" class="lobby-grid-classic"></div>
+        <div id="lb-float-actions" class="float-actions">
+            <button class="fa-ok" onclick="confirmGoodRoadBets()">✓</button>
+            <button class="fa-no" onclick="cancelGoodRoadBets()">✕</button>
+        </div>
+        <div class="chip-bar">
+            <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
+            <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
+            <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
+            <button class="chip-round chip-btn" style="background:#059669;" onclick="selectChip(50,this)">50</button>
+            <button class="chip-rect chip-btn" style="background:#2563eb;" onclick="selectChip(100,this)">100</button>
+            <button class="chip-rect chip-btn" style="background:#7c3aed;" onclick="selectChip(500,this)">500</button>
+            <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
+            <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
+        </div>
+    </div>
+
+    <!-- 13. 最新好路彈窗 -->
+    <div id="goodroad-modal" class="modal-mask">
+        <div class="top-nav" style="border-bottom:1px solid rgba(234,179,8,0.35);">
+            <span style="color:#fde047;font-weight:900;font-size:0.88rem;">最新好路專區</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:0.72rem;color:#fde047;font-weight:900;">餘:<span id="gr-balance">0.00</span></span>
+                <button class="nav-btn" style="background:#7f1d1d;border-color:#ef4444;" onclick="closeGoodRoad()">✕ 關閉</button>
+            </div>
+        </div>
+        <div id="gr-list-body" class="lobby-list-scroll"></div>
+        <div id="gr-float-actions" class="float-actions">
+            <button class="fa-ok" onclick="confirmGoodRoadBets()">✓</button>
+            <button class="fa-no" onclick="cancelGoodRoadBets()">✕</button>
+        </div>
+        <div class="chip-bar">
+            <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
+            <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
+            <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
+            <button class="chip-round chip-btn" style="background:#059669;" onclick="selectChip(50,this)">50</button>
+            <button class="chip-rect chip-btn" style="background:#2563eb;" onclick="selectChip(100,this)">100</button>
+            <button class="chip-rect chip-btn" style="background:#7c3aed;" onclick="selectChip(500,this)">500</button>
+            <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
+            <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
+        </div>
+    </div>
+
+    <!-- 14. 報表／完整牌靴／限紅賠率／管理者後台彈窗 -->
+    <div id="info-modal" class="modal-mask" style="z-index:700;">
+        <div class="top-nav" style="border-bottom:1px solid rgba(234,179,8,0.35);">
+            <span id="info-modal-title" style="color:#fde047;font-weight:900;font-size:0.86rem;">系統資訊</span>
+            <button class="nav-btn" style="background:#7f1d1d;border-color:#ef4444;" onclick="document.getElementById('info-modal').style.display='none'">✕ 關閉</button>
+        </div>
+        <div id="info-modal-body" style="flex:1;overflow-y:auto;padding:12px;font-size:0.8rem;"></div>
+    </div>
+<script>
+const REAL_CLOUD_URL = 'https://firebaseio.com';
+const TABLE_NAMES = ['如意廳 (EB01)','發財廳 (EB02)','至尊廳 (EB03)','皇冠廳 (EB04)','尊爵廳 (EB05)','金殿廳 (EB06)','龍騰廳 (EB07)','鳳舞廳 (EB08)','鴻運廳 (EB09)','巔峰廳 (EB10)'];
+const SUITS = ['♠','♥','♦','♣'];
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+let db = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
+if (!db.admin) db.admin = { pass: 'admin888', balance: 999999, logs: [] };
+if (!db.BOSS) db.BOSS = { pass: '1234', balance: 10000, logs: [] };
+
+let curUser = null;
+let curTableIdx = 0;
+let selectedChip = 1;
+let noCommission = false;
+let lobbyMode = 'classic';
+let pending = {};
+let goodRoadPending = {};
+let lastWinLoss = 0;
+let curRoundNetDisplay = null;
+let bgmOn = true;
+let audioCtx = null;
+
+const tables = TABLE_NAMES.map((name, idx) => ({
+    idx, name,
+    history: [],
+    bets: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, lucky6: 0 }
+}));
+
+function sumObj(o) { return Object.values(o || {}).reduce((a, b) => a + Number(b || 0), 0); }
+
+function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playSoftNote(freq, dur = 0.08, vol = 0.05, type = 'triangle') {
+    if (!bgmOn) return;
+    try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+}
+
+function playChipSound() {
+    playSoftNote(1320, 0.045, 0.06, 'sine');
+    setTimeout(() => playSoftNote(1980, 0.04, 0.04, 'triangle'), 22);
+}
+
+function playWinCoinSound() {
+    [1046.5, 1318.5, 1568, 2093].forEach((f, idx) => {
+        setTimeout(() => playSoftNote(f, 0.16, 0.055, 'sine'), idx * 75);
+    });
+}
+
+let bgmStep = 0;
+setInterval(() => {
+    if (!curUser || !bgmOn) return;
+    const track = Math.floor(bgmStep / 32) % 3;
+    const scales = [
+        [220, 261.6, 329.6, 392, 440, 392, 329.6, 261.6],
+        [196, 246.9, 293.7, 369.9, 392, 369.9, 293.7, 246.9],
+        [174.6, 220, 261.6, 329.6, 349.2, 329.6, 261.6, 220]
+    ];
+    const seq = scales[track];
+    const freq = seq[bgmStep % seq.length];
+    playSoftNote(freq, 0.24, 0.022, 'sine');
+    if (bgmStep % 4 === 0) playSoftNote(freq * 0.5, 0.28, 0.025, 'triangle');
+    bgmStep++;
+}, 320);
+
+function toggleBGM() {
+    bgmOn = !bgmOn;
+    const lbl = document.getElementById('drawer-bgm-lbl');
+    if (lbl) { lbl.innerText = bgmOn ? '開' : '關'; lbl.style.color = bgmOn ? '#4ade80' : '#f87171'; }
+    if (bgmOn) playChipSound();
+}
+const DB_CLOUD_ENDPOINT = 'https://firebaseio.com';
+
+async function handleLogin() {
+    initAudio();
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value.trim();
+    if (!u || !p) { alert('請輸入暱稱與密碼！'); return; }
+    try {
+        const baseUrl = DB_CLOUD_ENDPOINT.replace(/\.json(\?.*)?$/, '');
+        const res = await fetch(`${baseUrl}/${encodeURIComponent(u)}.json?t=${Date.now()}`);
+        const remote = await res.json();
+        if (remote && typeof remote === 'object') {
+            db[u] = remote;
+            localStorage.setItem('bac_users_db', JSON.stringify(db));
+        }
+    } catch (e) {}
+
+    if (!db[u] || db[u].pass !== p) { alert('暱稱或密碼錯誤！'); return; }
+    curUser = u;
+    document.getElementById('login-screen').style.display = 'none';
+    const isAdmin = (curUser === 'admin');
+    document.getElementById('drawer-admin-btn').style.display = isAdmin ? 'flex' : 'none';
+    const lbAdm = document.getElementById('lb-admin-btn');
+    if (lbAdm) lbAdm.style.display = isAdmin ? 'inline-block' : 'none';
+    syncAllTablesHistory();
+    updateUI();
+    renderAllRoads();
+    playChipSound();
+}
+
+async function handleRegister() {
+    initAudio();
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value.trim();
+    if (!u || !p) { alert('請先輸入中文暱稱與密碼！'); return; }
+
+    if (!/^[\u4e00-\u9fa5]{2,8}$/.test(u)) {
+        alert('暱稱只能使用「2～8 個純中文字」，不可包含英文、數字或符號！');
+        return;
+    }
+    if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{4,16}$/.test(p)) {
+        alert('密碼必須包含「英文加數字」（共 4～16 碼），不可純英文或純數字！');
+        return;
+    }
+
+    try {
+        const baseUrl = DB_CLOUD_ENDPOINT.replace(/\.json(\?.*)?$/, '');
+        const res = await fetch(`${baseUrl}/${encodeURIComponent(u)}.json?t=${Date.now()}`);
+        const exist = await res.json();
+        if (exist || db[u]) {
+            alert(`暱稱「${u}」已經有人註冊使用，請換一個中文暱稱！`);
+            return;
+        }
+    } catch (e) {
+        if (db[u]) {
+            alert(`暱稱「${u}」已經存在，請換一個中文暱稱！`);
+            return;
+        }
+    }
+
+    db[u] = { pass: p, balance: 0, logs: [], syncVer: Date.now() };
+    await saveUserCloud(u);
+    alert(`註冊成功！您的專屬暱稱「${u}」已建立並同步至後台，請聯繫官方 IG @bang0_816 補分後即可開始遊戲！`);
+    handleLogin();
+}
+
+function logoutUser() {
+    curUser = null;
+    document.getElementById('login-screen').style.display = 'flex';
+}
+
+function toggleDrawer(open) {
+    document.getElementById('drawer-mask').style.display = open ? 'flex' : 'none';
+}
+
+function selectChip(val) {
+    selectedChip = val;
+    document.querySelectorAll('.chip-btn').forEach(b => {
+        b.classList.toggle('chip-active', Number(b.innerText) === val);
+    });
+    playChipSound();
+}
+
+function toggleNoCommission() {
+    noCommission = !noCommission;
+    const txt = noCommission ? '免傭:開' : '免傭:關';
+    document.getElementById('comm-btn').innerText = txt;
+    const lbComm = document.getElementById('lb-comm-btn');
+    if (lbComm) lbComm.innerText = txt;
+    document.getElementById('banker-odds-lbl').innerText = noCommission ? '1:1/0.5' : '1:0.95';
+    playChipSound();
+}
+
+function selectTable(idx) {
+    curTableIdx = idx;
+    pending = {};
+    document.getElementById('cur-table-txt').innerText = TABLE_NAMES[idx];
+    closeLobby();
+    closeGoodRoad();
+    updateUI();
+    renderAllRoads();
+    playChipSound();
+}
+let serverTimeOffsetMs = 0;
+
+async function syncServerClock() {
+    try {
+        const t0 = Date.now();
+        const baseUrl = DB_CLOUD_ENDPOINT.replace(/\/users\.json(\?.*)?$/, '');
+        const res = await fetch(`${baseUrl}/.info/serverTimeOffset.json`, {
+            method: 'PUT',
+            body: JSON.stringify({ '.sv': 'timestamp' })
+        });
+        const srvTs = await res.json();
+        const t1 = Date.now();
+        if (typeof srvTs === 'number' && srvTs > 1700000000000) {
+            serverTimeOffsetMs = srvTs - Math.round((t0 + t1) / 2);
+        }
+    } catch (e) {}
+}
+
+function getSyncedNowMs() {
+    return Date.now() + serverTimeOffsetMs;
+}
+
+function getSyncTableState(tIdx) {
+    const betSec = tIdx <= 3 ? 15 : (tIdx <= 7 ? 20 : 25);
+    const dealSec = 6;
+    const cycle = betSec + dealSec;
+    const offset = ((tIdx * 2) % 5) + 1;
+    const nowSec = Math.floor(getSyncedNowMs() / 1000) + offset;
+    const totalRound = Math.floor(nowSec / cycle);
+    const rem = nowSec % cycle;
+    const roundInShoe = (totalRound % 65) + 1;
+    if (roundInShoe === 1 && rem < 2) {
+        return { phase: 'SHUFFLING', timeLeft: 2 - rem, totalRound, roundInShoe };
+    }
+    if (rem < betSec) {
+        return { phase: 'BETTING', timeLeft: betSec - rem, totalRound, roundInShoe };
+    }
+    return { phase: 'DEALING', timeLeft: cycle - rem, totalRound, roundInShoe };
+}
+
+function getShoeDeck(tIdx, shoeIdx) {
+    const deck = [];
+    for (let d = 0; d < 8; d++) {
+        for (let s = 0; s < 4; s++) {
+            for (let r = 0; r < 13; r++) {
+                const rank = RANKS[r];
+                const val = r === 0 ? 1 : (r >= 9 ? 0 : r + 1);
+                deck.push({ suit: SUITS[s], rank, val, red: (s === 1 || s === 2) });
+            }
+        }
+    }
+    let seed = (tIdx + 1) * 1315423911 + shoeIdx * 2654435761;
+    for (let i = deck.length - 1; i > 0; i--) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const j = seed % (i + 1);
+        const tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+    }
+    return deck.map((c, idx) => ({ ...c, seq: String(idx + 1).padStart(3, '0') }));
+}
+
+function getSyncHand(tIdx, totalRound) {
+    const shoeIdx = Math.floor(totalRound / 65);
+    const roundIdx = totalRound % 65;
+    const deck = getShoeDeck(tIdx, shoeIdx);
+    let ptr = roundIdx * 6;
+    const draw = () => deck[ptr++ % 416];
+    const p = [draw(), draw()];
+    const b = [draw(), draw()];
+    let pPts = (p[0].val + p[1].val) % 10;
+    let bPts = (b[0].val + b[1].val) % 10;
+
+    if (pPts < 8 && bPts < 8) {
+        let p3Val = null;
+        if (pPts <= 5) {
+            const c3 = draw();
+            p.push(c3);
+            p3Val = c3.val;
+            pPts = (pPts + c3.val) % 10;
+        }
+        if (p3Val === null) {
+            if (bPts <= 5) { b.push(draw()); bPts = (b[0].val + b[1].val + b[2].val) % 10; }
+        } else {
+            const drawB = (bPts <= 2) || (bPts === 3 && p3Val !== 8) || (bPts === 4 && p3Val >= 2 && p3Val <= 7) || (bPts === 5 && p3Val >= 4 && p3Val <= 7) || (bPts === 6 && (p3Val === 6 || p3Val === 7));
+            if (drawB) { b.push(draw()); bPts = (b[0].val + b[1].val + b[2].val) % 10; }
+        }
+    }
+    const res = pPts > bPts ? 'P' : (bPts > pPts ? 'B' : 'T');
+    const pts = res === 'P' ? pPts : (res === 'B' ? bPts : pPts);
+    const pp = p[0].rank === p[1].rank;
+    const bp = b[0].rank === b[1].rank;
+    const lucky6 = (res === 'B' && bPts === 6);
+    return { p, b, pPts, bPts, res, pts, pp, bp, lucky6, usedBefore: roundIdx * 6, usedAfter: ptr };
+}
+function syncAllTablesHistory() {
+    tables.forEach((t, idx) => {
+        const st = getSyncTableState(idx);
+        const startRound = st.totalRound - (st.roundInShoe - 1);
+        const finishedCount = st.phase === 'DEALING' && st.timeLeft <= 2 ? st.roundInShoe : st.roundInShoe - 1;
+        const arr = [];
+        for (let r = 0; r < finishedCount; r++) {
+            const h = getSyncHand(idx, startRound + r);
+            arr.push({ res: h.res, pts: h.pts, pp: h.pp, bp: h.bp, lucky6: h.lucky6, p: h.p, b: h.b });
+        }
+        t.history = arr;
+    });
+    const goodCount = tables.filter(t => detectGoodRoad(t.history)).length;
+    const grBadge = document.getElementById('gr-count-badge');
+    if (grBadge) grBadge.innerText = goodCount;
+}
+
+function detectGoodRoad(hist) {
+    const clean = hist.filter(x => x.res !== 'T');
+    if (clean.length < 3) return null;
+    const last4 = clean.slice(-4).map(x => x.res).join('');
+    if (last4 === 'BBBB') return '莊長龍';
+    if (last4 === 'PPPP') return '閒長龍';
+    if (last4 === 'BPBP' || last4 === 'PBPB') return '單跳好路';
+    if (last4 === 'BBPP' || last4 === 'PPBB') return '雙跳好路';
+    const last3 = clean.slice(-3).map(x => x.res).join('');
+    if (last3 === 'BBB') return '莊三連';
+    if (last3 === 'PPP') return '閒三連';
+    return null;
+}
+
+function getTableFlashProps(idx, st) {
+    const tag = detectGoodRoad(tables[idx].history);
+    if (tag && st.phase === 'BETTING') {
+        return { cls: 'flash-good', style: 'border-color:#facc15;' };
+    }
+    return { cls: '', style: '' };
+}
+
+function calcValidBetAdd(side, curTotalOnSide, allPendTotal, balance) {
+    const minLim = (side === 'player' || side === 'banker') ? 50 : 10;
+    const maxLim = side === 'lucky6' ? 666 : (side === 'tie' ? 888 : ((side === 'ppair' || side === 'bpair') ? 500 : 5000));
+    const availBal = Math.floor((balance - allPendTotal) * 100) / 100;
+    if (availBal <= 0) { alert('餘額不足！'); return 0; }
+    if (curTotalOnSide >= maxLim) { alert(`該注區已達最高限紅 ${maxLim}！`); return 0; }
+
+    let add = Math.min(selectedChip, availBal, maxLim - curTotalOnSide);
+    if (curTotalOnSide + add < minLim) {
+        if (availBal >= minLim - curTotalOnSide) {
+            alert(`該注區最低限紅為 ${minLim}，請選擇至少 ${minLim} 的籌碼！`);
+            return 0;
+        }
+    }
+    return Math.round(add * 100) / 100;
+}
+function getMiniDealOverlayHtml(tIdx) {
+    const st = getSyncTableState(tIdx);
+    if (st.phase !== 'DEALING') return '';
+    const h = getSyncHand(tIdx, st.totalRound);
+    const customBetSec = tIdx <= 3 ? 15 : (tIdx <= 7 ? 20 : 25);
+    const offsetMs = (((tIdx * 2) % 5) + 1) * 1000;
+    const cycleMs = (customBetSec + 6) * 1000;
+    const elapsedDealMs = ((getSyncedNowMs() + offsetMs) % cycleMs) - (customBetSec * 1000);
+    const stepCount = Math.min(6, Math.max(1, Math.floor(elapsedDealMs / 480) + 1));
+
+    const pOpen = [], bOpen = [];
+    if (stepCount >= 1) pOpen.push(h.p[0]);
+    if (stepCount >= 2) bOpen.push(h.b[0]);
+    if (stepCount >= 3) pOpen.push(h.p[1]);
+    if (stepCount >= 4) bOpen.push(h.b[1]);
+    if (stepCount >= 5 && h.p.length > 2) pOpen.push(h.p[2]);
+    if (stepCount >= 6 && h.b.length > 2) bOpen.push(h.b[2]);
+
+    const pPts = pOpen.reduce((s, c) => (s + c.val) % 10, 0);
+    const bPts = bOpen.reduce((s, c) => (s + c.val) % 10, 0);
+    const renderMiniCard = (c) => `<div style="width:22px;height:32px;border-radius:3px;background:#fff;color:${c.red?'#dc2626':'#0f172a'};padding:1px 2px;font-weight:900;font-size:0.56rem;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 5px rgba(0,0,0,0.8);"><div>${c.rank}</div><div style="text-align:right;line-height:1;">${c.suit}</div></div>`;
+
+    return `<div style="position:absolute;inset:0;background:rgba(6,9,17,0.88);display:flex;align-items:center;justify-content:space-around;padding:4px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><span style="color:#60a5fa;font-size:0.62rem;font-weight:900;">閒 ${pPts}</span><div style="display:flex;gap:2px;">${pOpen.map(renderMiniCard).join('')}</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><span style="color:#f87171;font-size:0.62rem;font-weight:900;">莊 ${bPts}</span><div style="display:flex;gap:2px;">${bOpen.map(renderMiniCard).join('')}</div></div>
+    </div>`;
+}
+
+function openLobby(mode) {
+    if (mode) lobbyMode = mode;
+    document.getElementById('lobby-modal').style.display = 'flex';
+    document.getElementById('tab-classic').className = lobbyMode === 'classic' ? 'nav-btn gold-outline' : 'nav-btn';
+    document.getElementById('tab-multi').className = lobbyMode === 'multi' ? 'nav-btn gold-outline' : 'nav-btn';
+    const box = document.getElementById('lobby-list');
+
+    if (lobbyMode === 'classic') {
+        box.className = 'lobby-grid-classic';
+        box.innerHTML = tables.map((t, i) => {
+            const st = getSyncTableState(i);
+            const stColor = st.phase === 'BETTING' ? '#4ade80' : '#f87171';
+            const stText = st.phase === 'BETTING' ? `${st.timeLeft}s` : '開牌中';
+            const miniGrid = buildBigRoadMatrix(t.history, 10);
+            let cellsHtml = '';
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 10; c++) {
+                    const cell = miniGrid[r][c];
+                    cellsHtml += `<div class="rc">${cell ? `<div class="ring-big c-${cell.res}" style="width:9px;height:9px;border-width:1.5px;"></div>` : ''}</div>`;
+                }
+            }
+            const numStr = String(i + 1).padStart(2, '0');
+            const fl = getTableFlashProps(i, st);
+            return `<div class="lobby-card ${fl.cls}" style="${fl.style}" onclick="selectTable(${i})">
+                <div class="lobby-card-head"><span style="color:#fde047;">${t.name}</span><span style="color:${stColor};">${stText}</span></div>
+                <div class="lobby-card-body">
+                    <div class="lobby-num"><span>${numStr}</span><span style="font-size:0.55rem;color:#94a3b8;margin-top:2px;">殿堂百家樂</span></div>
+                    <div class="lobby-mini-road">${cellsHtml}</div>
+                </div>
+            </div>`;
+        }).join('');
+        return;
+    }
+
+    box.className = 'lobby-list-scroll';
+    const bOddsTxt = noCommission ? '1:1/0.5' : '1:0.95';
+    if (box.querySelector('.multi-room-card')) {
+        tables.forEach((t, i) => {
+            const card = box.querySelector(`.multi-room-card[data-idx="${i}"]`);
+            if (!card) return;
+            const st = getSyncTableState(i);
+            const timeEl = card.querySelector('.mc-time');
+            if (timeEl) { timeEl.style.color = st.phase === 'BETTING' ? '#4ade80' : '#f87171'; timeEl.innerText = st.phase === 'BETTING' ? `${st.timeLeft}s` : '開牌中'; }
+            const rndEl = card.querySelector('.mc-round');
+            if (rndEl) rndEl.innerText = `第${st.roundInShoe}局`;
+            const ovEl = card.querySelector('.mc-overlay');
+            if (ovEl) ovEl.innerHTML = getMiniDealOverlayHtml(i);
+            const pTot = (t.bets.player || 0) + (goodRoadPending[`${i}_player`] || 0);
+            const bTot = (t.bets.banker || 0) + (goodRoadPending[`${i}_banker`] || 0);
+            const pBadge = card.querySelector('.mc-p-badge');
+            if (pBadge) { pBadge.style.display = pTot > 0 ? 'inline-block' : 'none'; pBadge.innerText = pTot; }
+            const bBadge = card.querySelector('.mc-b-badge');
+            if (bBadge) { bBadge.style.display = bTot > 0 ? 'inline-block' : 'none'; bBadge.innerText = bTot; }
+        });
+        return;
+    }
+
+    box.innerHTML = tables.map((t, i) => {
+        const st = getSyncTableState(i);
+        const stColor = st.phase === 'BETTING' ? '#4ade80' : '#f87171';
+        const stText = st.phase === 'BETTING' ? `${st.timeLeft}s` : '開牌中';
+        const tag = detectGoodRoad(t.history);
+        const tagHtml = tag ? `<span style="background:#15803d;color:#fff;padding:1px 6px;border-radius:4px;font-size:0.66rem;">${tag}</span>` : '';
+        const pTot = (t.bets.player || 0) + (goodRoadPending[`${i}_player`] || 0);
+        const bTot = (t.bets.banker || 0) + (goodRoadPending[`${i}_banker`] || 0);
+        const miniGrid = buildBigRoadMatrix(t.history, 12);
+        let cellsHtml = '';
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 12; c++) {
+                const cell = miniGrid[r][c];
+                cellsHtml += `<div class="rc">${cell ? `<div class="ring-big c-${cell.res}" style="width:9px;height:9px;border-width:1.5px;"></div>` : ''}</div>`;
+            }
+        }
+        const fl = getTableFlashProps(i, st);
+        return `<div class="multi-room-card ${fl.cls}" data-idx="${i}" style="${fl.style}background:#111827;border:1px solid rgba(255,255,255,0.12);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;flex-shrink:0;">
+            <div style="background:#1e293b;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;font-weight:900;">
+                <div style="display:flex;align-items:center;gap:5px;cursor:pointer;" onclick="selectTable(${i})"><span style="color:#fde047;">${t.name}</span>${tagHtml}</div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:#94a3b8;font-size:0.68rem;">50-5000</span><span class="mc-round" style="color:#cbd5e1;font-size:0.68rem;">第${st.roundInShoe}局</span><span class="mc-time" style="color:${stColor};min-width:34px;text-align:right;">${stText}</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:60% 40%;height:88px;">
+                <div style="position:relative;background:#fff;cursor:pointer;" onclick="selectTable(${i})">
+                    <div style="width:100%;height:100%;display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(12,1fr);">${cellsHtml}</div>
+                    <div class="mc-overlay">${getMiniDealOverlayHtml(i)}</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;background:#090d16;">
+                    <button style="background:linear-gradient(180deg,#1e3a8a,#172554);border:1px solid #3b82f6;color:#38bdf8;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;" onclick="stageGoodRoadBet(${i},'player',event)">
+                        <span style="font-size:1.15rem;">閒</span><span style="font-size:0.62rem;color:#cbd5e1;">1:1</span>
+                        <span class="mc-p-badge" style="display:${pTot > 0 ? 'inline-block' : 'none'};background:#38bdf8;color:#090d16;font-size:0.64rem;padding:0 5px;border-radius:6px;margin-top:2px;">${pTot}</span>
+                    </button>
+                    <button style="background:linear-gradient(180deg,#7f1d1d,#450a0a);border:1px solid #ef4444;color:#f87171;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;" onclick="stageGoodRoadBet(${i},'banker',event)">
+                        <span style="font-size:1.15rem;">莊</span><span style="font-size:0.62rem;color:#cbd5e1;">${bOddsTxt}</span>
+                        <span class="mc-b-badge" style="display:${bTot > 0 ? 'inline-block' : 'none'};background:#38bdf8;color:#090d16;font-size:0.64rem;padding:0 5px;border-radius:6px;margin-top:2px;">${bTot}</span>
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function switchLobbyMode(m) {
+    const box = document.getElementById('lobby-list');
+    if (box) box.innerHTML = '';
+    openLobby(m);
+}
+
+function closeLobby() {
+    document.getElementById('lobby-modal').style.display = 'none';
+    const f = document.getElementById('lb-float-actions');
+    if (f) f.style.display = 'none';
+}
+
+function openGoodRoad() {
+    document.getElementById('goodroad-modal').style.display = 'flex';
+    const box = document.getElementById('gr-list-body');
+    if (box) { box.innerHTML = ''; box.dataset.key = ''; }
+    renderGoodRoadList();
+}
+
+function closeGoodRoad() {
+    document.getElementById('goodroad-modal').style.display = 'none';
+    const f = document.getElementById('gr-float-actions');
+    if (f) f.style.display = 'none';
+}
+
+function renderGoodRoadList() {
+    const box = document.getElementById('gr-list-body');
+    if (!box) return;
+    const bOddsTxt = noCommission ? '1:1/0.5' : '1:0.95';
+    const goodTables = tables.map((t, i) => ({ t, i, tag: detectGoodRoad(t.history) })).filter(x => x.tag);
+
+    if (goodTables.length === 0) {
+        box.dataset.key = '';
+        box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:40px 10px;font-weight:800;">目前暫無符合條件的好路，請稍候或前往多桌廳！</div>';
+        return;
+    }
+
+    const curKey = goodTables.map(x => `${x.i}_${x.tag}`).join('|');
+    if (box.dataset.key === curKey && box.querySelector('.gr-room-card')) {
+        goodTables.forEach(({ t, i }) => {
+            const card = box.querySelector(`.gr-room-card[data-idx="${i}"]`);
+            if (!card) return;
+            const st = getSyncTableState(i);
+            const timeEl = card.querySelector('.mc-time');
+            if (timeEl) { timeEl.style.color = st.phase === 'BETTING' ? '#4ade80' : '#f87171'; timeEl.innerText = st.phase === 'BETTING' ? `${st.timeLeft}s` : '開牌中'; }
+            const rndEl = card.querySelector('.mc-round');
+            if (rndEl) rndEl.innerText = `第${st.roundInShoe}局`;
+            const ovEl = card.querySelector('.mc-overlay');
+            if (ovEl) ovEl.innerHTML = getMiniDealOverlayHtml(i);
+            const pTot = (t.bets.player || 0) + (goodRoadPending[`${i}_player`] || 0);
+            const bTot = (t.bets.banker || 0) + (goodRoadPending[`${i}_banker`] || 0);
+            const pBadge = card.querySelector('.mc-p-badge');
+            if (pBadge) { pBadge.style.display = pTot > 0 ? 'inline-block' : 'none'; pBadge.innerText = pTot; }
+            const bBadge = card.querySelector('.mc-b-badge');
+            if (bBadge) { bBadge.style.display = bTot > 0 ? 'inline-block' : 'none'; bBadge.innerText = bTot; }
+        });
+        return;
+    }
+
+    box.dataset.key = curKey;
+    box.innerHTML = goodTables.map(({ t, i, tag }) => {
+        const st = getSyncTableState(i);
+        const stColor = st.phase === 'BETTING' ? '#4ade80' : '#f87171';
+        const stText = st.phase === 'BETTING' ? `${st.timeLeft}s` : '開牌中';
+        const pTot = (t.bets.player || 0) + (goodRoadPending[`${i}_player`] || 0);
+        const bTot = (t.bets.banker || 0) + (goodRoadPending[`${i}_banker`] || 0);
+        const miniGrid = buildBigRoadMatrix(t.history, 12);
+        let cellsHtml = '';
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 12; c++) {
+                const cell = miniGrid[r][c];
+                cellsHtml += `<div class="rc">${cell ? `<div class="ring-big c-${cell.res}" style="width:9px;height:9px;border-width:1.5px;"></div>` : ''}</div>`;
+            }
+        }
+        const fl = getTableFlashProps(i, st);
+        return `<div class="gr-room-card ${fl.cls}" data-idx="${i}" style="${fl.style}background:#111827;border:1px solid rgba(255,255,255,0.12);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;flex-shrink:0;">
+            <div style="background:#1e293b;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;font-weight:900;">
+                <div style="display:flex;align-items:center;gap:5px;cursor:pointer;" onclick="selectTable(${i})"><span style="color:#fde047;">${t.name}</span><span style="background:#15803d;color:#fff;padding:1px 6px;border-radius:4px;font-size:0.66rem;">${tag}</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:#94a3b8;font-size:0.68rem;">50-5000</span><span class="mc-round" style="color:#cbd5e1;font-size:0.68rem;">第${st.roundInShoe}局</span><span class="mc-time" style="color:${stColor};min-width:34px;text-align:right;">${stText}</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:60% 40%;height:88px;">
+                <div style="position:relative;background:#fff;cursor:pointer;" onclick="selectTable(${i})">
+                    <div style="width:100%;height:100%;display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(12,1fr);">${cellsHtml}</div>
+                    <div class="mc-overlay">${getMiniDealOverlayHtml(i)}</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;background:#090d16;">
+                    <button style="background:linear-gradient(180deg,#1e3a8a,#172554);border:1px solid #3b82f6;color:#38bdf8;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;" onclick="stageGoodRoadBet(${i},'player',event)">
+                        <span style="font-size:1.15rem;">閒</span><span style="font-size:0.62rem;color:#cbd5e1;">1:1</span>
+                        <span class="mc-p-badge" style="display:${pTot > 0 ? 'inline-block' : 'none'};background:#38bdf8;color:#090d16;font-size:0.64rem;padding:0 5px;border-radius:6px;margin-top:2px;">${pTot}</span>
+                    </button>
+                    <button style="background:linear-gradient(180deg,#7f1d1d,#450a0a);border:1px solid #ef4444;color:#f87171;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;" onclick="stageGoodRoadBet(${i},'banker',event)">
+                        <span style="font-size:1.15rem;">莊</span><span style="font-size:0.62rem;color:#cbd5e1;">${bOddsTxt}</span>
+                        <span class="mc-b-badge" style="display:${bTot > 0 ? 'inline-block' : 'none'};background:#38bdf8;color:#090d16;font-size:0.64rem;padding:0 5px;border-radius:6px;margin-top:2px;">${bTot}</span>
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function stageGoodRoadBet(idx, side, e) {
+    if (e) e.stopPropagation();
+    const st = getSyncTableState(idx);
+    if (st.phase !== 'BETTING') { alert('該廳停止下注中！'); return; }
+    if (!curUser || !db[curUser]) return;
+    const key = `${idx}_${side}`;
+    const alreadyConf = tables[idx].bets[side] || 0;
+    const alreadyPend = goodRoadPending[key] || 0;
+    const allPendTotal = sumObj(pending) + sumObj(goodRoadPending);
+    const add = calcValidBetAdd(side, alreadyConf + alreadyPend, allPendTotal, db[curUser].balance);
+    if (add <= 0) return;
+
+    goodRoadPending[key] = Math.round((alreadyPend + add) * 100) / 100;
+    playChipSound();
+
+    const isGrOpen = document.getElementById('goodroad-modal').style.display === 'flex';
+    if (isGrOpen) renderGoodRoadList();
+    if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
+
+    const targetFloat = document.getElementById(isGrOpen ? 'gr-float-actions' : 'lb-float-actions');
+    const btnEl = e && e.currentTarget ? e.currentTarget : null;
+    if (targetFloat && btnEl) {
+        const rect = btnEl.getBoundingClientRect();
+        targetFloat.style.left = Math.max(46, Math.min(window.innerWidth - 46, rect.left + rect.width / 2)) + 'px';
+        targetFloat.style.top = Math.max(50, rect.top - 36) + 'px';
+        targetFloat.style.display = 'flex';
+    }
+}
+
+async function confirmGoodRoadBets() {
+    if (!curUser || !db[curUser]) return;
+    const total = sumObj(goodRoadPending);
+    if (total <= 0) return;
+    if (db[curUser].balance < total) { alert('餘額不足！'); return; }
+
+    db[curUser].balance = Math.round((db[curUser].balance - total) * 100) / 100;
+    Object.entries(goodRoadPending).forEach(([key, amt]) => {
+        const [idxStr, side] = key.split('_');
+        const t = tables[Number(idxStr)];
+        if (t && amt > 0) t.bets[side] = Math.round(((t.bets[side] || 0) + amt) * 100) / 100;
+    });
+    goodRoadPending = {};
+    await saveUserCloud();
+    updateUI();
+    if (document.getElementById('goodroad-modal').style.display === 'flex') renderGoodRoadList();
+    if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
+    document.getElementById('gr-float-actions').style.display = 'none';
+    document.getElementById('lb-float-actions').style.display = 'none';
+    playWinCoinSound();
+}
+
+function cancelGoodRoadBets() {
+    goodRoadPending = {};
+    if (document.getElementById('goodroad-modal').style.display === 'flex') renderGoodRoadList();
+    if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
+    document.getElementById('gr-float-actions').style.display = 'none';
+    document.getElementById('lb-float-actions').style.display = 'none';
+    playChipSound();
+}
+function stageBet(side) {
+    const st = getSyncTableState(curTableIdx);
+    if (st.phase !== 'BETTING') { alert('目前停止下注中！'); return; }
+    if (!curUser || !db[curUser]) return;
+    const t = tables[curTableIdx];
+    const alreadyConf = t.bets[side] || 0;
+    const alreadyPend = pending[side] || 0;
+    const allPendTotal = sumObj(pending) + sumObj(goodRoadPending);
+    const add = calcValidBetAdd(side, alreadyConf + alreadyPend, allPendTotal, db[curUser].balance);
+    if (add <= 0) return;
+
+    pending[side] = Math.round((alreadyPend + add) * 100) / 100;
+    playChipSound();
+    updateUI();
+
+    const zoneEl = document.getElementById(`zone-${side}`);
+    const floatEl = document.getElementById('main-float-actions');
+    if (zoneEl && floatEl) {
+        const rect = zoneEl.getBoundingClientRect();
+        floatEl.style.left = Math.max(46, Math.min(window.innerWidth - 46, rect.left + rect.width / 2)) + 'px';
+        floatEl.style.top = Math.max(50, rect.top - 34) + 'px';
+        floatEl.style.display = 'flex';
+    }
+}
+
+async function confirmBets() {
+    if (!curUser || !db[curUser]) return;
+    const total = sumObj(pending);
+    if (total <= 0) return;
+    if (db[curUser].balance < total) { alert('餘額不足！'); return; }
+    db[curUser].balance = Math.round((db[curUser].balance - total) * 100) / 100;
+    const t = tables[curTableIdx];
+    Object.entries(pending).forEach(([side, amt]) => {
+        if (amt > 0) t.bets[side] = Math.round(((t.bets[side] || 0) + amt) * 100) / 100;
+    });
+    pending = {};
+    document.getElementById('main-float-actions').style.display = 'none';
+    await saveUserCloud();
+    updateUI();
+    playWinCoinSound();
+}
+
+function cancelBets() {
+    pending = {};
+    document.getElementById('main-float-actions').style.display = 'none';
+    updateUI();
+    playChipSound();
+}
+
+function getMiniLogoSvg(size = 20) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" style="filter:drop-shadow(0 1px 3px rgba(234,179,8,0.65));flex-shrink:0;">
+        <polygon points="60,4 98,19 115,60 98,101 60,116 22,101 5,60 22,19" fill="#090d16" stroke="#fde047" stroke-width="5.5"/>
+        <polygon points="44,33 50,21 60,30 70,21 76,33" fill="#fde047"/>
+        <path d="M18,54 L32,44 L27,62 L36,68 L22,74 Z" fill="#eab308"/>
+        <path d="M102,54 L88,44 L93,62 L84,68 L98,74 Z" fill="#eab308"/>
+        <polygon points="30,84 52,38 74,84" fill="#1e293b" stroke="#fde047" stroke-width="4.5" stroke-linejoin="round"/>
+        <polygon points="50,84 68,46 88,84" fill="rgba(234,179,8,0.35)" stroke="#fde047" stroke-width="4.5" stroke-linejoin="round"/>
+        <line x1="24" y1="89" x2="96" y2="89" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+    </svg>`;
+}
+
+function renderBackCardHtml(seq, delayMs = 0) {
+    return `<div class="arena-card-back card-fly-in" style="animation-delay:${delayMs}ms;">
+        <span class="card-seq-tag" style="align-self:flex-start;">${seq}</span>
+        ${getMiniLogoSvg(22)}
+    </div>`;
+}
+
+function renderFrontCardHtml(c, isThird = false) {
+    const color = c.red ? '#dc2626' : '#0f172a';
+    if (isThird) {
+        return `<div class="arena-card-front sideways" style="color:${color};">
+            <div style="font-size:0.8rem;line-height:1;">${c.rank}</div>
+            <div style="font-size:0.88rem;line-height:1;">${c.suit}</div>
+        </div>`;
+    }
+    return `<div class="arena-card-front" style="color:${color};">
+        <div style="display:flex;justify-content:space-between;align-items:center;line-height:1;">
+            <span>${c.rank}</span><span class="card-seq-tag">${c.seq}</span>
+        </div>
+        <div style="text-align:right;font-size:0.88rem;line-height:1;">${c.suit}</div>
+    </div>`;
+}
+
+function setSlotIfChanged(el, key, html) {
+    if (!el || el.dataset.cardKey === key) return;
+    el.dataset.cardKey = key;
+    el.innerHTML = html;
+}
+
+function renderStageSlots(hand, openStep) {
+    const p0 = document.getElementById('p-slot-0');
+    const p1 = document.getElementById('p-slot-1');
+    const p2 = document.getElementById('p-slot-2');
+    const b0 = document.getElementById('b-slot-0');
+    const b1 = document.getElementById('b-slot-1');
+    const b2 = document.getElementById('b-slot-2');
+
+    if (!hand) {
+        [p0, p1, p2, b0, b1, b2].forEach(el => setSlotIfChanged(el, 'empty', ''));
+        return;
+    }
+    setSlotIfChanged(p0, openStep >= 1 ? `F_${hand.p[0].seq}` : `B_${hand.p[0].seq}`, openStep >= 1 ? renderFrontCardHtml(hand.p[0], false) : renderBackCardHtml(hand.p[0].seq, 0));
+    setSlotIfChanged(b0, openStep >= 2 ? `F_${hand.b[0].seq}` : `B_${hand.b[0].seq}`, openStep >= 2 ? renderFrontCardHtml(hand.b[0], false) : renderBackCardHtml(hand.b[0].seq, 160));
+    setSlotIfChanged(p1, openStep >= 3 ? `F_${hand.p[1].seq}` : `B_${hand.p[1].seq}`, openStep >= 3 ? renderFrontCardHtml(hand.p[1], false) : renderBackCardHtml(hand.p[1].seq, 320));
+    setSlotIfChanged(b1, openStep >= 4 ? `F_${hand.b[1].seq}` : `B_${hand.b[1].seq}`, openStep >= 4 ? renderFrontCardHtml(hand.b[1], false) : renderBackCardHtml(hand.b[1].seq, 480));
+
+    if (hand.p.length >= 3 && openStep >= 5) setSlotIfChanged(p2, `F3_${hand.p[2].seq}`, `<div class="card-fly-in">${renderFrontCardHtml(hand.p[2], true)}</div>`);
+    else setSlotIfChanged(p2, 'empty', '');
+
+    if (hand.b.length >= 3 && openStep >= 6) setSlotIfChanged(b2, `F3_${hand.b[2].seq}`, `<div class="card-fly-in">${renderFrontCardHtml(hand.b[2], true)}</div>`);
+    else setSlotIfChanged(b2, 'empty', '');
+}
+function renderTopCardStrip(tIdx, st) {
+    const strip = document.getElementById('hist-strip');
+    if (!strip) return;
+    const shoeIdx = Math.floor(st.totalRound / 65);
+    const deck = getShoeDeck(tIdx, shoeIdx);
+    const curHand = getSyncHand(tIdx, st.totalRound);
+
+    const step = st.phase === 'DEALING' ? Math.min(6, Math.max(1, (7 - st.timeLeft))) : 0;
+    const openedSet = new Set();
+    if (st.phase === 'DEALING') {
+        if (step >= 1) openedSet.add(curHand.p[0].seq);
+        if (step >= 2) openedSet.add(curHand.b[0].seq);
+        if (step >= 3) openedSet.add(curHand.p[1].seq);
+        if (step >= 4) openedSet.add(curHand.b[1].seq);
+        if (step >= 5 && curHand.p.length > 2) openedSet.add(curHand.p[2].seq);
+        if (step >= 6 && curHand.b.length > 2) openedSet.add(curHand.b[2].seq);
+    }
+
+    const curStartIdx = curHand.usedBefore;
+    const windowStart = Math.max(0, Math.min(406, curStartIdx - 4));
+    const slice10 = deck.slice(windowStart, windowStart + 10);
+
+    strip.innerHTML = slice10.map((c, i) => {
+        const absIdx = windowStart + i;
+        const isPastOpened = absIdx < curStartIdx;
+        const isCurOpened = openedSet.has(c.seq);
+        if (isPastOpened || isCurOpened) {
+            const col = c.red ? '#dc2626' : '#0f172a';
+            return `<div class="strip-card-open" style="color:${col};">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.58rem;line-height:1;">
+                    <span>${c.rank}</span><span class="card-seq-tag">${c.seq}</span>
+                </div>
+                <div style="text-align:center;font-size:0.74rem;line-height:1;">${c.suit}</div>
+            </div>`;
+        }
+        return `<div class="strip-card-back">
+            <span class="card-seq-tag" style="align-self:flex-start;">${c.seq}</span>
+            ${getMiniLogoSvg(17)}
+        </div>`;
+    }).join('');
+}
+
+function triggerWinLightEffects(h) {
+    const targets = [];
+    if (h.res === 'P') targets.push({ id: 'zone-player', cls: 'win-glow-blue' });
+    if (h.res === 'B') targets.push({ id: 'zone-banker', cls: 'win-glow-red' });
+    if (h.res === 'T') targets.push({ id: 'zone-tie', cls: 'win-glow-green' });
+    if (h.pp) targets.push({ id: 'zone-ppair', cls: 'win-glow-blue' });
+    if (h.bp) targets.push({ id: 'zone-bpair', cls: 'win-glow-red' });
+    if (h.lucky6) targets.push({ id: 'zone-lucky6', cls: 'win-glow-gold' });
+
+    targets.forEach(({ id, cls }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('win-glow-blue', 'win-glow-red', 'win-glow-green', 'win-glow-gold');
+        void el.offsetWidth;
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), 1450);
+    });
+}
+
+function buildBigRoadMatrix(hist, maxCols) {
+    const grid = Array.from({ length: 6 }, () => Array(maxCols).fill(null));
+    let col = 0, row = 0, streakStartCol = 0, lastSide = null;
+    hist.forEach(item => {
+        if (item.res === 'T') {
+            if (lastSide !== null && grid[row] && grid[row][col]) {
+                grid[row][col].ties++;
+                if (item.bp) grid[row][col].bp = true;
+                if (item.pp) grid[row][col].pp = true;
+            }
+            return;
+        }
+        if (lastSide === null) {
+            col = 0; row = 0; streakStartCol = 0;
+        } else if (item.res === lastSide) {
+            if (row + 1 < 6 && !grid[row + 1][col]) row++;
+            else col++;
+        } else {
+            col = streakStartCol + 1;
+            while (grid[0][col]) col++;
+            row = 0;
+            streakStartCol = col;
+        }
+        if (col >= maxCols) {
+            const shiftCount = col - (maxCols - 1);
+            for (let s = 0; s < shiftCount; s++) {
+                for (let r = 0; r < 6; r++) { grid[r].shift(); grid[r].push(null); }
+            }
+            col = maxCols - 1;
+            streakStartCol = Math.max(0, streakStartCol - shiftCount);
+        }
+        grid[row][col] = { res: item.res, pts: item.pts, bp: item.bp, pp: item.pp, ties: 0 };
+        lastSide = item.res;
+    });
+    return grid;
+}
+
+function getDerivedSeq(hist, lookback) {
+    const cols = [];
+    const seq = [];
+    let curCol = null;
+    hist.forEach(item => {
+        if (item.res === 'T') return;
+        if (!curCol || curCol.res !== item.res) {
+            curCol = { res: item.res, len: 1 };
+            cols.push(curCol);
+            const cIdx = cols.length - 1;
+            if (cIdx >= lookback + 1) {
+                seq.push(cols[cIdx - 1].len === cols[cIdx - 1 - lookback].len ? 'B' : 'P');
+            }
+        } else {
+            curCol.len++;
+            const cIdx = cols.length - 1;
+            if (cIdx >= lookback) {
+                const refLen = cols[cIdx - lookback].len;
+                seq.push((curCol.len === refLen || curCol.len > refLen + 1) ? 'B' : 'P');
+            }
+        }
+    });
+    return seq;
+}
+
+function buildSubMatrix(seq, maxCols) {
+    const grid = Array.from({ length: 6 }, () => Array(maxCols).fill(null));
+    let col = 0, row = 0, streakStartCol = 0, lastSide = null;
+    seq.forEach(res => {
+        if (lastSide === null) {
+            col = 0; row = 0; streakStartCol = 0;
+        } else if (res === lastSide) {
+            if (row + 1 < 6 && !grid[row + 1][col]) row++;
+            else col++;
+        } else {
+            col = streakStartCol + 1;
+            while (grid[0][col]) col++;
+            row = 0;
+            streakStartCol = col;
+        }
+        if (col >= maxCols) {
+            const shiftCount = col - (maxCols - 1);
+            for (let s = 0; s < shiftCount; s++) {
+                for (let r = 0; r < 6; r++) { grid[r].shift(); grid[r].push(null); }
+            }
+            col = maxCols - 1;
+            streakStartCol = Math.max(0, streakStartCol - shiftCount);
+        }
+        grid[row][col] = res;
+        lastSide = res;
+    });
+    return grid;
+}
+
+function renderAllRoads() {
+    const hist = tables[curTableIdx].history;
+
+    const beadEl = document.getElementById('bead-road');
+    const sliceBead = hist.slice(-36);
+    let beadHtml = '';
+    for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+            const item = sliceBead[c * 6 + r];
+            const lbl = item ? (item.res === 'B' ? '莊' : (item.res === 'P' ? '閒' : '和')) : '';
+            beadHtml += `<div class="rc">${item ? `<div class="bead-dot bg-${item.res}">${lbl}</div>` : ''}</div>`;
+        }
+    }
+    beadEl.innerHTML = beadHtml;
+
+    const bigMat = buildBigRoadMatrix(hist, 16);
+    let bigHtml = '';
+    for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 16; c++) {
+            const cell = bigMat[r][c];
+            bigHtml += `<div class="rc">${cell ? `<div class="ring-big c-${cell.res}">${cell.pts}${cell.ties > 0 ? '<div class="tie-slash"></div>' : ''}${cell.bp ? '<div class="pair-dot-b"></div>' : ''}${cell.pp ? '<div class="pair-dot-p"></div>' : ''}</div>` : ''}</div>`;
+        }
+    }
+    document.getElementById('big-road').innerHTML = bigHtml;
+
+    const renderSub = (elId, lookback, type) => {
+        const mat = buildSubMatrix(getDerivedSeq(hist, lookback), 8);
+        let html = '';
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 8; c++) {
+                const v = mat[r][c];
+                if (!v) { html += '<div class="rc"></div>'; continue; }
+                const col = v === 'B' ? '#dc2626' : '#2563eb';
+                if (type === 'eye') html += `<div class="rc"><div class="eye-dot" style="border-color:${col};"></div></div>`;
+                else if (type === 'small') html += `<div class="rc"><div class="small-dot" style="background:${col};"></div></div>`;
+                else html += `<div class="rc"><div class="roach-slash" style="background:${col};"></div></div>`;
+            }
+        }
+        document.getElementById(elId).innerHTML = html;
+    };
+    renderSub('eye-road', 1, 'eye');
+    renderSub('small-road', 2, 'small');
+    renderSub('roach-road', 3, 'roach');
+
+    const bCnt = hist.filter(x => x.res === 'B').length;
+    const pCnt = hist.filter(x => x.res === 'P').length;
+    const tCnt = hist.filter(x => x.res === 'T').length;
+    const bpCnt = hist.filter(x => x.bp).length;
+    const ppCnt = hist.filter(x => x.pp).length;
+    const stEl = document.getElementById('road-stats-txt');
+    if (stEl) stEl.innerHTML = `莊 <b style="color:#dc2626;">${bCnt}</b> 閒 <b style="color:#2563eb;">${pCnt}</b> 和 <b style="color:#16a34a;">${tCnt}</b> 莊對 <b style="color:#dc2626;">${bpCnt}</b> 閒對 <b style="color:#2563eb;">${ppCnt}</b> 總 <b>${hist.length}</b>`;
+
+    const calcAskIcons = (simSide) => {
+        const simHist = [...hist, { res: simSide }];
+        const s1 = getDerivedSeq(simHist, 1).slice(-1)[0];
+        const s2 = getDerivedSeq(simHist, 2).slice(-1)[0];
+        const s3 = getDerivedSeq(simHist, 3).slice(-1)[0];
+        const c1 = s1 ? (s1 === 'B' ? '#fca5a5' : '#93c5fd') : '#fff';
+        const c2 = s2 ? (s2 === 'B' ? '#fca5a5' : '#93c5fd') : '#fff';
+        const c3 = s3 ? (s3 === 'B' ? '#fca5a5' : '#93c5fd') : '#fff';
+        return `<span style="color:${c1};">○</span> <span style="color:${c2};">●</span> <span style="color:${c3};">/</span>`;
+    };
+    const askB = document.getElementById('ask-b-icons');
+    const askP = document.getElementById('ask-p-icons');
+    if (askB) askB.innerHTML = calcAskIcons('B');
+    if (askP) askP.innerHTML = calcAskIcons('P');
+}
+
+function openFullShoe() {
+    const st = getSyncTableState(curTableIdx);
+    const shoeIdx = Math.floor(st.totalRound / 65);
+    const deck = getShoeDeck(curTableIdx, shoeIdx);
+    const curHand = getSyncHand(curTableIdx, st.totalRound);
+    const used = Math.min(416, (st.phase === 'DEALING' && st.timeLeft <= 2) ? curHand.usedAfter : curHand.usedBefore);
+
+    document.getElementById('info-modal-title').innerText = `完整牌靴（第 ${shoeIdx + 1} 靴 · 已使用 ${used}/416）`;
+    const gridHtml = deck.map((c, idx) => {
+        const isOpened = idx < used && (idx === 0 || idx >= 5);
+        if (isOpened) {
+            const col = c.red ? '#dc2626' : '#0f172a';
+            return `<div style="aspect-ratio:0.72;background:#fff;border-radius:4px;padding:2px;color:${col};display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 4px rgba(0,0,0,0.85);">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;font-weight:900;line-height:1;">
+                    <span>${c.rank}</span><span style="background:#15803d;color:#fff;font-size:0.44rem;padding:0 2px;border-radius:2px;">${c.seq}</span>
+                </div>
+                <div style="text-align:center;font-size:0.85rem;line-height:1;">${c.suit}</div>
+            </div>`;
+        }
+        return `<div style="aspect-ratio:0.72;background:repeating-linear-gradient(45deg,#161d2e,#161d2e 3px,#0b0f19 3px,#0b0f19 6px);border:1px solid #ca8a04;border-radius:4px;padding:2px 2px 4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+            <span style="align-self:flex-start;background:#15803d;color:#fff;font-size:0.44rem;font-weight:900;padding:0 2px;border-radius:2px;line-height:1.1;">${c.seq}</span>
+            ${getMiniLogoSvg(18)}
+        </div>`;
+    }).join('');
+
+    document.getElementById('info-modal-body').innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px;">${gridHtml}</div>
+        <div style="margin-top:12px;padding:10px;background:#0f172a;border:1px solid rgba(234,179,8,0.3);border-radius:8px;font-size:0.68rem;color:#94a3b8;text-align:center;line-height:1.5;">
+            所有牌將提前公佈「點數加密碼」供玩家查看，開牌後可驗證本靴 416 張牌序是否與開牌前一致（SHA-512 區塊鏈驗證）
+        </div>`;
+    document.getElementById('info-modal').style.display = 'flex';
+}
+
+function openLimitModal() {
+    document.getElementById('info-modal-title').innerText = '限紅與國際百家賠率';
+    const items = [
+        ['莊 (免傭)', '1 : 1 (6點贏 1:0.5)', '50 - 5000'],
+        ['莊 (標準)', '1 : 0.95', '50 - 5000'],
+        ['閒', '1 : 1', '50 - 5000'],
+        ['和', '1 : 8', '10 - 888'],
+        ['幸運 6', '1 : 12 / 1 : 20', '10 - 666'],
+        ['莊對', '1 : 11', '10 - 500'],
+        ['閒對', '1 : 11', '10 - 500']
+    ];
+    const rowsHtml = items.map(([name, odds, lim]) => `
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+            <td style="padding:11px 8px;text-align:left;color:#f8fafc;font-weight:800;">${name}</td>
+            <td style="padding:11px 8px;text-align:center;color:#fde047;font-weight:900;">${odds}</td>
+            <td style="padding:11px 8px;text-align:right;color:#e2e8f0;font-weight:800;">${lim}</td>
+        </tr>`).join('');
+
+    document.getElementById('info-modal-body').innerHTML = `
+        <div style="text-align:center;margin-bottom:12px;">
+            <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:6px;">當前廳別限紅級別</div>
+            <div style="display:inline-block;background:linear-gradient(180deg,#524328,#362b18);border:1.5px solid #eab308;color:#fde047;font-weight:900;font-size:0.95rem;padding:6px 32px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.8);">50 - 5000</div>
+        </div>
+        <div style="background:#0f172a;border:1px solid rgba(234,179,8,0.4);border-radius:10px;overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                <thead><tr style="background:#1e293b;color:#94a3b8;border-bottom:1px solid rgba(234,179,8,0.35);">
+                    <th style="padding:9px 8px;text-align:left;">下注類型</th>
+                    <th style="padding:9px 8px;text-align:center;">賠率</th>
+                    <th style="padding:9px 8px;text-align:right;">限紅</th>
+                </tr></thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+        </div>`;
+    document.getElementById('info-modal').style.display = 'flex';
+}
+function openReport() {
+    if (!curUser || !db[curUser]) return;
+    const logs = db[curUser].logs || [];
+    document.getElementById('info-modal-title').innerText = '遊戲報表（點擊輸贏查明細）';
+
+    const byDate = {};
+    let grandBet = 0, grandNet = 0;
+    logs.forEach((l, idx) => {
+        const d = l.date || new Date().toISOString().slice(0, 10);
+        if (!byDate[d]) byDate[d] = { date: d, bet: 0, net: 0, items: [] };
+        byDate[d].bet = Math.round((byDate[d].bet + Number(l.bet || 0)) * 100) / 100;
+        byDate[d].net = Math.round((byDate[d].net + Number(l.net || 0)) * 100) / 100;
+        byDate[d].items.push({ ...l, origIdx: idx });
+        grandBet = Math.round((grandBet + Number(l.bet || 0)) * 100) / 100;
+        grandNet = Math.round((grandNet + Number(l.net || 0)) * 100) / 100;
+    });
+    window._reportByDate = byDate;
+
+    const dates = Object.keys(byDate).sort().reverse();
+    const rowsHtml = dates.length === 0
+        ? '<tr><td colspan="3" style="padding:28px;text-align:center;color:#94a3b8;">尚無投注結算紀錄</td></tr>'
+        : dates.map(d => {
+            const row = byDate[d];
+            const netCol = row.net >= 0 ? '#4ade80' : '#f87171';
+            const netStr = row.net > 0 ? `+${row.net.toFixed(2)}` : row.net.toFixed(2);
+            return `<tr style="border-bottom:1px solid rgba(255,255,255,0.08);cursor:pointer;" onclick="openReportDay('${d}')">
+                <td style="padding:10px 6px;text-align:center;color:#e2e8f0;">${d}</td>
+                <td style="padding:10px 6px;text-align:center;color:#fde047;">${row.bet.toFixed(2)}</td>
+                <td style="padding:10px 6px;text-align:center;font-weight:900;color:${netCol};text-decoration:underline;">${netStr}</td>
+            </tr>`;
+        }).join('');
+
+    const gCol = grandNet >= 0 ? '#4ade80' : '#f87171';
+    const gStr = grandNet > 0 ? `+${grandNet.toFixed(2)}` : grandNet.toFixed(2);
+    document.getElementById('info-modal-body').innerHTML = `
+        <div style="background:#111827;border:1px solid rgba(234,179,8,0.4);border-radius:10px;overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+                <thead><tr style="background:#3f3321;color:#fde047;">
+                    <th style="padding:9px 6px;">時間</th><th style="padding:9px 6px;">總投注</th><th style="padding:9px 6px;">輸贏</th>
+                </tr></thead>
+                <tbody>${rowsHtml}</tbody>
+                <tfoot><tr style="background:#1e293b;font-weight:900;">
+                    <td style="padding:10px 6px;text-align:center;color:#fde047;">總計</td>
+                    <td style="padding:10px 6px;text-align:center;color:#fff;">${grandBet.toFixed(2)}</td>
+                    <td style="padding:10px 6px;text-align:center;color:${gCol};">${gStr}</td>
+                </tr></tfoot>
+            </table>
+        </div>`;
+    document.getElementById('info-modal').style.display = 'flex';
+}
+
+function openReportDay(dateStr) {
+    const dayObj = (window._reportByDate || {})[dateStr];
+    if (!dayObj) return;
+    document.getElementById('info-modal-title').innerText = `${dateStr} 下注詳情`;
+    const list = dayObj.items.slice().reverse();
+    const rows = list.map((it, i) => {
+        const netCol = it.net >= 0 ? '#4ade80' : '#f87171';
+        const netStr = it.net > 0 ? `+${it.net.toFixed(2)}` : it.net.toFixed(2);
+        const gameNo = it.gameNo || `261220${String(it.origIdx + 1).padStart(6, '0')}`;
+        return `<tr style="border-bottom:1px solid rgba(255,255,255,0.08);cursor:pointer;" onclick="openReportRound(${it.origIdx})">
+            <td style="padding:9px 4px;text-align:center;color:#94a3b8;">${i + 1}</td>
+            <td style="padding:9px 4px;text-align:center;color:#fde047;font-size:0.7rem;text-decoration:underline;">${gameNo}</td>
+            <td style="padding:9px 4px;text-align:center;color:#cbd5e1;">${it.time}</td>
+            <td style="padding:9px 4px;text-align:center;font-weight:900;color:${netCol};text-decoration:underline;">${netStr}</td>
+        </tr>`;
+    }).join('');
+
+    const sCol = dayObj.net >= 0 ? '#4ade80' : '#f87171';
+    const sStr = dayObj.net > 0 ? `+${dayObj.net.toFixed(2)}` : dayObj.net.toFixed(2);
+    document.getElementById('info-modal-body').innerHTML = `
+        <button class="nav-btn gold-outline" style="margin-bottom:8px;" onclick="openReport()">‹ 返回日期總表</button>
+        <div style="background:#111827;border:1px solid rgba(234,179,8,0.4);border-radius:10px;overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.76rem;">
+                <thead><tr style="background:#3f3321;color:#fde047;">
+                    <th style="padding:8px 4px;">序號</th><th style="padding:8px 4px;">遊戲編號</th><th style="padding:8px 4px;">時間</th><th style="padding:8px 4px;">輸贏</th>
+                </tr></thead>
+                <tbody>${rows}</tbody>
+                <tfoot><tr style="background:#1e293b;font-weight:900;">
+                    <td colspan="3" style="padding:9px 8px;text-align:right;color:#fde047;">小計</td>
+                    <td style="padding:9px 4px;text-align:center;color:${sCol};">${sStr}</td>
+                </tr></tfoot>
+            </table>
+        </div>`;
+}
+
+function openReportRound(origIdx) {
+    const it = (db[curUser]?.logs || [])[origIdx];
+    if (!it) return;
+    document.getElementById('info-modal-title').innerText = '下注詳情 · 開牌還原';
+    const renderBigC = (c) => `<div style="width:44px;height:62px;background:#fff;border-radius:5px;padding:3px 4px;color:${c.red?'#dc2626':'#0f172a'};font-weight:900;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 3px 8px rgba(0,0,0,0.85);"><div style="font-size:0.95rem;line-height:1;">${c.rank}</div><div style="font-size:1.1rem;text-align:right;line-height:1;">${c.suit}</div></div>`;
+    const pCardsHtml = (it.pCards || []).map(renderBigC).join('') || `<span style="color:#94a3b8;">${it.res}</span>`;
+    const bCardsHtml = (it.bCards || []).map(renderBigC).join('');
+    const sideNames = { player: ['閒','1:1'], banker: ['莊', noCommission?'1:1/0.5':'1:0.95'], tie: ['和','1:8'], ppair: ['閒對','1:11'], bpair: ['莊對','1:11'], lucky6: ['幸運6','1:12/20'] };
+    const detailRows = Object.entries(it.betMap || {}).filter(([,v]) => v > 0).map(([k, v]) => {
+        const [nm, od] = sideNames[k] || [k, '-'];
+        const winAmt = (it.sideNet && it.sideNet[k] !== undefined) ? it.sideNet[k] : it.net;
+        const c = winAmt >= 0 ? '#4ade80' : '#f87171';
+        return `<tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+            <td style="padding:9px 6px;text-align:center;">${nm}</td>
+            <td style="padding:9px 6px;text-align:center;color:#cbd5e1;">${od}</td>
+            <td style="padding:9px 6px;text-align:center;color:#fde047;">${Number(v).toFixed(2)}</td>
+            <td style="padding:9px 6px;text-align:center;font-weight:900;color:${c};">${winAmt > 0 ? '+' + winAmt.toFixed(2) : winAmt.toFixed(2)}</td>
+        </tr>`;
+    }).join('');
+    const nCol = it.net >= 0 ? '#4ade80' : '#f87171';
+    document.getElementById('info-modal-body').innerHTML = `
+        <button class="nav-btn gold-outline" style="margin-bottom:8px;" onclick="openReportDay('${it.date || new Date().toISOString().slice(0,10)}')">‹ 返回當日列表</button>
+        <div style="background:radial-gradient(circle,#1e293b,#090d16);border:1px solid rgba(234,179,8,0.45);border-radius:10px;padding:14px 10px;margin-bottom:10px;text-align:center;">
+            <div style="font-size:1.05rem;font-weight:900;margin-bottom:10px;"><span style="color:#60a5fa;">閒 ${it.pPts ?? ''}</span> &nbsp;&nbsp; <span style="color:#f87171;">${it.bPts ?? ''} 莊</span></div>
+            <div style="display:flex;justify-content:center;align-items:center;gap:14px;">
+                <div style="display:flex;gap:5px;">${pCardsHtml}</div>
+                <div style="width:1px;height:54px;background:rgba(255,255,255,0.2);"></div>
+                <div style="display:flex;gap:5px;">${bCardsHtml}</div>
+            </div>
+        </div>
+        <div style="background:#111827;border:1px solid rgba(234,179,8,0.4);border-radius:10px;overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                <thead><tr style="background:#3f3321;color:#fde047;">
+                    <th style="padding:8px 6px;">下注類型</th><th style="padding:8px 6px;">下注賠率</th><th style="padding:8px 6px;">下注金額</th><th style="padding:8px 6px;">輸贏</th>
+                </tr></thead>
+                <tbody>${detailRows}</tbody>
+                <tfoot><tr style="background:#1e293b;font-weight:900;">
+                    <td colspan="2" style="padding:9px 6px;text-align:center;color:#fde047;">總計</td>
+                    <td style="padding:9px 6px;text-align:center;color:#fff;">${Number(it.bet).toFixed(2)}</td>
+                    <td style="padding:9px 6px;text-align:center;color:${nCol};">${it.net > 0 ? '+' + Number(it.net).toFixed(2) : Number(it.net).toFixed(2)}</td>
+                </tr></tfoot>
+            </table>
+        </div>`;
+}
+async function openAdmin() {
+    if (curUser !== 'admin') return;
+    document.getElementById('info-modal-title').innerText = '管理者總帳後台（雲端即時同步）';
+    document.getElementById('info-modal-body').innerHTML = '<div style="text-align:center;color:#fde047;padding:30px;font-weight:800;">正在從雲端同步所有會員最新資料...</div>';
+    document.getElementById('info-modal').style.display = 'flex';
+
+    try {
+        const res = await fetch(`${DB_CLOUD_ENDPOINT}?t=${Date.now()}`);
+        const remoteAll = await res.json();
+        if (remoteAll && typeof remoteAll === 'object') {
+            Object.entries(remoteAll).forEach(([u, info]) => {
+                if (u && info && typeof info === 'object') db[u] = info;
+            });
+            localStorage.setItem('bac_users_db', JSON.stringify(db));
+        }
+    } catch (e) {}
+
+    const rows = Object.entries(db).filter(([u]) => u !== 'admin').map(([u, info]) => `
+        <div style="background:#111827;border:1px solid rgba(234,179,8,0.35);border-radius:10px;padding:10px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div><b style="color:#fde047;font-size:0.95rem;">${u}</b> <span style="font-size:0.72rem;color:#94a3b8;">(密: ${info.pass})</span></div>
+                <div style="font-size:0.86rem;font-weight:900;color:#4ade80;">餘額: ${Number(info.balance || 0).toFixed(2)}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">
+                <button class="nav-btn" style="background:#15803d;padding:5px 2px;" onclick="adminAddBal('${u}', 1000)">+1000</button>
+                <button class="nav-btn" style="background:#1d4ed8;padding:5px 2px;" onclick="adminAddBal('${u}', 10000)">+1萬</button>
+                <button class="nav-btn" style="background:#b45309;padding:5px 2px;" onclick="adminSubBal('${u}')">收分</button>
+                <button class="nav-btn" style="background:#6d28d9;padding:5px 2px;" onclick="adminClearUser('${u}')">清帳</button>
+                <button class="nav-btn" style="background:#991b1b;padding:5px 2px;" onclick="adminDelUser('${u}')">刪除</button>
+            </div>
+        </div>`).join('');
+
+    document.getElementById('info-modal-body').innerHTML = `
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <input id="adm-new-u" class="login-input" style="padding:8px;" placeholder="新中文暱稱">
+            <input id="adm-new-p" class="login-input" style="padding:8px;" placeholder="英數密碼">
+            <button class="gold-btn" style="padding:8px 12px;white-space:nowrap;" onclick="adminCreateUser()">開戶</button>
+        </div>${rows || '<div style="text-align:center;color:#94a3b8;padding:20px;">目前尚無註冊會員</div>'}`;
+}
+
+async function adminCreateUser() {
+    const u = document.getElementById('adm-new-u').value.trim();
+    const p = document.getElementById('adm-new-p').value.trim();
+    if (!u || !p) return;
+    db[u] = { pass: p, balance: 0, logs: [], syncVer: Date.now() };
+    await saveUserCloud(u);
+    openAdmin();
+}
+
+async function adminAddBal(u, amt) {
+    if (!db[u]) return;
+    db[u].balance = Math.round((Number(db[u].balance || 0) + amt) * 100) / 100;
+    db[u].syncVer = Date.now();
+    await saveUserCloud(u);
+    openAdmin();
+}
+
+async function adminSubBal(u) {
+    if (!db[u]) return;
+    const curBal = Number(db[u].balance || 0);
+    const valStr = prompt(`【收分】會員「${u}」目前餘額 ${curBal.toFixed(2)}\n請輸入要回收扣除的分數：`, curBal > 0 ? String(curBal) : '1000');
+    if (valStr === null) return;
+    const sub = Number(valStr);
+    if (isNaN(sub) || sub <= 0) { alert('請輸入大於 0 的正確數字！'); return; }
+    db[u].balance = Math.max(0, Math.round((curBal - sub) * 100) / 100);
+    db[u].syncVer = Date.now();
+    await saveUserCloud(u);
+    openAdmin();
+}
+
+async function adminClearUser(u) {
+    if (!db[u]) return;
+    if (!confirm(`確定要幫「${u}」進行【清帳】嗎？\n（餘額將歸零，並清空歷史帳務報表，玩家端將即時同步歸零）`)) return;
+    db[u].balance = 0;
+    db[u].logs = [];
+    db[u].syncVer = Date.now();
+    await saveUserCloud(u);
+    openAdmin();
+}
+
+async function adminDelUser(u) {
+    if (!confirm(`確定永久刪除會員「${u}」？`)) return;
+    delete db[u];
+    localStorage.setItem('bac_users_db', JSON.stringify(db));
+    const baseUrl = DB_CLOUD_ENDPOINT.replace(/\.json(\?.*)?$/, '');
+    await fetch(`${baseUrl}/${encodeURIComponent(u)}.json`, { method: 'DELETE' }).catch(() => {});
+    openAdmin();
+}
+
+async function saveUserCloud(targetUser = curUser) {
+    if (!targetUser || !db[targetUser]) return;
+    localStorage.setItem('bac_users_db', JSON.stringify(db));
+    const baseUrl = DB_CLOUD_ENDPOINT.replace(/\.json(\?.*)?$/, '');
+    await fetch(`${baseUrl}/${encodeURIComponent(targetUser)}.json`, {
+        method: 'PUT', body: JSON.stringify(db[targetUser])
+    }).catch(() => {});
+}
+
+function updateUI() {
+    if (!curUser || !db[curUser]) return;
+    const bal = Number(db[curUser].balance || 0).toFixed(2);
+    document.getElementById('ui-username').innerText = curUser;
+    document.getElementById('ui-balance').innerText = bal;
+    const lbU = document.getElementById('lb-user');
+    const lbBal = document.getElementById('lb-balance');
+    const grBal = document.getElementById('gr-balance');
+    if (lbU) lbU.innerText = curUser;
+    if (lbBal) lbBal.innerText = bal;
+    if (grBal) grBal.innerText = bal;
+
+    const t = tables[curTableIdx];
+    ['player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6'].forEach(side => {
+        const el = document.getElementById(`badge-${side}`);
+        if (!el) return;
+        const conf = t.bets[side] || 0;
+        const pend = pending[side] || 0;
+        const tot = conf + pend;
+        el.style.display = tot > 0 ? 'inline-block' : 'none';
+        el.className = pend > 0 ? 'chip-badge pend' : 'chip-badge';
+        el.innerText = tot;
+    });
+    const totBet = sumObj(t.bets) + sumObj(pending);
+    document.getElementById('ui-total-bet').innerText = totBet;
+    const wlEl = document.getElementById('ui-winloss');
+    if (wlEl) {
+        wlEl.innerText = lastWinLoss > 0 ? `+${lastWinLoss}` : `${lastWinLoss}`;
+        wlEl.style.color = lastWinLoss >= 0 ? '#4ade80' : '#f87171';
+    }
+}
+async function settleTableRound(tIdx, totalRound) {
+    const t = tables[tIdx];
+    const betSum = sumObj(t.bets);
+    if (betSum <= 0) return;
+
+    const h = getSyncHand(tIdx, totalRound);
+    let payout = 0;
+    const sideNet = {};
+
+    const calcSide = (side, betAmt, winPayout) => {
+        if (betAmt > 0) sideNet[side] = Math.round((winPayout - betAmt) * 100) / 100;
+        return winPayout;
+    };
+
+    if (h.res === 'P') {
+        payout += calcSide('player', t.bets.player || 0, (t.bets.player || 0) * 2);
+        calcSide('banker', t.bets.banker || 0, 0);
+        calcSide('tie', t.bets.tie || 0, 0);
+    } else if (h.res === 'B') {
+        const bBet = t.bets.banker || 0;
+        const mult = noCommission ? (h.bPts === 6 ? 1.5 : 2) : 1.95;
+        payout += calcSide('banker', bBet, bBet * mult);
+        calcSide('player', t.bets.player || 0, 0);
+        calcSide('tie', t.bets.tie || 0, 0);
+    } else if (h.res === 'T') {
+        payout += calcSide('tie', t.bets.tie || 0, (t.bets.tie || 0) * 9);
+        payout += calcSide('player', t.bets.player || 0, t.bets.player || 0);
+        payout += calcSide('banker', t.bets.banker || 0, t.bets.banker || 0);
+    }
+    payout += calcSide('ppair', t.bets.ppair || 0, h.pp ? (t.bets.ppair || 0) * 12 : 0);
+    payout += calcSide('bpair', t.bets.bpair || 0, h.bp ? (t.bets.bpair || 0) * 12 : 0);
+    const l6Mult = h.b.length === 2 ? 13 : 21;
+    payout += calcSide('lucky6', t.bets.lucky6 || 0, h.lucky6 ? (t.bets.lucky6 || 0) * l6Mult : 0);
+
+    payout = Math.round(payout * 100) / 100;
+    const net = Math.round((payout - betSum) * 100) / 100;
+    if (tIdx === curTableIdx) {
+        lastWinLoss = net;
+        curRoundNetDisplay = net;
+    }
+
+    if (curUser && db[curUser]) {
+        db[curUser].balance = Math.round((Number(db[curUser].balance || 0) + payout) * 100) / 100;
+        db[curUser].logs = db[curUser].logs || [];
+        const resLbl = h.res === 'B' ? `莊${h.bPts}點` : (h.res === 'P' ? `閒${h.pPts}點` : `和${h.pPts}點`);
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        db[curUser].logs.push({
+            date: dateStr,
+            gameNo: `${dateStr.replace(/-/g, '').slice(2)}${String(totalRound).slice(-6)}`,
+            table: t.name,
+            res: resLbl,
+            pPts: h.pPts,
+            bPts: h.bPts,
+            pCards: h.p,
+            bCards: h.b,
+            betMap: { ...t.bets },
+            sideNet,
+            bet: betSum,
+            net,
+            time: now.toLocaleTimeString('zh-TW', { hour12: false })
+        });
+        await saveUserCloud();
+        if (net > 0) playWinCoinSound();
+    }
+    t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, lucky6: 0 };
+}
+
+function renderDgCenterOverlay(hand, step, timeLeft) {
+    let ov = document.getElementById('dg-deal-overlay');
+    if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'dg-deal-overlay';
+        ov.style.cssText = 'position:fixed;left:50%;top:43%;transform:translate(-50%,-50%);z-index:450;pointer-events:none;display:none;flex-direction:column;align-items:center;width:94%;max-width:390px;';
+        document.body.appendChild(ov);
+    }
+    if (!hand || step <= 0) {
+        ov.style.display = 'none';
+        return;
+    }
+    const pOpen = [], bOpen = [];
+    if (step >= 1) pOpen.push(hand.p[0]);
+    if (step >= 2) bOpen.push(hand.b[0]);
+    if (step >= 3) pOpen.push(hand.p[1]);
+    if (step >= 4) bOpen.push(hand.b[1]);
+    if (step >= 5 && hand.p.length > 2) pOpen.push(hand.p[2]);
+    if (step >= 6 && hand.b.length > 2) bOpen.push(hand.b[2]);
+
+    const pPts = pOpen.reduce((s, c) => (s + c.val) % 10, 0);
+    const bPts = bOpen.reduce((s, c) => (s + c.val) % 10, 0);
+    const renderBigCard = (c, isSide) => `<div style="width:${isSide?'56px':'44px'};height:${isSide?'42px':'62px'};background:#fff;border-radius:5px;padding:3px 4px;color:${c.red?'#dc2626':'#0f172a'};font-weight:900;display:flex;flex-direction:${isSide?'row':'column'};justify-content:space-between;align-items:${isSide?'center':'stretch'};box-shadow:0 4px 12px rgba(0,0,0,0.9);"><div style="font-size:0.95rem;line-height:1;">${c.rank}</div><div style="font-size:1.1rem;text-align:right;line-height:1;">${c.suit}</div></div>`;
+
+    let bannerHtml = '';
+    if (timeLeft <= 2) {
+        const resTxt = hand.res === 'B' ? '莊贏' : (hand.res === 'P' ? '閒贏' : '和局');
+        const resBg = hand.res === 'B' ? 'linear-gradient(90deg,transparent,rgba(185,28,28,0.95),transparent)' : (hand.res === 'P' ? 'linear-gradient(90deg,transparent,rgba(29,78,216,0.95),transparent)' : 'linear-gradient(90deg,transparent,rgba(21,128,61,0.95),transparent)');
+        let netHtml = '';
+        if (curRoundNetDisplay !== null) {
+            const nCol = curRoundNetDisplay >= 0 ? '#4ade80' : '#f87171';
+            const nStr = curRoundNetDisplay > 0 ? `+${curRoundNetDisplay}` : `${curRoundNetDisplay}`;
+            netHtml = `<div style="font-size:1.15rem;font-weight:900;color:${nCol};text-shadow:0 2px 6px #000;margin-top:2px;">${nStr}</div>`;
+        }
+        bannerHtml = `<div style="width:100%;background:${resBg};padding:6px 0;margin-top:8px;text-align:center;">
+            <div style="font-size:1.55rem;font-weight:900;color:#fff;letter-spacing:4px;text-shadow:0 2px 8px #000;">${resTxt}</div>${netHtml}
+        </div>`;
+    }
+
+    ov.style.display = 'flex';
+    ov.innerHTML = `
+        <div style="width:100%;background:rgba(6,9,17,0.88);border:1.5px solid rgba(234,179,8,0.65);border-radius:12px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,0,0,0.9);">
+            <div style="display:flex;justify-content:space-around;align-items:center;font-weight:900;font-size:1.15rem;margin-bottom:6px;">
+                <span style="color:#60a5fa;">閒 <b style="color:#fde047;font-size:1.4rem;">${pPts}</b></span>
+                <span style="color:#fde047;font-family:'Cinzel',serif;font-size:1rem;">VS</span>
+                <span style="color:#f87171;"><b style="color:#fde047;font-size:1.4rem;">${bPts}</b> 莊</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="flex:1;display:flex;justify-content:center;align-items:center;gap:4px;">${pOpen.map((c, idx) => renderBigCard(c, idx === 2)).join('')}</div>
+                <div style="width:1px;height:56px;background:rgba(255,255,255,0.2);"></div>
+                <div style="flex:1;display:flex;justify-content:center;align-items:center;gap:4px;">${bOpen.map((c, idx) => renderBigCard(c, idx === 2)).join('')}</div>
+            </div>
+        </div>${bannerHtml}`;
+}
+
+const settledMap = {};
+const flashedMap = {};
+
+async function tickSync() {
+    syncAllTablesHistory();
+
+    for (let idx = 0; idx < tables.length; idx++) {
+        const st = getSyncTableState(idx);
+        const key = `${idx}_${st.totalRound}`;
+        if (st.phase === 'DEALING' && st.timeLeft <= 2) {
+            if (!settledMap[key]) {
+                settledMap[key] = true;
+                await settleTableRound(idx, st.totalRound);
+                if (idx === curTableIdx) {
+                    renderAllRoads();
+                    updateUI();
+                }
+            }
+            if (idx === curTableIdx && !flashedMap[key]) {
+                flashedMap[key] = true;
+                triggerWinLightEffects(getSyncHand(idx, st.totalRound));
+            }
+        }
+    }
+
+    const st = getSyncTableState(curTableIdx);
+    const pill = document.getElementById('stage-status-pill');
+    const ring = document.getElementById('top-timer-ring');
+    const usedEl = document.getElementById('used-cards-num');
+    const curHand = getSyncHand(curTableIdx, st.totalRound);
+
+    renderTopCardStrip(curTableIdx, st);
+    if (usedEl) usedEl.innerText = Math.min(416, st.phase === 'DEALING' && st.timeLeft <= 2 ? curHand.usedAfter : curHand.usedBefore);
+
+    if (st.phase === 'SHUFFLING') {
+        renderDgCenterOverlay(null, 0, 0);
+        if (pill) { pill.style.borderColor = '#38bdf8'; pill.style.color = '#7dd3fc'; pill.innerText = `洗牌切牌中 ${st.timeLeft}s`; }
+        if (ring) { ring.style.borderColor = '#38bdf8'; ring.style.color = '#7dd3fc'; ring.innerText = st.timeLeft; }
+        renderStageSlots(null, 0);
+        document.getElementById('p-pts').innerText = '0';
+        document.getElementById('b-pts').innerText = '0';
+    } else if (st.phase === 'BETTING') {
+        renderDgCenterOverlay(null, 0, 0);
+        if (lastWinLoss !== 0) {
+            lastWinLoss = 0;
+            curRoundNetDisplay = null;
+            updateUI();
+        }
+        if (pill) { pill.style.borderColor = '#22c55e'; pill.style.color = '#4ade80'; pill.innerText = `下注倒數 ${st.timeLeft}s`; }
+        if (ring) { ring.style.borderColor = '#22c55e'; ring.style.color = '#4ade80'; ring.innerText = st.timeLeft; }
+        renderStageSlots(curHand, 0);
+        document.getElementById('p-pts').innerText = '0';
+        document.getElementById('b-pts').innerText = '0';
+    } else {
+        const step = Math.min(6, Math.max(1, (7 - st.timeLeft)));
+        renderStageSlots(curHand, step);
+        renderDgCenterOverlay(curHand, step, st.timeLeft);
+        const pOpen = [], bOpen = [];
+        if (step >= 1) pOpen.push(curHand.p[0]);
+        if (step >= 2) bOpen.push(curHand.b[0]);
+        if (step >= 3) pOpen.push(curHand.p[1]);
+        if (step >= 4) bOpen.push(curHand.b[1]);
+        if (step >= 5 && curHand.p.length > 2) pOpen.push(curHand.p[2]);
+        if (step >= 6 && curHand.b.length > 2) bOpen.push(curHand.b[2]);
+        document.getElementById('p-pts').innerText = pOpen.reduce((s, c) => (s + c.val) % 10, 0);
+        document.getElementById('b-pts').innerText = bOpen.reduce((s, c) => (s + c.val) % 10, 0);
+
+        if (ring) { ring.style.borderColor = '#ef4444'; ring.style.color = '#fca5a5'; ring.innerText = st.timeLeft; }
+        if (pill) {
+            pill.style.borderColor = '#ef4444';
+            pill.style.color = '#fca5a5';
+            const resTxt = curHand.res === 'B' ? '莊贏' : (curHand.res === 'P' ? '閒贏' : '和局');
+            pill.innerText = st.timeLeft <= 2 ? `開牌結果 · ${resTxt}` : '開牌翻面中...';
+        }
+    }
+
+    if (curUser && curUser !== 'admin' && (Math.floor(Date.now() / 1000) % 2 === 0)) {
+        try {
+            const baseUrl = DB_CLOUD_ENDPOINT.replace(/\.json(\?.*)?$/, '');
+            const res = await fetch(`${baseUrl}/${encodeURIComponent(curUser)}.json?t=${Date.now()}`);
+            const remoteUser = await res.json();
+            if (remoteUser === null) {
+                alert('您的帳號已被管理員移除！');
+                delete db[curUser];
+                localStorage.setItem('bac_users_db', JSON.stringify(db));
+                logoutUser();
+                return;
+            }
+            if (remoteUser && typeof remoteUser === 'object') {
+                const oldBal = Number(db[curUser]?.balance || 0);
+                const newBal = Number(remoteUser.balance || 0);
+                db[curUser] = remoteUser;
+                localStorage.setItem('bac_users_db', JSON.stringify(db));
+                if (newBal !== oldBal) {
+                    updateUI();
+                    const diff = Math.round((newBal - oldBal) * 100) / 100;
+                    if (diff > 0 && pill) {
+                        pill.style.borderColor = '#facc15';
+                        pill.style.color = '#fde047';
+                        pill.innerText = `💰 已補分入帳 +${diff}`;
+                    }
+                }
+            }
+        } catch (e) {}
+    }
+}
+
+syncServerClock();
+setInterval(syncServerClock, 15000);
+tickSync();
+setInterval(tickSync, 1000);
+setInterval(() => {
+    if (!curUser) return;
+    const lb = document.getElementById('lobby-modal');
+    if (lb && lb.style.display === 'flex') openLobby();
+    const gr = document.getElementById('goodroad-modal');
+    if (gr && gr.style.display === 'flex') renderGoodRoadList();
+}, 800);
+</script>
+</body>
+</html>
