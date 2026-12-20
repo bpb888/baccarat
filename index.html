@@ -2276,7 +2276,6 @@ async function adminDepositBal(u) {
     await saveUserCloud(u);
     openAdmin();
 }
-
 async function adminWithdrawBal(u) {
     if (!db[u]) return;
     const curBal = Number(db[u].balance || 0);
@@ -2290,6 +2289,7 @@ async function adminWithdrawBal(u) {
     await saveUserCloud(u);
     openAdmin();
 }
+
 async function adminDelUser(u) {
     if (!confirm('確定永久刪除會員「' + u + '」？')) return;
     delete db[u];
@@ -2307,6 +2307,24 @@ async function saveUserCloud(targetUser = curUser) {
         method: 'PUT', body: JSON.stringify(db[targetUser])
     }).catch(() => {});
 }
+
+function getPlacedChipHtml(tot, isPend) {
+    if (tot <= 0) return '';
+    const isRect = tot >= 100;
+    let bg = '#475569';
+    if (tot >= 5000) bg = '#dc2626';
+    else if (tot >= 1000) bg = '#d97706';
+    else if (tot >= 500) bg = '#7c3aed';
+    else if (tot >= 100) bg = '#2563eb';
+    else if (tot >= 50) bg = '#059669';
+    else if (tot >= 10) bg = '#0284c7';
+    else if (tot >= 5) bg = '#e11d48';
+
+    const watermarkSvg = '<svg width="24" height="24" viewBox="0 0 120 120" style="position:absolute;inset:0;margin:auto;opacity:0.32;pointer-events:none;">' +
+        '<polygon points="60,4 98,19 115,60 98,101 60,116 22,101 5,60 22,19" fill="none" stroke="#fde047" stroke-width="6"/>' +
+        '<polygon points="30,84 52,38 74,84" fill="none" stroke="#fde047" stroke-width="5"/>' +
+        '<polygon points="50,84 68,46 88,84" fill="rgba(253,224,71,0.45)" stroke="#fde047" stroke-width="5"/>' +
+    '</svg>';
 
     return '<div class="placed-chip ' + (isRect ? 'rect' : 'round') + (isPend ? ' pend-ghost' : '') + '" style="background:' + bg + ';">' +
         watermarkSvg +
