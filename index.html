@@ -1530,35 +1530,13 @@ function getMiniDealOverlayHtml(tIdx) {
             <span style="color:#fde047;font-size:0.95rem;font-weight:900;letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,0.9);">開始下注</span>
         </div>`;
     }
-
     if (st.phase !== 'DEALING') return '';
     const h = getSyncHand(tIdx, st.totalRound);
     const customBetSec = tIdx <= 3 ? 15 : (tIdx <= 7 ? 20 : 25);
-    const staggerOffsets =;
-    const offsetMs = (staggerOffsets.at(tIdx) || 1) * 1000;
+    const offsetMs = (((tIdx * 2) % 5) + 1) * 1000;
     const cycleMs = (customBetSec + 6) * 1000;
     const elapsedDealMs = ((Date.now() + offsetMs) % cycleMs) - (customBetSec * 1000);
     const stepCount = Math.min(6, Math.max(1, Math.floor(elapsedDealMs / 480) + 1));
-
-    const pOpen = new Array();
-    const bOpen = new Array();
-    if (stepCount >= 1) pOpen.push(h.p.at(0));
-    if (stepCount >= 2) bOpen.push(h.b.at(0));
-    if (stepCount >= 3) pOpen.push(h.p.at(1));
-    if (stepCount >= 4) bOpen.push(h.b.at(1));
-    if (stepCount >= 5 && h.p.length > 2) pOpen.push(h.p.at(2));
-    if (stepCount >= 6 && h.b.length > 2) bOpen.push(h.b.at(2));
-
-    const pPts = pOpen.reduce((s, c) => (s + c.val) % 10, 0);
-    const bPts = bOpen.reduce((s, c) => (s + c.val) % 10, 0);
-
-    const renderMiniCard = (c) => {
-        if (!c) return `<div style="width:22px;height:32px;border-radius:3px;background:#090d16;border:1px solid #eab308;display:flex;align-items:center;justify-content:center;color:#fde047;font-size:0.42rem;">黑峰</div>`;
-        return `<div style="width:22px;height:32px;border-radius:3px;background:#fff;color:${c.red?'#dc2626':'#0f172a'};padding:1px 2px;font-weight:900;font-size:0.56rem;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 5px rgba(0,0,0,0.8);">
-            <div>${c.rank}</div><div style="text-align:right;line-height:1;">${c.suit}</div>
-        </div>`;
-    };
-
     const pCardsHtml = [0, 1].map(idx => renderMiniCard(pOpen.at(idx))).join('') + (pOpen.at(2) ? renderMiniCard(pOpen.at(2)) : '');
     const bCardsHtml = [0, 1].map(idx => renderMiniCard(bOpen.at(idx))).join('') + (bOpen.at(2) ? renderMiniCard(bOpen.at(2)) : '');
 
