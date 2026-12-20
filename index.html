@@ -661,13 +661,6 @@ document.addEventListener('keydown', e => {
         return false;
     }
 });
-setInterval(() => {
-    const t0 = performance.now();
-    (function(){}).constructor('debugger')();
-    if (performance.now() - t0 > 120) {
-        document.body.innerHTML = '<div style="height:100vh;background:#060911;color:#fde047;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;">黑峰殿堂安全防護：偵測到異常調試行為，系統已鎖定！</div>';
-    }
-}, 2500);
 
 const TABLE_NAMES = ['如意廳 (EB01)','發財廳 (EB02)','至尊廳 (EB03)','皇冠廳 (EB04)','尊爵廳 (EB05)','金殿廳 (EB06)','龍騰廳 (EB07)','鳳舞廳 (EB08)','鴻運廳 (EB09)','巔峰廳 (EB10)'];
 const SUITS = ['♠','♥','♦','♣'];
