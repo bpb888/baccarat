@@ -1222,6 +1222,8 @@ function openLobby(mode) {
     document.getElementById('lobby-modal').style.display = 'flex';
     document.getElementById('tab-classic').className = lobbyMode === 'classic' ? 'nav-btn gold-outline' : 'nav-btn';
     document.getElementById('tab-multi').className = lobbyMode === 'multi' ? 'nav-btn gold-outline' : 'nav-btn';
+       const lbChips = document.getElementById('lb-chip-bar');
+    if (lbChips) lbChips.style.display = (lobbyMode === 'multi') ? 'flex' : 'none';
     const box = document.getElementById('lobby-list');
 
     if (lobbyMode === 'classic') {
