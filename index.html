@@ -1217,13 +1217,13 @@ function drawCardFromSeed(seed) {
     const val = rIdx >= 9 ? 0 : (rIdx + 1);
     return { suit: suits.at(sIdx), rank: ranks.at(rIdx), val, red: (sIdx === 1 || sIdx === 3) };
 }
-
 function getSyncTableState(tIdx) {
-    const cfg = TABLE_CONFIGS.at(tIdx) || TABLE_CONFIGS.at(0);
-    const betSec = cfg.betSec;
+    const betSec = tIdx <= 3 ? 15 : (tIdx <= 7 ? 20 : 25);
     const dealSec = 6;
     const cycle = betSec + dealSec;
-    const nowSec = Math.floor(Date.now() / 1000);
+    const staggerOffsets =;
+    const offset = staggerOffsets.at(tIdx) || 1;
+    const nowSec = Math.floor(Date.now() / 1000) + offset;
     const totalRound = Math.floor(nowSec / cycle);
     const rem = nowSec % cycle;
     const roundInShoe = (totalRound % 65) + 1;
@@ -1534,10 +1534,12 @@ function getMiniDealOverlayHtml(tIdx) {
     }
 
     if (st.phase !== 'DEALING') return '';
-
     const h = getSyncHand(tIdx, st.totalRound);
-    const cycleMs = (cfg.betSec + 6) * 1000;
-    const elapsedDealMs = (Date.now() % cycleMs) - (cfg.betSec * 1000);
+    const customBetSec = tIdx <= 3 ? 15 : (tIdx <= 7 ? 20 : 25);
+    const staggerOffsets =;
+    const offsetMs = (staggerOffsets.at(tIdx) || 1) * 1000;
+    const cycleMs = (customBetSec + 6) * 1000;
+    const elapsedDealMs = ((Date.now() + offsetMs) % cycleMs) - (customBetSec * 1000);
     const stepCount = Math.min(6, Math.max(1, Math.floor(elapsedDealMs / 480) + 1));
 
     const pOpen = new Array();
