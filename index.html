@@ -1221,8 +1221,7 @@ function getSyncTableState(tIdx) {
     const betSec = tIdx <= 3 ? 15 : (tIdx <= 7 ? 20 : 25);
     const dealSec = 6;
     const cycle = betSec + dealSec;
-    const staggerOffsets =;
-    const offset = staggerOffsets.at(tIdx) || 1;
+    const offset = ((tIdx * 2) % 5) + 1;
     const nowSec = Math.floor(Date.now() / 1000) + offset;
     const totalRound = Math.floor(nowSec / cycle);
     const rem = nowSec % cycle;
@@ -1235,7 +1234,6 @@ function getSyncTableState(tIdx) {
     }
     return { phase: 'DEALING', timeLeft: cycle - rem, totalRound, roundInShoe };
 }
-
 function getSyncHand(tIdx, roundId) {
     const base = (tIdx + 1) * 9973 + roundId * 131;
     const p = [drawCardFromSeed(base + 1), drawCardFromSeed(base + 2)];
