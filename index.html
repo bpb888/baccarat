@@ -1224,6 +1224,9 @@ function openLobby(mode) {
     document.getElementById('tab-multi').className = lobbyMode === 'multi' ? 'nav-btn gold-outline' : 'nav-btn';
        const lbChips = document.getElementById('lb-chip-bar');
     if (lbChips) lbChips.style.display = (lobbyMode === 'multi') ? 'flex' : 'none';
+        const lbBal = document.getElementById('lb-balance');
+    if (lbBal && curUser && db[curUser]) lbBal.innerText = Number(db[curUser].balance || 0).toFixed(2);
+
     const box = document.getElementById('lobby-list');
 
     if (lobbyMode === 'classic') {
