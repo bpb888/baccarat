@@ -733,11 +733,11 @@
             <button id="lb-comm-btn" class="nav-btn" style="flex:0 0 auto;padding:6px 10px;" onclick="toggleNoCommission()">免傭:關</button>
         </div>
         <div id="lobby-list" class="lobby-grid-classic"></div>
-        <div id="lb-float-actions" class="float-actions">
+                <div id="lb-float-actions" class="float-actions">
             <button class="fa-ok" onclick="confirmGoodRoadBets()">✓</button>
             <button class="fa-no" onclick="cancelGoodRoadBets()">✕</button>
         </div>
-        <div class="chip-bar">
+        <div id="lb-chip-bar" class="chip-bar" style="display:none;">
             <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
             <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
             <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
