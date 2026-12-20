@@ -717,7 +717,7 @@
             </div>
             <div style="display:flex;align-items:center;">
                             <div id="lobby-vip-badge" class="vip-header-box" onclick="openVipModal()">
-                    <span id="lobby-vip-text" class="vip-title-foil">尊爵新秀 · 會員</span>
+                                <span id="lobby-vip-text" class="vip-title-foil">尊爵新秀 · 會員</span>
                 </div>
             </div>
             <div style="display:flex;align-items:center;">
@@ -725,12 +725,12 @@
                 <span id="lb-bal-wrap" style="font-size:0.74rem;color:#fde047;font-weight:900;">餘:<span id="lb-balance">0.00</span></span>
             </div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0a0f1c;border-bottom:1px solid rgba(255,255,255,0.08);">
-            <div style="display:flex;gap:6px;">
-                <button id="tab-classic" class="nav-btn gold-outline" onclick="switchLobbyMode('classic')">經典百家</button>
-                <button id="tab-multi" class="nav-btn" onclick="switchLobbyMode('multi')">多桌廳</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0a0f1c;border-bottom:1px solid rgba(255,255,255,0.08);gap:8px;">
+            <div style="display:flex;flex:1 1 auto;gap:6px;background:rgba(255,255,255,0.04);padding:3px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);">
+                <button id="tab-classic" class="nav-btn gold-outline" style="flex:1 1 50%;text-align:center;padding:6px 4px;font-size:0.78rem;letter-spacing:1.5px;position:relative;overflow:hidden;" onclick="switchLobbyMode('classic')">經典百家</button>
+                <button id="tab-multi" class="nav-btn" style="flex:1 1 50%;text-align:center;padding:6px 4px;font-size:0.78rem;letter-spacing:1.5px;position:relative;overflow:hidden;" onclick="switchLobbyMode('multi')">多桌廳</button>
             </div>
-            <button id="lb-comm-btn" class="nav-btn" onclick="toggleNoCommission()">免傭:關</button>
+            <button id="lb-comm-btn" class="nav-btn" style="flex:0 0 auto;padding:6px 10px;" onclick="toggleNoCommission()">免傭:關</button>
         </div>
         <div id="lobby-list" class="lobby-grid-classic"></div>
         <div id="lb-float-actions" class="float-actions">
