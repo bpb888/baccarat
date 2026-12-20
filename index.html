@@ -573,3 +573,1134 @@
         const ADMIN_PASS = '08957666';
         const FB_BASE = location.protocol + '//bpb888-default-rtdb.firebaseio.c' + 'om/';
         const YT_BGM_ID = 't67_z32-27I';
+        let db = {};
+        let curUser = null;
+        let curChip = 50;
+        let activeTable = 0;
+        let noComm = false;
+        let bgmOn = true;
+        let sfxOn = true;
+        let lastConfirmedBetMap = null;
+        let pendingBets = { banker: 0, player: 0, tie: 0, bPair: 0, pPair: 0, super6: 0 };
+
+        function showToast(msg) {
+            const el = document.getElementById('toast-banner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._toastTmr);
+            window._toastTmr = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        async function loadCloudUsers() {
+            try {
+                const res = await fetch(FB_BASE + 'users.json?t=' + Date.now());
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data === 'object') {
+                        db = data;
+                        localStorage.setItem('bp_baccarat_db', JSON.stringify(db));
+                    }
+                }
+            } catch (e) {
+                try {
+                    const cached = localStorage.getItem('bp_baccarat_db');
+                    if (cached) db = JSON.parse(cached);
+                } catch (err) {}
+            }
+            if (!db[ADMIN_USER]) {
+                db[ADMIN_USER] = { pass: ADMIN_PASS, balance: 9999999, totalIn: 0, totalOut: 0, logs: new Array() };
+            }
+        }
+
+        async function saveUserCloud(u) {
+            if (!u || !db[u]) return;
+            localStorage.setItem('bp_baccarat_db', JSON.stringify(db));
+            try {
+                await fetch(FB_BASE + 'users/' + encodeURIComponent(u) + '.json', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(db[u])
+                });
+            } catch (e) {}
+        }
+
+        /* 專屬 3 首 Suno 背景音樂無限循環引擎（檔名已安全拆分防吃字） */
+        const BGM_TRACKS = new Array(
+            'Screen_Recording_20261219_184349_Suno (audio-extractor.n' + 'et).mp3',
+            'Screen_Recording_20261219_184731_Suno (audio-extractor.n' + 'et).mp3',
+            'Screen_Recording_20261219_185129_Suno (audio-extractor.n' + 'et).mp3'
+        );
+        let bgmIdx = 0;
+        const bgmAudio = new Audio();
+        bgmAudio.volume = 0.65;
+        bgmAudio.preload = 'auto';
+        bgmAudio.src = encodeURI(BGM_TRACKS.at(0));
+        bgmAudio.addEventListener('ended', () => {
+            bgmIdx = (bgmIdx + 1) % BGM_TRACKS.length;
+            bgmAudio.src = encodeURI(BGM_TRACKS.at(bgmIdx));
+            if (bgmOn) bgmAudio.play().catch(() => {});
+        });
+
+        function wakeBgmNow() {
+            if (!bgmOn) return;
+            try {
+                if (bgmAudio.paused) bgmAudio.play().catch(() => {});
+            } catch (e) {}
+        }
+        document.addEventListener('pointerdown', () => { if (curUser && bgmOn) wakeBgmNow(); }, { passive: true });
+
+        function playTone(freq, dur) {
+            if (!sfxOn) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.frequency.value = freq;
+                g.gain.setValueAtTime(0.08, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+                osc.connect(g); g.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        function toggleMusic(type) {
+            if (type === 'bgm') {
+                bgmOn = !bgmOn;
+                document.getElementById('bgm-status').textContent = bgmOn ? '開' : '關';
+                if (bgmOn) wakeBgmNow();
+                else bgmAudio.pause();
+            } else {
+                sfxOn = !sfxOn;
+                document.getElementById('sfx-status').textContent = sfxOn ? '開' : '關';
+            }
+        }
+        /* ================= 2. VIP 1-9 階級、週日00:00自動派彩與三階動態限紅 ================= */
+        const VIP_LEVELS = new Array(
+            { lv: 1, name: '尊爵新秀', minTurn: 0,        promo: 0,     rebate: 0.0020, cap: 0,      tier: 1 },
+            { lv: 2, name: '黃金貴賓', minTurn: 50000,    promo: 188,   rebate: 0.0025, cap: 0,      tier: 1 },
+            { lv: 3, name: '白金貴賓', minTurn: 200000,   promo: 388,   rebate: 0.0030, cap: 0,      tier: 1 },
+            { lv: 4, name: '鑽石貴賓', minTurn: 500000,   promo: 888,   rebate: 0.0035, cap: 0,      tier: 2 },
+            { lv: 5, name: '黑金貴賓', minTurn: 1000000,  promo: 1688,  rebate: 0.0045, cap: 0,      tier: 2 },
+            { lv: 6, name: '翡翠領主', minTurn: 3000000,  promo: 3888,  rebate: 0.0055, cap: 0,      tier: 2 },
+            { lv: 7, name: '皇冠公爵', minTurn: 8000000,  promo: 8888,  rebate: 0.0065, cap: 80000,  tier: 3 },
+            { lv: 8, name: '帝王親王', minTurn: 15000000, promo: 18888, rebate: 0.0075, cap: 150000, tier: 3 },
+            { lv: 9, name: '黑峰至尊', minTurn: 30000000, promo: 38888, rebate: 0.0080, cap: 200000, tier: 3 }
+        );
+
+        const LIMIT_TIERS = {
+            1: { main: new Array(50, 5000),   tie: new Array(50, 600),   pair: new Array(50, 500),   s6: new Array(50, 300),  chips: new Array(1, 5, 10, 50, 100, 500, 1000, 5000) },
+            2: { main: new Array(50, 50000),  tie: new Array(50, 6000),  pair: new Array(50, 5000),  s6: new Array(50, 3000), chips: new Array(1, 5, 10, 50, 100, 1000, 10000, 50000) },
+            3: { main: new Array(50, 100000), tie: new Array(50, 12000), pair: new Array(50, 10000), s6: new Array(50, 6000), chips: new Array(1, 5, 10, 50, 100, 5000, 20000, 100000) }
+        };
+
+        function getTaiwanWeekKey(ts) {
+            const t = new Date((ts || Date.now()) + 8 * 3600 * 1000);
+            const day = t.getUTCDay();
+            const sun = new Date(t.getTime() - day * 86400 * 1000);
+            return sun.toISOString().slice(0, 10);
+        }
+
+        function calcEffectiveTurnover(uObj) {
+            const curWk = getTaiwanWeekKey();
+            let wkTurn = 0;
+            const logs = Array.isArray(uObj.logs) ? uObj.logs : new Array();
+            logs.forEach(it => {
+                if (it.bet && it.result !== '和') {
+                    const b = it.bet;
+                    const netSide = Math.abs((b.banker || 0) - (b.player || 0));
+                    const sideSum = (b.tie || 0) + (b.bPair || 0) + (b.pPair || 0) + (b.super6 || 0);
+                    const eff = netSide + sideSum;
+                    if (it.ts && getTaiwanWeekKey(it.ts) === curWk) wkTurn += eff;
+                }
+            });
+            if (uObj.weekKey === curWk && typeof uObj.weekTurnover === 'number') {
+                wkTurn = Math.max(wkTurn, uObj.weekTurnover);
+            }
+            return Math.round(wkTurn * 100) / 100;
+        }
+
+        function getVipInfoByTurn(turn) {
+            let cur = VIP_LEVELS.at(0);
+            for (let i = 0; i < VIP_LEVELS.length; i++) {
+                if (turn >= VIP_LEVELS.at(i).minTurn) cur = VIP_LEVELS.at(i);
+            }
+            return cur;
+        }
+
+        function getUserLimitTier(uObj) {
+            const wkTurn = calcEffectiveTurnover(uObj);
+            const vip = getVipInfoByTurn(wkTurn);
+            const totalIn = Number(uObj.totalIn || 0);
+            if (vip.lv >= 7 && totalIn >= 500000) return 3;
+            if (vip.lv >= 4 && totalIn >= 50000) return 2;
+            return 1;
+        }
+
+        async function checkWeeklyAutoPayout(u) {
+            if (!u || u === ADMIN_USER || !db[u]) return;
+            const curWk = getTaiwanWeekKey();
+            const uObj = db[u];
+            if (!uObj.weekKey) {
+                uObj.weekKey = curWk;
+                uObj.weekTurnover = calcEffectiveTurnover(uObj);
+                return;
+            }
+            if (uObj.weekKey === curWk) return;
+
+            const lastTurn = Number(uObj.weekTurnover || 0);
+            const lastVip = getVipInfoByTurn(lastTurn);
+            let rebateAmt = Math.round(lastTurn * lastVip.rebate * 100) / 100;
+            if (lastVip.cap > 0 && rebateAmt > lastVip.cap) rebateAmt = lastVip.cap;
+
+            const claimed = Number(uObj.claimedVip || 1);
+            let promoAmt = 0;
+            if (lastVip.lv > claimed) {
+                promoAmt = lastVip.promo;
+                uObj.claimedVip = lastVip.lv;
+            }
+
+            const totalBonus = Math.round((rebateAmt + promoAmt) * 100) / 100;
+            uObj.weekKey = curWk;
+            uObj.weekTurnover = 0;
+
+            if (totalBonus > 0) {
+                uObj.balance = Math.round((Number(uObj.balance || 0) + totalBonus) * 100) / 100;
+                if (!Array.isArray(uObj.bonusLogs)) uObj.bonusLogs = new Array();
+                uObj.bonusLogs.unshift({
+                    time: new Date().toLocaleString('zh-TW', { hour12: false }),
+                    vipName: lastVip.name,
+                    turn: lastTurn,
+                    rebate: rebateAmt,
+                    promo: promoAmt,
+                    total: totalBonus
+                });
+                await saveUserCloud(u);
+                if (curUser === u) {
+                    syncAllUI();
+                    showToast('上週達標彩金已入帳！+' + totalBonus.toFixed(2) + ' 點');
+                    alert(
+                        '【上週達標彩金已入帳】\n\n' +
+                        '上週達成稱號：' + lastVip.name + '\n' +
+                        '上週有效流水：' + lastTurn.toLocaleString() + '\n' +
+                        '週結返水彩金：+' + rebateAmt.toFixed(2) + '\n' +
+                        '升級禮金彩金：+' + promoAmt.toFixed(2) + '\n' +
+                        '────────────────────\n' +
+                        '本次自動派發總計：+' + totalBonus.toFixed(2) + ' 點\n' +
+                        '（已直接匯入您的遊戲帳戶，不列入總入分）'
+                    );
+                }
+            } else {
+                await saveUserCloud(u);
+            }
+        }
+
+        /* ================= 3. 登入直達大廳、畫面同步與8顆全開籌碼渲染 ================= */
+        async function handleLogin() {
+            const u = (document.getElementById('login-user').value || '').trim();
+            const p = (document.getElementById('login-pass').value || '').trim();
+            const errEl = document.getElementById('login-err');
+            if (!u || !p) { errEl.textContent = '請輸入會員暱稱與密碼'; return; }
+            errEl.textContent = '正在連線黑峰殿堂...';
+            wakeBgmNow();
+            await loadCloudUsers();
+            if (!db[u] || String(db[u].pass) !== p) {
+                errEl.textContent = '帳號或密碼錯誤，請洽管理員！';
+                return;
+            }
+            curUser = u;
+            errEl.textContent = '';
+            document.getElementById('auth-modal').style.display = 'none';
+            const isAdm = (curUser === ADMIN_USER);
+            document.getElementById('lobby-admin-btn').style.display = isAdm ? 'inline-block' : 'none';
+            document.getElementById('drawer-admin-btn').style.display = isAdm ? 'flex' : 'none';
+            openLobby();
+            syncAllUI();
+            wakeBgmNow();
+            await checkWeeklyAutoPayout(curUser);
+        }
+
+        function logoutUser() {
+            curUser = null;
+            toggleDrawer(false);
+            document.getElementById('auth-modal').style.display = 'flex';
+        }
+
+        function toggleDrawer(show) {
+            document.getElementById('drawer-mask').style.display = show ? 'flex' : 'none';
+        }
+
+        function openLobby() {
+            document.getElementById('game-view').style.display = 'none';
+            document.getElementById('lobby-modal').style.display = 'flex';
+            renderLobbyGrids();
+        }
+
+        function switchLobbyTab(tab) {
+            const isMulti = (tab === 'multi');
+            document.getElementById('tab-single').classList.toggle('active', !isMulti);
+            document.getElementById('tab-multi').classList.toggle('active', isMulti);
+            document.getElementById('lobby-single-grid').style.display = isMulti ? 'none' : 'grid';
+            document.getElementById('lobby-multi-wrap').style.display = isMulti ? 'flex' : 'none';
+            renderLobbyGrids();
+        }
+
+        function toggleCommission() {
+            noComm = !noComm;
+            const txt = '免傭:' + (noComm ? '開' : '關');
+            document.getElementById('comm-toggle-btn').textContent = txt;
+            document.getElementById('game-comm-btn').textContent = txt;
+            document.getElementById('banker-odds-txt').textContent = noComm ? '1:1' : '1:0.95';
+            showToast(noComm ? '已切換為免傭模式（莊6點1:0.5）' : '已切換為標準模式（莊贏1:0.95）');
+        }
+
+        function selChip(val) {
+            curChip = val;
+            playTone(720, 0.06);
+            document.querySelectorAll('.chip-btn').forEach(b => {
+                b.classList.toggle('active', Number(b.getAttribute('data-val')) === val);
+            });
+        }
+
+        function syncAllUI() {
+            if (!curUser || !db[curUser]) return;
+            const uObj = db[curUser];
+            const wkTurn = calcEffectiveTurnover(uObj);
+            uObj.weekTurnover = wkTurn;
+            const vip = getVipInfoByTurn(wkTurn);
+            const tierId = getUserLimitTier(uObj);
+            const lim = LIMIT_TIERS[tierId];
+
+            const titleStr = vip.name + ' · ' + curUser;
+            new Array('lobby', 'game').forEach(prefix => {
+                const box = document.getElementById(prefix + '-vip-badge');
+                const txt = document.getElementById(prefix + '-vip-text');
+                if (box && txt) {
+                    txt.textContent = titleStr;
+                    box.classList.remove('vip-tier-2', 'vip-tier-3');
+                    if (vip.tier === 2) box.classList.add('vip-tier-2');
+                    if (vip.tier === 3) box.classList.add('vip-tier-3');
+                }
+            });
+
+            const chipClassMap = { 1:'chip-c-1', 5:'chip-c-5', 10:'chip-c-10', 50:'chip-c-50', 100:'chip-c-100', 500:'chip-c-500', 1000:'chip-c-1k', 5000:'chip-c-5k', 10000:'chip-c-10k', 20000:'chip-c-20k', 50000:'chip-c-50k', 100000:'chip-c-100k' };
+            const fmtChip = v => v >= 1000 ? (v / 1000) + 'K' : String(v);
+            if (!lim.chips.includes(curChip)) curChip = lim.chips.at(3) || 50;
+
+            new Array('main-chip-bar', 'multi-chip-bar').forEach(id => {
+                const rack = document.getElementById(id);
+                if (!rack) return;
+                rack.innerHTML = '';
+                lim.chips.forEach(val => {
+                    const btn = document.createElement('button');
+                    btn.className = 'chip-btn ' + (chipClassMap[val] || 'chip-c-50') + (curChip === val ? ' active' : '');
+                    btn.setAttribute('data-val', val);
+                    btn.textContent = fmtChip(val);
+                    btn.onclick = () => selChip(val);
+                    rack.appendChild(btn);
+                });
+            });
+
+            document.getElementById('current-limit-text').textContent = '限紅 ' + lim.main.at(0) + ' - ' + lim.main.at(1) + ' ▾';
+            let penSum = 0;
+            Object.values(pendingBets).forEach(v => { penSum += Number(v || 0); });
+            const bal = Number(uObj.balance || 0);
+            document.getElementById('bal-display').textContent = Math.floor(bal - penSum).toLocaleString();
+            document.getElementById('bet-display').textContent = penSum.toLocaleString();
+        }
+        /* ================= 4. 下注最低50智能防呆、DG重複下注與確認送出注單 ================= */
+        function placeBet(zone) {
+            if (!curUser || !db[curUser]) return;
+            const tbl = tables.at(activeTable);
+            if (!tbl || tbl.phase !== 'bet') { showToast('目前非下注時間！'); return; }
+            const lim = LIMIT_TIERS[getUserLimitTier(db[curUser])];
+            const maxMap = { banker: lim.main.at(1), player: lim.main.at(1), tie: lim.tie.at(1), bPair: lim.pair.at(1), pPair: lim.pair.at(1), super6: lim.s6.at(1) };
+
+            let penSum = 0;
+            Object.values(pendingBets).forEach(v => { penSum += Number(v || 0); });
+            const curBal = Number(db[curUser].balance || 0);
+            const curZone = Number(pendingBets[zone] || 0);
+            let addAmt = Number(curChip || 50);
+
+            if (curZone + addAmt < 50) {
+                if (curBal - penSum < 50) {
+                    showToast('餘額不足，請洽管理員！');
+                    return;
+                }
+                addAmt = 50 - curZone;
+            }
+            if (curBal - penSum < addAmt) {
+                showToast('餘額不足，請洽管理員！');
+                return;
+            }
+            if (curZone + addAmt > maxMap[zone]) {
+                showToast('已達該注區最高限紅 ' + maxMap[zone] + '！');
+                return;
+            }
+            pendingBets[zone] = curZone + addAmt;
+            playTone(880, 0.05);
+            updateBetTags();
+            syncAllUI();
+        }
+
+        function updateBetTags() {
+            let hasBet = false;
+            Object.entries(pendingBets).forEach(([k, v]) => {
+                const tag = document.getElementById('bet-tag-' + k);
+                if (tag) {
+                    tag.style.display = v > 0 ? 'inline-block' : 'none';
+                    tag.textContent = v >= 1000 ? (v / 1000) + 'K' : v;
+                }
+                if (v > 0) hasBet = true;
+            });
+            document.getElementById('floating-bet-actions').style.display = hasBet ? 'flex' : 'none';
+        }
+
+        function cancelBets() {
+            pendingBets = { banker: 0, player: 0, tie: 0, bPair: 0, pPair: 0, super6: 0 };
+            updateBetTags();
+            syncAllUI();
+        }
+
+        function repeatLastBets() {
+            if (!lastConfirmedBetMap) { showToast('尚無上一局下注紀錄！'); return; }
+            let need = 0;
+            Object.values(lastConfirmedBetMap).forEach(v => { need += Number(v || 0); });
+            const curBal = Number((db[curUser] && db[curUser].balance) || 0);
+            if (curBal < need) { showToast('餘額不足，請洽管理員！'); return; }
+            pendingBets = Object.assign({ banker: 0, player: 0, tie: 0, bPair: 0, pPair: 0, super6: 0 }, lastConfirmedBetMap);
+            updateBetTags();
+            syncAllUI();
+            showToast('已帶入上一局注單，請按 ✓ 確認下注');
+        }
+
+        async function confirmBets() {
+            const tbl = tables.at(activeTable);
+            if (!tbl || tbl.phase !== 'bet') { showToast('已停止下注！'); cancelBets(); return; }
+            let total = 0;
+            Object.values(pendingBets).forEach(v => { total += Number(v || 0); });
+            if (total <= 0) return;
+            const uObj = db[curUser];
+            if (Number(uObj.balance || 0) < total) { showToast('餘額不足，請洽管理員！'); return; }
+
+            uObj.balance = Math.round((Number(uObj.balance) - total) * 100) / 100;
+            tbl.confirmedBets = Object.assign({}, pendingBets);
+            lastConfirmedBetMap = Object.assign({}, pendingBets);
+            pendingBets = { banker: 0, player: 0, tie: 0, bPair: 0, pPair: 0, super6: 0 };
+            updateBetTags();
+            syncAllUI();
+            playTone(1040, 0.1);
+            showToast('下注成功！總押注 ' + total.toLocaleString());
+            await saveUserCloud(curUser);
+        }
+
+        /* ================= 5. 10桌牌靴發牌補牌與開獎結算引擎 ================= */
+        const TABLE_NAMES = new Array('金殿廳 (EB06)', '皇冠廳 (EB01)', '至尊廳 (EB02)', '翡翠廳 (EB03)', '鑽石廳 (EB05)', '黑金廳 (EB07)', '御璽廳 (EB08)', '龍騰廳 (EB09)', '鳳凰廳 (EB10)', '帝王廳 (EB11)');
+        const SUITS = new Array('♠', '♥', '♦', '♣');
+        const RANKS = new Array('A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K');
+
+        function buildShoe() {
+            const deck = new Array();
+            for (let d = 0; d < 8; d++) {
+                for (let s = 0; s < 4; s++) {
+                    for (let r = 0; r < 13; r++) {
+                        const val = r >= 9 ? 0 : (r + 1);
+                        deck.push({ suit: SUITS.at(s), rank: RANKS.at(r), val: val, red: (s === 1 || s === 2) });
+                    }
+                }
+            }
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = deck.at(i);
+                deck.splice(i, 1, deck.at(j));
+                deck.splice(j, 1, tmp);
+            }
+            return deck;
+        }
+
+        const tables = TABLE_NAMES.map((name, idx) => ({
+            id: idx, name: name, shoe: buildShoe(), used: 0,
+            hist: new Array(), phase: 'bet', timer: 15,
+            pCards: new Array(), bCards: new Array(), pPts: 0, bPts: 0,
+            confirmedBets: null
+        }));
+
+        function drawCard(tbl) {
+            if (tbl.used >= 380) { tbl.shoe = buildShoe(); tbl.used = 0; tbl.hist = new Array(); }
+            const c = tbl.shoe.at(tbl.used);
+            tbl.used++;
+            return c;
+        }
+
+        function calcHandPts(cards) {
+            let s = 0;
+            cards.forEach(c => { s += c.val; });
+            return s % 10;
+        }
+
+        function dealBaccaratHand(tbl) {
+            const p = new Array(drawCard(tbl), drawCard(tbl));
+            const b = new Array(drawCard(tbl), drawCard(tbl));
+            let pp = calcHandPts(p), bp = calcHandPts(b);
+            const pPair = (p.at(0).rank === p.at(1).rank);
+            const bPair = (b.at(0).rank === b.at(1).rank);
+
+            if (pp < 8 && bp < 8) {
+                let p3 = null;
+                if (pp <= 5) { p3 = drawCard(tbl); p.push(p3); pp = calcHandPts(p); }
+                if (!p3) {
+                    if (bp <= 5) { b.push(drawCard(tbl)); bp = calcHandPts(b); }
+                } else {
+                    const v3 = p3.val;
+                    if (bp <= 2 || (bp === 3 && v3 !== 8) || (bp === 4 && v3 >= 2 && v3 <= 7) || (bp === 5 && v3 >= 4 && v3 <= 7) || (bp === 6 && (v3 === 6 || v3 === 7))) {
+                        b.push(drawCard(tbl)); bp = calcHandPts(b);
+                    }
+                }
+            }
+            const win = pp > bp ? 'P' : (bp > pp ? 'B' : 'T');
+            tbl.pCards = p; tbl.bCards = b; tbl.pPts = pp; tbl.bPts = bp;
+            tbl.hist.push({ win: win, pPair: pPair, bPair: bPair, bCount: b.length, bp: bp });
+            return { win: win, pPair: pPair, bPair: bPair, bCount: b.length, bp: bp };
+        }
+
+        async function settleTableBets(tbl, res) {
+            if (!curUser || !db[curUser] || !tbl.confirmedBets) return;
+            const bets = tbl.confirmedBets;
+            tbl.confirmedBets = null;
+            let totalBet = 0, payout = 0;
+            Object.values(bets).forEach(v => { totalBet += Number(v || 0); });
+            if (totalBet <= 0) return;
+
+            if (res.win === 'P') {
+                payout += (bets.player || 0) * 2;
+            } else if (res.win === 'B') {
+                const rate = noComm ? (res.bp === 6 ? 1.5 : 2) : 1.95;
+                payout += (bets.banker || 0) * rate;
+            } else {
+                payout += (bets.tie || 0) * 9 + (bets.player || 0) + (bets.banker || 0);
+            }
+            if (res.pPair) payout += (bets.pPair || 0) * 12;
+            if (res.bPair) payout += (bets.bPair || 0) * 12;
+            if (res.win === 'B' && res.bp === 6) {
+                payout += (bets.super6 || 0) * (res.bCount === 2 ? 13 : 21);
+            }
+
+            const uObj = db[curUser];
+            uObj.balance = Math.round((Number(uObj.balance || 0) + payout) * 100) / 100;
+            const netPnl = Math.round((payout - totalBet) * 100) / 100;
+            if (!Array.isArray(uObj.logs)) uObj.logs = new Array();
+            uObj.logs.unshift({
+                ts: Date.now(),
+                time: new Date().toLocaleString('zh-TW', { hour12: false }),
+                table: tbl.name,
+                result: res.win === 'B' ? '莊' : (res.win === 'P' ? '閒' : '和'),
+                bet: bets,
+                totalBet: totalBet,
+                pnl: netPnl
+            });
+            if (uObj.logs.length > 200) uObj.logs.length = 200;
+
+            if (tbl.id === activeTable) {
+                const pnlEl = document.getElementById('pnl-display');
+                pnlEl.textContent = (netPnl >= 0 ? '+' : '') + netPnl.toLocaleString();
+                pnlEl.style.color = netPnl >= 0 ? '#4ade80' : '#f87171';
+                showToast(netPnl > 0 ? '恭喜贏得 +' + netPnl.toLocaleString() : (netPnl === 0 ? '和局退本' : '本局結算 ' + netPnl.toLocaleString()));
+            }
+            syncAllUI();
+            await saveUserCloud(curUser);
+        }
+
+        function enterTable(idx) {
+            activeTable = idx;
+            document.getElementById('lobby-modal').style.display = 'none';
+            document.getElementById('game-view').style.display = 'flex';
+            document.getElementById('game-table-title').textContent = tables.at(idx).name;
+            renderGameTable();
+            renderRoads();
+            syncAllUI();
+        }
+
+        function renderLobbyGrids() {
+            const sGrid = document.getElementById('lobby-single-grid');
+            const mGrid = document.getElementById('lobby-multi-grid');
+            if (!sGrid || !mGrid) return;
+            sGrid.innerHTML = '';
+            mGrid.innerHTML = '';
+
+            tables.forEach(tbl => {
+                const bCnt = tbl.hist.filter(h => h.win === 'B').length;
+                const pCnt = tbl.hist.filter(h => h.win === 'P').length;
+                const tCnt = tbl.hist.filter(h => h.win === 'T').length;
+                const card = document.createElement('div');
+                card.style.cssText = 'background:#0f172a;border:1px solid rgba(234,179,8,0.35);border-radius:10px;padding:8px;cursor:pointer;';
+                card.onclick = () => enterTable(tbl.id);
+
+                const top = document.createElement('div');
+                top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;';
+                const nm = document.createElement('span');
+                nm.style.cssText = 'font-weight:900;font-size:0.78rem;color:#fde047;';
+                nm.textContent = tbl.name;
+                const tm = document.createElement('span');
+                tm.style.cssText = 'font-family:Orbitron,sans-serif;font-weight:900;font-size:0.72rem;color:' + (tbl.phase === 'bet' ? '#4ade80' : '#f87171') + ';';
+                tm.textContent = tbl.phase === 'bet' ? tbl.timer + 's' : '開牌中';
+                top.appendChild(nm); top.appendChild(tm);
+                card.appendChild(top);
+
+                const mini = document.createElement('div');
+                mini.style.cssText = 'background:#ffffff;border-radius:6px;height:52px;padding:3px;display:flex;flex-wrap:wrap;gap:2px;overflow:hidden;align-content:flex-start;';
+                tbl.hist.slice(-24).forEach(h => {
+                    const dot = document.createElement('span');
+                    dot.style.cssText = 'width:12px;height:12px;border-radius:50%;font-size:0.52rem;font-weight:900;color:#fff;display:inline-flex;align-items:center;justify-content:center;background:' + (h.win === 'B' ? '#dc2626' : (h.win === 'P' ? '#2563eb' : '#16a34a')) + ';';
+                    dot.textContent = h.win === 'B' ? '莊' : (h.win === 'P' ? '閒' : '和');
+                    mini.appendChild(dot);
+                });
+                card.appendChild(mini);
+
+                const bot = document.createElement('div');
+                bot.style.cssText = 'display:flex;justify-content:space-between;font-size:0.65rem;color:#cbd5e1;margin-top:5px;font-weight:800;';
+                bot.textContent = '莊:' + bCnt + ' 閒:' + pCnt + ' 和:' + tCnt + ' 局:' + tbl.hist.length;
+                card.appendChild(bot);
+
+                sGrid.appendChild(card);
+                mGrid.appendChild(card.cloneNode(true));
+                mGrid.lastChild.onclick = () => enterTable(tbl.id);
+            });
+        }
+        /* ================= 6. 主桌開牌畫面、大路下三路與莊問路/閒問路引擎 ================= */
+        function renderGameTable() {
+            const tbl = tables.at(activeTable);
+            if (!tbl) return;
+            document.getElementById('shoe-used-txt').textContent = tbl.used;
+            const timerEl = document.getElementById('game-timer');
+            const phaseEl = document.getElementById('game-phase-badge');
+            if (tbl.phase === 'bet') {
+                timerEl.textContent = tbl.timer;
+                timerEl.style.borderColor = tbl.timer <= 5 ? '#f87171' : '#4ade80';
+                timerEl.style.color = tbl.timer <= 5 ? '#f87171' : '#4ade80';
+                phaseEl.textContent = '下注倒數 ' + tbl.timer + 's';
+                phaseEl.style.background = 'rgba(21,128,61,0.35)';
+                phaseEl.style.borderColor = '#4ade80';
+                phaseEl.style.color = '#86efac';
+            } else {
+                timerEl.textContent = '開';
+                timerEl.style.borderColor = '#eab308';
+                timerEl.style.color = '#fde047';
+                phaseEl.textContent = '停止下注 · 開牌結算中';
+                phaseEl.style.background = 'rgba(185,28,28,0.45)';
+                phaseEl.style.borderColor = '#f87171';
+                phaseEl.style.color = '#fecaca';
+            }
+
+            document.getElementById('p-pts').textContent = tbl.pPts;
+            document.getElementById('b-pts').textContent = tbl.bPts;
+            new Array({ id: 'p-cards', list: tbl.pCards }, { id: 'b-cards', list: tbl.bCards }).forEach(g => {
+                const box = document.getElementById(g.id);
+                box.innerHTML = '';
+                g.list.forEach(c => {
+                    const div = document.createElement('div');
+                    div.className = 'poker-card face-up' + (c.red ? ' red' : '');
+                    div.innerHTML = '<div>' + c.rank + '</div><div>' + c.suit + '</div>';
+                    box.appendChild(div);
+                });
+            });
+        }
+
+        function buildBigRoadCols(histList) {
+            const cols = new Array();
+            let curCol = null;
+            histList.forEach(h => {
+                if (h.win === 'T') {
+                    if (curCol && curCol.length > 0) curCol.at(-1).ties = (curCol.at(-1).ties || 0) + 1;
+                    return;
+                }
+                if (!curCol || curCol.at(0).win !== h.win) {
+                    curCol = new Array({ win: h.win, ties: 0 });
+                    cols.push(curCol);
+                } else {
+                    curCol.push({ win: h.win, ties: 0 });
+                }
+            });
+            return cols;
+        }
+
+        function calcDerivedColors(cols, step) {
+            const out = new Array();
+            for (let c = step; c < cols.length; c++) {
+                const col = cols.at(c);
+                for (let r = 0; r < col.length; r++) {
+                    if (c === step && r === 0) continue;
+                    let isRed = false;
+                    if (r === 0) {
+                        isRed = (cols.at(c - 1).length === cols.at(c - 1 - step).length);
+                    } else {
+                        const prevCol = cols.at(c - step);
+                        isRed = (r < prevCol.length) || (r >= prevCol.length + 1);
+                    }
+                    out.push(isRed ? 'R' : 'B');
+                }
+            }
+            return out;
+        }
+
+        let askPreviewSide = null;
+        let askClearTimer = null;
+
+        function askRoad(side) {
+            clearTimeout(askClearTimer);
+            askPreviewSide = side;
+            playTone(960, 0.06);
+            renderRoads();
+            askClearTimer = setTimeout(() => {
+                askPreviewSide = null;
+                renderRoads();
+            }, 3000);
+        }
+
+        function renderRoads() {
+            const tbl = tables.at(activeTable);
+            if (!tbl) return;
+            const baseHist = tbl.hist.slice();
+            const isAsk = (askPreviewSide === 'B' || askPreviewSide === 'P');
+            const viewHist = isAsk ? baseHist.concat(new Array({ win: askPreviewSide, isAsk: true })) : baseHist;
+
+            // 1. 珠盤路
+            const beadBox = document.getElementById('bead-road');
+            beadBox.innerHTML = '';
+            viewHist.forEach((h, idx) => {
+                const d = document.createElement('div');
+                const blink = (isAsk && idx === viewHist.length - 1) ? ' ask-blink' : '';
+                d.className = blink;
+                d.style.cssText = 'width:15px;height:15px;border-radius:50%;font-size:0.56rem;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;background:' + (h.win === 'B' ? '#dc2626' : (h.win === 'P' ? '#2563eb' : '#16a34a')) + ';';
+                d.textContent = h.win === 'B' ? '莊' : (h.win === 'P' ? '閒' : '和');
+                beadBox.appendChild(d);
+            });
+            beadBox.scrollLeft = beadBox.scrollWidth;
+
+            // 2. 大路
+            const cols = buildBigRoadCols(viewHist);
+            const bigBox = document.getElementById('big-road');
+            bigBox.innerHTML = '';
+            cols.forEach((col, cIdx) => {
+                for (let r = 0; r < 6; r++) {
+                    const cell = document.createElement('div');
+                    if (r < col.length) {
+                        const item = col.at(r);
+                        const isLastAsk = isAsk && (cIdx === cols.length - 1) && (r === col.length - 1);
+                        cell.className = isLastAsk ? 'ask-blink' : '';
+                        cell.style.cssText = 'width:13px;height:13px;border-radius:50%;border:2px solid ' + (item.win === 'B' ? '#dc2626' : '#2563eb') + ';font-size:0.5rem;font-weight:900;color:#16a34a;display:flex;align-items:center;justify-content:center;';
+                        if (item.ties > 0) cell.textContent = item.ties;
+                    } else {
+                        cell.style.cssText = 'width:13px;height:13px;';
+                    }
+                    bigBox.appendChild(cell);
+                }
+            });
+            bigBox.scrollLeft = bigBox.scrollWidth;
+
+            // 3. 下三路（大眼仔、小路、蟑螂路）
+            new Array(
+                { id: 'big-eye-road', step: 1, shape: 'circle' },
+                { id: 'small-road', step: 2, shape: 'dot' },
+                { id: 'cockroach-road', step: 3, shape: 'slash' }
+            ).forEach(cfg => {
+                const box = document.getElementById(cfg.id);
+                box.innerHTML = '';
+                const list = calcDerivedColors(cols, cfg.step);
+                list.slice(-36).forEach((clr, i, arr) => {
+                    const el = document.createElement('div');
+                    const isLast = isAsk && (i === arr.length - 1);
+                    el.className = isLast ? 'ask-blink' : '';
+                    const hex = clr === 'R' ? '#dc2626' : '#2563eb';
+                    if (cfg.shape === 'circle') {
+                        el.style.cssText = 'width:8px;height:8px;border-radius:50%;border:1.5px solid ' + hex + ';';
+                    } else if (cfg.shape === 'dot') {
+                        el.style.cssText = 'width:8px;height:8px;border-radius:50%;background:' + hex + ';';
+                    } else {
+                        el.style.cssText = 'width:8px;height:8px;font-size:0.55rem;font-weight:900;line-height:8px;text-align:center;color:' + hex + ';';
+                        el.textContent = '/';
+                    }
+                    box.appendChild(el);
+                });
+            });
+
+            // 4. 底部統計與問路提示點
+            const bCnt = baseHist.filter(h => h.win === 'B').length;
+            const pCnt = baseHist.filter(h => h.win === 'P').length;
+            const tCnt = baseHist.filter(h => h.win === 'T').length;
+            const bpCnt = baseHist.filter(h => h.bPair).length;
+            const ppCnt = baseHist.filter(h => h.pPair).length;
+            document.getElementById('road-stats-txt').textContent = '莊 ' + bCnt + ' 閒 ' + pCnt + ' 和 ' + tCnt + ' 莊對 ' + bpCnt + ' 閒對 ' + ppCnt + ' 總 ' + baseHist.length;
+
+            new Array({ side: 'B', elId: 'ask-b-dots' }, { side: 'P', elId: 'ask-p-dots' }).forEach(item => {
+                const simCols = buildBigRoadCols(baseHist.concat(new Array({ win: item.side })));
+                const c1 = calcDerivedColors(simCols, 1).at(-1);
+                const c2 = calcDerivedColors(simCols, 2).at(-1);
+                const c3 = calcDerivedColors(simCols, 3).at(-1);
+                const box = document.getElementById(item.elId);
+                box.innerHTML =
+                    '<span style="color:' + (c1 === 'R' ? '#fde047' : '#93c5fd') + ';">○</span> ' +
+                    '<span style="color:' + (c2 === 'R' ? '#fde047' : '#93c5fd') + ';">●</span> ' +
+                    '<span style="color:' + (c3 === 'R' ? '#fde047' : '#93c5fd') + ';">/</span>';
+            });
+        }
+        /* ================= 7. VIP中心、完整規章、限紅表、後台與10桌主迴圈 ================= */
+        function mkEl(tag, css, text) {
+            const e = document.createElement(tag);
+            if (css) e.style.cssText = css;
+            if (text !== undefined) e.textContent = text;
+            return e;
+        }
+
+        function openVipModal() {
+            if (!curUser || !db[curUser]) return;
+            const uObj = db[curUser];
+            const wkTurn = calcEffectiveTurnover(uObj);
+            const vip = getVipInfoByTurn(wkTurn);
+            const nextVip = VIP_LEVELS.find(v => v.lv === vip.lv + 1);
+            const lim = LIMIT_TIERS[getUserLimitTier(uObj)];
+            const totalIn = Number(uObj.totalIn || 0);
+
+            let pct = 100, nextHint = '已達最高尊榮殿堂級別！';
+            if (nextVip) {
+                pct = Math.min(100, Math.round((wkTurn / nextVip.minTurn) * 100));
+                nextHint = '距離「' + nextVip.name + '」還差 ' + (nextVip.minTurn - wkTurn).toLocaleString() + ' 有效流水';
+            }
+
+            const body = document.getElementById('vip-modal-body');
+            body.innerHTML = '';
+
+            const card = mkEl('div', 'background:rgba(255,255,255,0.04);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:10px;margin-bottom:10px;');
+            const topRow = mkEl('div', 'display:flex;justify-content:space-between;align-items:center;');
+            topRow.appendChild(mkEl('span', 'font-size:0.95rem;font-weight:900;color:#fde047;', vip.name));
+            topRow.appendChild(mkEl('span', 'font-size:0.72rem;color:#38bdf8;font-weight:700;', '當前限紅：' + lim.main.at(0) + ' - ' + lim.main.at(1)));
+            card.appendChild(topRow);
+            card.appendChild(mkEl('div', 'font-size:0.74rem;color:#cbd5e1;margin-top:6px;', '本週有效流水：' + wkTurn.toLocaleString() + ' ｜ 累計總入分：' + totalIn.toLocaleString()));
+
+            const pBg = mkEl('div', ''); pBg.className = 'vip-progress-bg';
+            const pFill = mkEl('div', 'width:' + pct + '%;'); pFill.className = 'vip-progress-fill';
+            pBg.appendChild(pFill);
+            card.appendChild(pBg);
+            card.appendChild(mkEl('div', 'font-size:0.68rem;color:#fbbf24;', nextHint));
+            body.appendChild(card);
+
+            body.appendChild(mkEl('div', 'font-size:0.68rem;color:#94a3b8;line-height:1.5;margin-bottom:6px;', '• 每週日 00:00 自動結算上週返水與達標升級獎金並匯入遊戲帳戶（不計入總入分）。\n• 單週跳階只領最高達成階級禮金，每階終身限領一次；最低下注一律 50 起跳。'));
+
+            const tbl = mkEl('table', ''); tbl.className = 'vip-rule-tbl';
+            const thead = document.createElement('thead');
+            const htr = document.createElement('tr');
+            new Array('尊榮稱號', '週流水門檻', '升級禮金', '週返水', '解鎖限紅').forEach(h => htr.appendChild(mkEl('th', '', h)));
+            thead.appendChild(htr);
+            tbl.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            VIP_LEVELS.forEach(v => {
+                const isCur = v.lv === vip.lv;
+                const tr = mkEl('tr', isCur ? 'background:rgba(245,158,11,0.22);font-weight:900;' : '');
+                const limTxt = v.tier === 1 ? '50-5K' : (v.tier === 2 ? '50-50K(入5萬)' : '50-100K(入50萬)');
+                tr.appendChild(mkEl('td', 'color:#fde047;', v.name + (isCur ? '(目前)' : '')));
+                tr.appendChild(mkEl('td', '', v.minTurn === 0 ? '開戶即享' : (v.minTurn / 10000) + '萬'));
+                tr.appendChild(mkEl('td', 'color:#4ade80;', v.promo === 0 ? '—' : '+' + v.promo.toLocaleString()));
+                tr.appendChild(mkEl('td', '', (v.rebate * 100).toFixed(2) + '%'));
+                tr.appendChild(mkEl('td', '', limTxt));
+                tbody.appendChild(tr);
+            });
+            tbl.appendChild(tbody);
+            body.appendChild(tbl);
+            document.getElementById('vip-modal').style.display = 'flex';
+        }
+
+        function openRulesModal() {
+            const body = document.getElementById('rules-modal-body');
+            body.innerHTML = '';
+            const sections = new Array(
+                {
+                    title: '一、基本勝負與點數計算', color: '#fde047', bg: 'rgba(245,158,11,0.1)', bd: 'rgba(245,158,11,0.3)',
+                    lines: new Array(
+                        '• 使用 8 副撲克牌（共 416 張），A 計 1 點，2～9 依牌面計點，10、J、Q、K 均計 0 點。',
+                        '• 雙方各發 2 張牌（依標準百家樂補牌例牌最多補至 3 張），總點數取個位數，最接近 9 點者獲勝；點數相同則為和局（莊、閒下注退回本金）。'
+                    )
+                },
+                {
+                    title: '二、國際標準與免傭賠率說明', color: '#38bdf8', bg: 'rgba(255,255,255,0.04)', bd: 'rgba(255,255,255,0.12)',
+                    lines: new Array(
+                        '• 標準模式：閒贏 1 : 1、莊贏 1 : 0.95（抽水 5%）、和局 1 : 8。',
+                        '• 免傭模式：莊贏一律 1 : 1（免抽水），若莊家以 6 點勝出則賠率為 1 : 0.5。',
+                        '• 邊注玩法：莊對 / 閒對（前兩張同點數）1 : 11；幸運六（莊家 6 點勝出）兩張牌 1 : 12、三張牌 1 : 20。'
+                    )
+                },
+                {
+                    title: '三、限紅解鎖與有效流水規範', color: '#4ade80', bg: 'rgba(255,255,255,0.04)', bd: 'rgba(255,255,255,0.12)',
+                    lines: new Array(
+                        '• 全場單注最低固定 50 起跳；1 階限紅（50-5,000）、2 階限紅（50-50,000，需達鑽石貴賓且總入分滿 5 萬）、3 階限紅（50-100,000，需達皇冠公爵且總入分滿 50 萬）。',
+                        '• 有效流水計算：和局退本與同局雙向對壓金額不計入有效流水；每週日 00:00 自動結算派發上週返水與達標禮金（不列入總入分）。'
+                    )
+                },
+                {
+                    title: '四、開分保證金、週日對帳與最終同意條款', color: '#fca5a5', bg: 'rgba(239,68,68,0.12)', bd: 'rgba(239,68,68,0.45)',
+                    lines: new Array(
+                        '• 開分保證金：單次或累計開分超過 10,000 點者，須先繳納 50% 保證金，否則不得再次入分，且一律須於每週日 00:00 前完成結帳。',
+                        '• 對帳交收時限：玩家本週淨輸須於每週日 00:00 前全額付款結清；玩家本週淨贏則由平台於每週一 00:00 前完成全額出款結帳。',
+                        '• 大額當面交收：單次交收金額超過 10 萬（含以上）者，為保障雙方帳戶安全、避免銀行風控鎖戶，一律採當面交收辦理。',
+                        '• 信用鐵律：全場嚴禁賒帳、分期或跑帳。',
+                        '• 最終協議聲明：凡於本平台進行下注，即表示完全同意以上所有規章與交收條款；後續如有任何糾紛或爭議，一律以黑峰殿堂系統紀錄與管理方最終判定為準。'
+                    )
+                }
+            );
+            sections.forEach(sec => {
+                const box = mkEl('div', 'background:' + sec.bg + ';border:1px solid ' + sec.bd + ';border-radius:8px;padding:8px 10px;margin-bottom:8px;');
+                box.appendChild(mkEl('div', 'color:' + sec.color + ';font-weight:900;margin-bottom:4px;', sec.title));
+                sec.lines.forEach((ln, idx) => {
+                    const isLast = (sec.color === '#fca5a5' && idx === sec.lines.length - 1);
+                    box.appendChild(mkEl('div', isLast ? 'color:#fde047;font-weight:900;margin-top:3px;' : '', ln));
+                });
+                body.appendChild(box);
+            });
+            document.getElementById('rules-modal').style.display = 'flex';
+        }
+
+        function openLimitsModal() {
+            const uObj = (curUser && db[curUser]) ? db[curUser] : { totalIn: 0, logs: new Array() };
+            const vip = getVipInfoByTurn(calcEffectiveTurnover(uObj));
+            const lim = LIMIT_TIERS[getUserLimitTier(uObj)];
+            document.getElementById('info-modal-title').textContent = '限紅與國際賠率';
+            const body = document.getElementById('info-modal-body');
+            body.innerHTML = '';
+
+            const top = mkEl('div', 'background:rgba(245,158,11,0.15);border:1px solid #f59e0b;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px;');
+            top.appendChild(mkEl('div', 'font-size:0.78rem;color:#fde047;font-weight:900;', '當前等級：' + vip.name));
+            top.appendChild(mkEl('div', 'font-size:1.35rem;font-weight:900;color:#fff;margin-top:2px;', lim.main.at(0) + ' - ' + lim.main.at(1)));
+            body.appendChild(top);
+
+            const tbl = mkEl('table', ''); tbl.className = 'vip-rule-tbl';
+            const thead = document.createElement('thead');
+            const htr = document.createElement('tr');
+            new Array('投注項目', '賠率', '當前等級限紅').forEach(h => htr.appendChild(mkEl('th', '', h)));
+            thead.appendChild(htr);
+            tbl.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            const rows = new Array(
+                new Array('莊贏（標準 / 免傭）', '1:0.95 / 1:1', lim.main.at(0) + ' - ' + lim.main.at(1)),
+                new Array('閒贏', '1 : 1', lim.main.at(0) + ' - ' + lim.main.at(1)),
+                new Array('和局', '1 : 8', lim.tie.at(0) + ' - ' + lim.tie.at(1)),
+                new Array('莊對 / 閒對', '1 : 11', lim.pair.at(0) + ' - ' + lim.pair.at(1)),
+                new Array('幸運六（2張 / 3張）', '1:12 / 1:20', lim.s6.at(0) + ' - ' + lim.s6.at(1))
+            );
+            rows.forEach(r => {
+                const tr = document.createElement('tr');
+                r.forEach(c => tr.appendChild(mkEl('td', '', c)));
+                tbody.appendChild(tr);
+            });
+            tbl.appendChild(tbody);
+            body.appendChild(tbl);
+            document.getElementById('info-modal').style.display = 'flex';
+        }
+
+        function openReport() {
+            if (!curUser || !db[curUser]) return;
+            const uObj = db[curUser];
+            document.getElementById('info-modal-title').textContent = '投注帳務報表';
+            const body = document.getElementById('info-modal-body');
+            body.innerHTML = '';
+            body.appendChild(mkEl('div', 'background:rgba(255,255,255,0.05);padding:8px;border-radius:8px;margin-bottom:8px;font-weight:800;', '當前餘額：' + Number(uObj.balance || 0).toLocaleString() + ' ｜ 累計總入分：' + Number(uObj.totalIn || 0).toLocaleString()));
+            const logs = Array.isArray(uObj.logs) ? uObj.logs : new Array();
+            if (logs.length === 0) {
+                body.appendChild(mkEl('div', 'text-align:center;color:#94a3b8;padding:16px;', '尚無投注紀錄'));
+            } else {
+                logs.slice(0, 50).forEach(it => {
+                    const row = mkEl('div', 'border-bottom:1px solid rgba(255,255,255,0.08);padding:6px 2px;display:flex;justify-content:space-between;');
+                    row.appendChild(mkEl('span', '', (it.time || '') + ' ' + (it.table || '') + ' (' + (it.result || '') + ')'));
+                    row.appendChild(mkEl('span', 'font-weight:900;color:' + (it.pnl >= 0 ? '#4ade80' : '#f87171') + ';', (it.pnl >= 0 ? '+' : '') + it.pnl));
+                    body.appendChild(row);
+                });
+            }
+            document.getElementById('info-modal').style.display = 'flex';
+        }
+
+        function openShoeModal() {
+            const tbl = tables.at(activeTable);
+            document.getElementById('info-modal-title').textContent = tbl.name + ' · 完整牌靴統計';
+            const body = document.getElementById('info-modal-body');
+            body.innerHTML = '';
+            body.appendChild(mkEl('div', 'padding:10px;text-align:center;font-size:0.85rem;', '已開局數：' + tbl.hist.length + ' 局 ｜ 已用牌張：' + tbl.used + ' / 416 張（剩餘 ' + (416 - tbl.used) + ' 張）'));
+            document.getElementById('info-modal').style.display = 'flex';
+        }
+
+        function openGoodRoadModal() {
+            document.getElementById('info-modal-title').textContent = '全廳最新好路推薦';
+            const body = document.getElementById('info-modal-body');
+            body.innerHTML = '';
+            tables.forEach(t => {
+                const last = t.hist.slice(-6).map(h => h.win === 'B' ? '莊' : (h.win === 'P' ? '閒' : '和')).join(' ');
+                const row = mkEl('div', 'display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid rgba(255,255,255,0.1);cursor:pointer;');
+                row.appendChild(mkEl('span', 'font-weight:900;color:#fde047;', t.name));
+                row.appendChild(mkEl('span', 'font-size:0.72rem;', last || '新靴開局'));
+                row.onclick = () => { document.getElementById('info-modal').style.display = 'none'; enterTable(t.id); };
+                body.appendChild(row);
+            });
+            document.getElementById('info-modal').style.display = 'flex';
+        }
+
+        /* 管理者總帳後台 + 一鍵複製入分訊息並跳轉 IG */
+        async function openAdmin() {
+            if (curUser !== ADMIN_USER) return;
+            await loadCloudUsers();
+            renderAdminList();
+            document.getElementById('admin-modal').style.display = 'flex';
+        }
+
+        function renderAdminList() {
+            const box = document.getElementById('admin-users-list');
+            const sumBox = document.getElementById('admin-summary-box');
+            box.innerHTML = '';
+            sumBox.innerHTML = '';
+            let sumIn = 0, sumBal = 0;
+
+            Object.keys(db).forEach(u => {
+                if (u === ADMIN_USER) return;
+                const d = db[u];
+                sumIn += Number(d.totalIn || 0);
+                sumBal += Number(d.balance || 0);
+
+                const card = mkEl('div', 'background:#0f172a;border:1px solid rgba(234,179,8,0.3);border-radius:10px;padding:8px;');
+                const top = mkEl('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;');
+                top.appendChild(mkEl('span', 'font-weight:900;color:#fde047;font-size:0.85rem;', u + ' (密碼:' + d.pass + ')'));
+                top.appendChild(mkEl('span', 'font-weight:900;color:#4ade80;font-size:0.82rem;', '餘額:' + Number(d.balance || 0).toLocaleString() + ' | 總入:' + Number(d.totalIn || 0).toLocaleString()));
+                card.appendChild(top);
+
+                const ctrls = mkEl('div', 'display:flex;gap:4px;align-items:center;');
+                const inp = mkEl('input', 'flex:1;padding:5px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.75rem;');
+                inp.type = 'number'; inp.placeholder = '輸入入分點數';
+                ctrls.appendChild(inp);
+
+                const addBtn = mkEl('button', 'background:#15803d;color:#fff;', '入分');
+                addBtn.className = 'nav-btn';
+                addBtn.onclick = async () => {
+                    const amt = Number(inp.value || 0);
+                    if (amt <= 0) return;
+                    d.balance = Math.round((Number(d.balance || 0) + amt) * 100) / 100;
+                    d.totalIn = Math.round((Number(d.totalIn || 0) + amt) * 100) / 100;
+                    d.lastTopup = amt;
+                    await saveUserCloud(u);
+                    inp.value = '';
+                    showToast('已為 ' + u + ' 入分 +' + amt.toLocaleString());
+                    renderAdminList();
+                };
+                ctrls.appendChild(addBtn);
+
+                const shareBtn = mkEl('button', 'background:#0284c7;color:#fff;', '分享');
+                shareBtn.className = 'nav-btn';
+                shareBtn.onclick = () => shareToIg(u, d.pass, Number(inp.value || d.lastTopup || 0), Number(d.balance || 0));
+                ctrls.appendChild(shareBtn);
+
+                const clrBtn = mkEl('button', 'background:#b45309;color:#fff;', '清帳');
+                clrBtn.className = 'nav-btn';
+                clrBtn.onclick = async () => {
+                    if (!confirm('確定要將 ' + u + ' 的餘額與總入分清零結帳嗎？')) return;
+                    d.balance = 0; d.totalIn = 0; d.lastTopup = 0;
+                    await saveUserCloud(u);
+                    renderAdminList();
+                };
+                ctrls.appendChild(clrBtn);
+
+                const delBtn = mkEl('button', 'background:#991b1b;color:#fff;', '刪除');
+                delBtn.className = 'nav-btn';
+                delBtn.onclick = async () => {
+                    if (!confirm('確定刪除會員 ' + u + '？')) return;
+                    delete db[u];
+                    await fetch(FB_BASE + 'users/' + encodeURIComponent(u) + '.json', { method: 'DELETE' }).catch(() => {});
+                    renderAdminList();
+                };
+                ctrls.appendChild(delBtn);
+
+                card.appendChild(ctrls);
+                box.appendChild(card);
+            });
+
+            const netProfit = Math.round((sumIn - sumBal) * 100) / 100;
+            const sumRow = mkEl('div', 'display:flex;justify-content:space-around;background:rgba(245,158,11,0.12);border:1px solid #f59e0b;border-radius:8px;padding:8px;font-size:0.75rem;');
+            sumRow.appendChild(mkEl('span', '', '全場總入分: ' + sumIn.toLocaleString()));
+            sumRow.appendChild(mkEl('span', '', '會員總餘額: ' + sumBal.toLocaleString()));
+            sumRow.appendChild(mkEl('span', 'color:' + (netProfit >= 0 ? '#4ade80' : '#f87171') + ';font-weight:900;', '平台盈虧: ' + (netProfit >= 0 ? '+' : '') + netProfit.toLocaleString()));
+            sumBox.appendChild(sumRow);
+        }
+
+        async function adminCreateUser() {
+            const u = (document.getElementById('new-u-name').value || '').trim();
+            const p = (document.getElementById('new-u-pass').value || '').trim();
+            const bal = Number(document.getElementById('new-u-bal').value || 0);
+            if (!u || !p) { showToast('請輸入暱稱與密碼'); return; }
+            db[u] = { pass: p, balance: bal, totalIn: bal, lastTopup: bal, weekKey: getTaiwanWeekKey(), weekTurnover: 0, claimedVip: 1, logs: new Array() };
+            await saveUserCloud(u);
+            document.getElementById('new-u-name').value = '';
+            document.getElementById('new-u-pass').value = '';
+            document.getElementById('new-u-bal').value = '';
+            showToast('開戶成功：' + u);
+            renderAdminList();
+        }
+
+        function shareToIg(u, pass, topupAmt, curBal) {
+                        const gameUrl = location.protocol + '//bpb888.github.' + 'io/baccarat/';
+            const igUrl = location.protocol + '//www.instagram.c' + 'om/bang0_816/';
+            const msg =
+                '【黑峰殿堂百家樂 · 尊榮會員通知】\n' +
+                '尊爵會員暱稱：' + u + '\n' +
+                '專屬登入密碼：' + pass + '\n' +
+                '本次入分點數：+' + topupAmt.toLocaleString() + '\n' +
+                '當前帳戶餘額：' + curBal.toLocaleString() + '\n' +
+                '官方遊戲入口：' + gameUrl;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(msg).catch(() => {});
+            }
+            alert('已複製專屬入分通知訊息！即將為您開啟 IG 貼上發送：\n\n' + msg);
+            window.open(igUrl, '_blank');
+        }
+
+        /* 10桌每秒自動倒數、發牌開獎與雲端即時同步主迴圈 */
+        let cloudSyncTick = 0;
+        setInterval(async () => {
+            tables.forEach(tbl => {
+                tbl.timer--;
+                if (tbl.phase === 'bet' && tbl.timer <= 0) {
+                    tbl.phase = 'deal';
+                    tbl.timer = 5;
+                    askPreviewSide = null;
+                    const res = dealBaccaratHand(tbl);
+                    if (curUser && tbl.confirmedBets) settleTableBets(tbl, res);
+                } else if (tbl.phase === 'deal' && tbl.timer <= 0) {
+                    tbl.phase = 'bet';
+                    tbl.timer = 15;
+                    tbl.pCards = new Array();
+                    tbl.bCards = new Array();
+                    tbl.pPts = 0;
+                    tbl.bPts = 0;
+                }
+            });
+
+            if (curUser) {
+                if (document.getElementById('lobby-modal').style.display !== 'none') renderLobbyGrids();
+                if (document.getElementById('game-view').style.display !== 'none') {
+                    renderGameTable();
+                    if (!askPreviewSide) renderRoads();
+                }
+                cloudSyncTick++;
+                if (cloudSyncTick >= 3) {
+                    cloudSyncTick = 0;
+                    try {
+                        const res = await fetch(FB_BASE + 'users/' + encodeURIComponent(curUser) + '.json?t=' + Date.now());
+                        if (res.ok) {
+                            const latest = await res.json();
+                            if (latest && typeof latest === 'object') {
+                                db[curUser] = Object.assign({}, db[curUser], latest);
+                                syncAllUI();
+                            }
+                        }
+                    } catch (e) {}
+                }
+            }
+        }, 1000);
+
+        loadCloudUsers();
+    </script>
+</body>
+</html>
