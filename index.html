@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
+    <script>
+window.onerror = function(msg, url, line) { alert('真正錯誤行號: 第 ' + line + ' 行\n原因: ' + msg); };
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>黑峰娛樂 - 殿堂百家樂</title>
@@ -2411,9 +2415,6 @@ if (winEl) winEl.innerText = '0';
         if (curUser && document.getElementById('lobby-modal').style.display === 'flex') openLobby();
     }, 450);
 }    
-</script>
-    <script>
-window.onerror = function(msg, url, line) { alert('報錯行號: 第 ' + line + ' 行\n原因: ' + msg); };
 </script>
 </body>
 </html>
