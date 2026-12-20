@@ -111,25 +111,25 @@
             border-radius: 999px; padding: 4px 14px; font-size: 0.78rem; font-weight: 900;
         }
         .hist-strip {
-            height: 48px; background: linear-gradient(180deg, #070b14, #0d1526);
+            height: 56px; background: linear-gradient(180deg, #070b14, #0d1526);
             border-top: 1.5px solid rgba(234, 179, 8, 0.55);
             border-bottom: 1.5px solid rgba(234, 179, 8, 0.65);
-            display: grid; grid-template-columns: repeat(8, 1fr);
-            align-items: center; gap: 5px; padding: 4px 8px;
+            display: grid; grid-template-columns: repeat(10, 1fr);
+            align-items: center; gap: 3px; padding: 4px 6px;
             flex-shrink: 0; overflow: hidden;
             box-shadow: inset 0 2px 8px rgba(0,0,0,0.9);
         }
         .strip-card-open {
-            width: 100%; height: 38px; background: #fff; border-radius: 3px;
-            padding: 1px 3px; display: flex; flex-direction: column; justify-content: space-between;
+            width: 100%; height: 46px; background: #fff; border-radius: 3px;
+            padding: 1px 2px; display: flex; flex-direction: column; justify-content: space-between;
             font-weight: 900; box-shadow: 0 2px 5px rgba(0,0,0,0.85);
         }
         .strip-card-back {
-            width: 100%; height: 38px;
+            width: 100%; height: 46px;
             background: repeating-linear-gradient(45deg, #161d2e, #161d2e 3px, #0a0e17 3px, #0a0e17 6px);
             border: 1px solid #ca8a04; border-radius: 3px;
             display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-            padding: 2px 2px 3px 2px; box-shadow: 0 2px 5px rgba(0,0,0,0.85);
+            padding: 2px 1px 3px 1px; box-shadow: 0 2px 5px rgba(0,0,0,0.85);
         }
         .card-seq-tag {
             background: #15803d; color: #fff; font-size: 0.44rem; font-weight: 900;
@@ -139,9 +139,10 @@
             position: relative;
             background: radial-gradient(ellipse at 50% 25%, #162847 0%, #0b1528 65%, #060b16 100%);
             border-bottom: 4px solid #3f2e14;
-            border-radius: 0 0 26px 26px;
+            border-radius: 0 0 28px 28px;
             box-shadow: inset 0 8px 18px rgba(0,0,0,0.75), inset 0 -3px 0 #eab308, inset 0 -6px 12px rgba(234, 179, 8, 0.25), 0 6px 14px rgba(0,0,0,0.9);
-            display: flex; flex-direction: column; padding: 2px 6px 10px 6px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 4px 8px 14px 8px; min-height: 122px;
             flex-shrink: 0; overflow: visible; margin-bottom: 2px;
         }
         .stage-wrap::after {
@@ -209,7 +210,7 @@
         }
         .bet-grid {
             display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 0.78fr 1fr;
-            gap: 6px; padding: 6px 8px; height: 146px; flex-shrink: 0; background: #060911;
+            gap: 7px; padding: 8px 8px; flex: 1; min-height: 162px; background: #060911;
         }
         .bet-zone {
             position: relative; border-radius: 10px; display: flex; flex-direction: column;
@@ -268,7 +269,7 @@
             font-weight: 900; font-size: 0.74rem; padding: 5px 10px; border-radius: 7px;
             display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(234,179,8,0.45);
         }
-        .road-section { flex: 1; min-height: 0; background: #fff; display: grid; grid-template-columns: 34% 66%; border-top: 1px solid #cbd5e1; }
+        .road-section { height: 148px; flex-shrink: 0; background: #fff; display: grid; grid-template-columns: 34% 66%; border-top: 1px solid #cbd5e1; }
         .bead-grid { display: grid; grid-template-rows: repeat(6, 1fr); grid-template-columns: repeat(6, 1fr); border-right: 1px solid #cbd5e1; }
         .right-roads { display: flex; flex-direction: column; height: 100%; }
         .big-road-grid { flex: 1.15; display: grid; grid-template-rows: repeat(6, 1fr); grid-template-columns: repeat(16, 1fr); border-bottom: 1px solid #cbd5e1; }
@@ -377,7 +378,7 @@
             <button class="circle-btn" onclick="toggleDrawer(true)">☰</button>
         </div>
     </div>
-    <!-- 3. 頂部固定 8 張標準比例牌盒預覽列（不可滑動、與桌面同步開牌） -->
+    <!-- 3. 頂部固定 10 張標準比例牌盒預覽列（不可滑動、與桌面同步開牌） -->
     <div id="hist-strip" class="hist-strip"></div>
 
     <!-- 4. 立體弧形賭桌邊緣發牌檯 -->
@@ -388,7 +389,7 @@
                 <div style="font-size:0.56rem;color:#cbd5e1;line-height:1;background:rgba(15,23,42,0.92);padding:1px 6px;border-radius:3px;margin-bottom:5px;white-space:nowrap;">已使用: <b id="used-cards-num" style="color:#fde047;">0</b>/416</div>
                 <span id="stage-status-pill" class="status-pill" style="white-space:nowrap;padding:1px 14px;font-size:0.7rem;line-height:1.3;">下注倒數 15s</span>
             </div>
-            <div class="shoe-box-icon" id="shoe-source" style="transform:translate(-2px, 3px) rotate(155deg) scale(0.64);transform-origin:center;margin:0;flex-shrink:0;z-index:2;"><svg width="18" height="18" viewBox="0 0 120 120" style="position:relative;z-index:2;transform:rotate(-155deg);"><polygon points="60,4 98,19 115,60 98,101 60,116 22,101 5,60 22,19" fill="#090d16" stroke="#fde047" stroke-width="6"/><polygon points="30,84 52,38 74,84" fill="#1e293b" stroke="#fde047" stroke-width="5"/><polygon points="50,84 68,46 88,84" fill="rgba(234,179,8,0.4)" stroke="#fde047" stroke-width="5"/></svg></div>
+            <div class="shoe-box-icon" id="shoe-source" style="transform:translate(2px, 0px) rotate(155deg) scale(0.46);transform-origin:center;margin:0;flex-shrink:0;z-index:2;"><svg width="18" height="18" viewBox="0 0 120 120" style="position:relative;z-index:2;transform:rotate(-155deg);"><polygon points="60,4 98,19 115,60 98,101 60,116 22,101 5,60 22,19" fill="#090d16" stroke="#fde047" stroke-width="6"/><polygon points="30,84 52,38 74,84" fill="#1e293b" stroke="#fde047" stroke-width="5"/><polygon points="50,84 68,46 88,84" fill="rgba(234,179,8,0.4)" stroke="#fde047" stroke-width="5"/></svg></div>
         </div>
         <div class="arm-arena">
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;">
@@ -536,16 +537,17 @@
     </div>
     <!-- 12. 大廳 & 多桌廳彈窗 -->
     <div id="lobby-modal" class="modal-mask">
-        <div class="top-nav" style="border-bottom:1px solid rgba(234,179,8,0.35);">
+        <div class="top-nav" style="border-bottom:1px solid rgba(234,179,8,0.35);padding:0 8px;">
             <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-family:'Noto Serif TC',serif;color:#fde047;font-weight:900;font-size:0.9rem;">黑峰殿堂百家樂</span>
+                <span class="brand-title-luxury" style="font-size:1.05rem;letter-spacing:1.5px;padding-left:0;">VVIP大廳</span>
                 <button class="nav-btn" onclick="toggleDrawer(true)">選單</button>
             </div>
-            <div style="display:flex;align-items:center;gap:5px;">
-                <span style="font-size:0.7rem;color:#cbd5e1;">👤 <b id="lb-user">黑峰</b></span>
-                <button id="lb-admin-btn" class="nav-btn" style="display:none;background:#15803d;border-color:#4ade80;" onclick="openAdmin()">後台</button>
-                <span style="font-size:0.72rem;color:#fde047;font-weight:900;">餘:<span id="lb-balance">0.00</span></span>
-                <button class="nav-btn" style="background:#7f1d1d;border-color:#ef4444;" onclick="closeLobby()">✕</button>
+            <div style="display:flex;align-items:center;">
+                <span style="font-size:0.76rem;color:#cbd5e1;background:rgba(30,41,59,0.85);padding:3px 10px;border-radius:999px;border:1px solid rgba(234,179,8,0.4);">👤 <b id="lb-user" style="color:#fff;">黑峰</b></span>
+            </div>
+            <div style="display:flex;align-items:center;">
+                <button id="lb-admin-btn" class="nav-btn" style="display:none;background:#15803d;border-color:#4ade80;padding:4px 10px;" onclick="openAdmin()">後台</button>
+                <span id="lb-bal-wrap" style="font-size:0.74rem;color:#fde047;font-weight:900;">餘:<span id="lb-balance">0.00</span></span>
             </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#0a0f1c;border-bottom:1px solid rgba(255,255,255,0.08);">
@@ -606,7 +608,6 @@
         </div>
         <div id="info-modal-body" style="flex:1;overflow-y:auto;padding:12px;font-size:0.8rem;"></div>
     </div>
-
 <script>
 const DB_CLOUD_URL = 'https://firebaseio.com';
 const TABLE_NAMES = ['如意廳 (EB01)','發財廳 (EB02)','至尊廳 (EB03)','皇冠廳 (EB04)','尊爵廳 (EB05)','金殿廳 (EB06)','龍騰廳 (EB07)','鳳舞廳 (EB08)','鴻運廳 (EB09)','巔峰廳 (EB10)'];
@@ -732,7 +733,9 @@ async function handleLogin() {
     const isAdmin = (curUser === '黑峰');
     document.getElementById('drawer-admin-btn').style.display = isAdmin ? 'flex' : 'none';
     const lbAdm = document.getElementById('lb-admin-btn');
+    const lbBalWrap = document.getElementById('lb-bal-wrap');
     if (lbAdm) lbAdm.style.display = isAdmin ? 'inline-block' : 'none';
+    if (lbBalWrap) lbBalWrap.style.display = isAdmin ? 'none' : 'inline-block';
     syncAllTablesHistory();
     updateUI();
     renderAllRoads();
@@ -779,7 +782,6 @@ function selectTable(idx) {
     renderAllRoads();
     playChipSound();
 }
-
 const REAL_FIREBASE_DB = 'https://firebaseio.com';
 let serverTimeOffsetMs = 0;
 
@@ -985,19 +987,18 @@ function openLobby(mode) {
                     cellsHtml += '<div class="rc">' + (cell ? '<div class="ring-big c-' + cell.res + '" style="width:9px;height:9px;border-width:1.5px;"></div>' : '') + '</div>';
                 }
             }
-            const numStr = String(i + 1).padStart(2, '0');
+            const numStr = 'EB' + String(i + 1).padStart(2, '0');
             const fl = getTableFlashProps(i, st);
             return '<div class="lobby-card ' + fl.cls + '" style="' + fl.style + '" onclick="selectTable(' + i + ')">' +
                 '<div class="lobby-card-head"><span style="color:#fde047;">' + t.name + '</span><span style="color:' + stColor + ';">' + stText + '</span></div>' +
                 '<div class="lobby-card-body">' +
-                    '<div class="lobby-num"><span>' + numStr + '</span><span class="vvip-hall-tag">VVIP 大廳</span></div>' +
+                    '<div class="lobby-num"><span class="vvip-hall-tag" style="margin-top:0;padding:3px 10px;font-size:0.95rem;letter-spacing:1px;">' + numStr + '</span></div>' +
                     '<div class="lobby-mini-road">' + cellsHtml + '</div>' +
                 '</div>' +
             '</div>';
         }).join('');
         return;
     }
-
     box.className = 'lobby-list-scroll';
     const bOddsTxt = noCommission ? '1:1' : '1:0.95';
     if (box.querySelector('.multi-room-card')) {
@@ -1011,6 +1012,8 @@ function openLobby(mode) {
             if (rndEl) rndEl.innerText = '第' + st.roundInShoe + '局';
             const ovEl = card.querySelector('.mc-overlay');
             if (ovEl) ovEl.innerHTML = getMiniDealOverlayHtml(i);
+            const oddsEl = card.querySelector('.mc-b-odds');
+            if (oddsEl) oddsEl.innerText = bOddsTxt;
             const pBtn = card.querySelector('.mc-p-btn');
             const bBtn = card.querySelector('.mc-b-btn');
             if (pBtn && bBtn) {
@@ -1066,7 +1069,7 @@ function openLobby(mode) {
                         '<span class="mc-p-badge" style="display:' + (pTot > 0 ? 'inline-block' : 'none') + ';background:#38bdf8;color:#090d16;font-size:0.64rem;padding:0 5px;border-radius:6px;margin-top:2px;">' + pTot + '</span>' +
                     '</button>' +
                     '<button class="mc-b-btn" style="background:linear-gradient(180deg,#7f1d1d,#450a0a);border:1px solid #ef4444;color:#f87171;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;" onclick="stageGoodRoadBet(' + i + ',\'banker\',event)">' +
-                        '<span style="font-size:1.15rem;">莊</span><span style="font-size:0.62rem;color:#cbd5e1;">' + bOddsTxt + '</span>' +
+                        '<span style="font-size:1.15rem;">莊</span><span class="mc-b-odds" style="font-size:0.62rem;color:#cbd5e1;">' + bOddsTxt + '</span>' +
                         '<span class="mc-b-badge" style="display:' + (bTot > 0 ? 'inline-block' : 'none') + ';background:#38bdf8;color:#090d16;font-size:0.64rem;padding:0 5px;border-radius:6px;margin-top:2px;">' + bTot + '</span>' +
                     '</button>' +
                 '</div>' +
@@ -1124,6 +1127,8 @@ function renderGoodRoadList() {
             if (rndEl) rndEl.innerText = '第' + st.roundInShoe + '局';
             const ovEl = card.querySelector('.mc-overlay');
             if (ovEl) ovEl.innerHTML = getMiniDealOverlayHtml(i);
+            const oddsEl = card.querySelector('.mc-b-odds');
+            if (oddsEl) oddsEl.innerText = bOddsTxt;
             const pBtn = card.querySelector('.mc-p-btn');
             const bBtn = card.querySelector('.mc-b-btn');
             if (pBtn && bBtn) {
@@ -1178,7 +1183,7 @@ function renderGoodRoadList() {
                         '<span class="mc-p-badge" style="display:' + (pTot > 0 ? 'inline-block' : 'none') + ';background:#38bdf8;color:#090d16;font-size:0.64rem;padding:0 5px;border-radius:6px;margin-top:2px;">' + pTot + '</span>' +
                     '</button>' +
                     '<button class="mc-b-btn" style="background:linear-gradient(180deg,#7f1d1d,#450a0a);border:1px solid #ef4444;color:#f87171;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;" onclick="stageGoodRoadBet(' + i + ',\'banker\',event)">' +
-                        '<span style="font-size:1.15rem;">莊</span><span style="font-size:0.62rem;color:#cbd5e1;">' + bOddsTxt + '</span>' +
+                        '<span style="font-size:1.15rem;">莊</span><span class="mc-b-odds" style="font-size:0.62rem;color:#cbd5e1;">' + bOddsTxt + '</span>' +
                         '<span class="mc-b-badge" style="display:' + (bTot > 0 ? 'inline-block' : 'none') + ';background:#38bdf8;color:#090d16;font-size:0.64rem;padding:0 5px;border-radius:6px;margin-top:2px;">' + bTot + '</span>' +
                     '</button>' +
                 '</div>' +
@@ -1315,35 +1320,48 @@ function renderBackCardHtml(seq, delayMs = 0) {
     '</div>';
 }
 
+const PIP_LAYOUTS = {
+    '2':  [[50,22,0],[50,78,1]],
+    '3':  [[50,20,0],[50,50,0],[50,80,1]],
+    '4':  [[32,22,0],[68,22,0],[32,78,1],[68,78,1]],
+    '5':  [[32,22,0],[68,22,0],[50,50,0],[32,78,1],[68,78,1]],
+    '6':  [[32,20,0],[68,20,0],[32,50,0],[68,50,0],[32,80,1],[68,80,1]],
+    '7':  [[32,20,0],[68,20,0],[50,35,0],[32,50,0],[68,50,0],[32,80,1],[68,80,1]],
+    '8':  [[32,20,0],[68,20,0],[50,35,0],[32,50,0],[68,50,0],[50,65,1],[32,80,1],[68,80,1]],
+    '9':  [[32,18,0],[68,18,0],[32,39,0],[68,39,0],[50,50,0],[32,61,1],[68,61,1],[32,82,1],[68,82,1]],
+    '10': [[32,18,0],[68,18,0],[50,28,0],[32,39,0],[68,39,0],[32,61,1],[68,61,1],[50,72,1],[32,82,1],[68,82,1]]
+};
+
 function buildRealPokerInner(c, isBig = false) {
     const col = c.red ? '#dc2626' : '#0f172a';
-    const cornerFs = isBig ? '0.78rem' : '0.58rem';
-    const suitSmFs = isBig ? '0.68rem' : '0.48rem';
+    const cornerFs = isBig ? '0.68rem' : '0.52rem';
+    const suitSmFs = isBig ? '0.58rem' : '0.42rem';
+    const pad = isBig ? '3px' : '2px';
     let centerHtml = '';
 
     if (['J', 'Q', 'K'].includes(c.rank)) {
         const crownCol = c.red ? '#dc2626' : '#1e3a8a';
-        const subTitle = c.rank === 'K' ? 'KING' : (c.rank === 'Q' ? 'QUEEN' : 'JACK');
-        centerHtml = '<div style="flex:1;margin:' + (isBig?'2px 8px':'1px 5px') + ';border:1px solid ' + crownCol + ';border-radius:3px;background:linear-gradient(180deg,rgba(234,179,8,0.12),rgba(234,179,8,0.04));display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;">' +
-            '<span style="font-size:' + (isBig?'0.72rem':'0.5rem') + ';color:#b45309;">♛</span>' +
-            '<span style="font-family:\'Cinzel\',serif;font-size:' + (isBig?'1.05rem':'0.72rem') + ';font-weight:900;color:' + crownCol + ';">' + c.rank + '</span>' +
-            (isBig ? '<span style="font-size:0.42rem;letter-spacing:1px;color:' + crownCol + ';">' + subTitle + '</span>' : '') +
+        centerHtml = '<div style="width:' + (isBig?'24px':'18px') + ';height:' + (isBig?'38px':'28px') + ';border:1px solid ' + crownCol + ';border-radius:3px;background:rgba(234,179,8,0.12);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;">' +
+            '<span style="font-size:' + (isBig?'0.58rem':'0.42rem') + ';color:#b45309;">♛</span>' +
+            '<span style="font-family:\'Cinzel\',serif;font-size:' + (isBig?'0.88rem':'0.62rem') + ';font-weight:900;color:' + crownCol + ';">' + c.rank + '</span>' +
         '</div>';
     } else if (c.rank === 'A') {
-        centerHtml = '<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:' + (isBig?'1.9rem':'1.25rem') + ';line-height:1;">' + c.suit + '</div>';
+        centerHtml = '<span style="font-size:' + (isBig?'1.6rem':'1.1rem') + ';line-height:1;">' + c.suit + '</span>';
     } else {
-        const cnt = Number(c.rank) || 2;
-        const pips = Array.from({ length: cnt }, () => '<span style="font-size:' + (isBig?'0.64rem':'0.44rem') + ';line-height:0.95;">' + c.suit + '</span>').join('');
-        const cols = cnt <= 3 ? 1 : 2;
-        centerHtml = '<div style="flex:1;padding:' + (isBig?'2px 9px':'1px 6px') + ';display:grid;grid-template-columns:repeat(' + cols + ',1fr);place-items:center;align-content:space-evenly;">' + pips + '</div>';
+        const coords = PIP_LAYOUTS[c.rank] || [];
+        const pipFs = isBig ? '0.54rem' : '0.38rem';
+        const pipsHtml = coords.map(([x, y, flip]) =>
+            '<span style="position:absolute;left:' + x + '%;top:' + y + '%;transform:translate(-50%,-50%)' + (flip ? ' rotate(180deg)' : '') + ';font-size:' + pipFs + ';line-height:1;">' + c.suit + '</span>'
+        ).join('');
+        centerHtml = '<div style="position:relative;width:' + (isBig?'28px':'20px') + ';height:' + (isBig?'46px':'34px') + ';">' + pipsHtml + '</div>';
     }
 
-    return '<div style="position:relative;width:100%;height:100%;color:' + col + ';display:flex;flex-direction:column;justify-content:space-between;padding:' + (isBig?'3px 4px':'1px 2px') + ';">' +
-        '<div style="display:flex;flex-direction:column;align-items:center;align-self:flex-start;line-height:0.95;font-size:' + cornerFs + ';font-weight:900;">' +
+    return '<div style="position:relative;width:100%;height:100%;color:' + col + ';display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:inherit;">' +
+        '<div style="position:absolute;top:' + pad + ';left:' + pad + ';display:flex;flex-direction:column;align-items:center;line-height:0.92;font-size:' + cornerFs + ';font-weight:900;">' +
             '<span>' + c.rank + '</span><span style="font-size:' + suitSmFs + ';">' + c.suit + '</span>' +
         '</div>' +
         centerHtml +
-        '<div style="display:flex;flex-direction:column;align-items:center;align-self:flex-end;line-height:0.95;font-size:' + cornerFs + ';font-weight:900;transform:rotate(180deg);">' +
+        '<div style="position:absolute;bottom:' + pad + ';right:' + pad + ';display:flex;flex-direction:column;align-items:center;line-height:0.92;font-size:' + cornerFs + ';font-weight:900;transform:rotate(180deg);">' +
             '<span>' + c.rank + '</span><span style="font-size:' + suitSmFs + ';">' + c.suit + '</span>' +
         '</div>' +
     '</div>';
@@ -1399,7 +1417,7 @@ function renderTopCardStrip(tIdx, st) {
     const deck = getShoeDeck(tIdx, shoeIdx);
     const curHand = getSyncHand(tIdx, st.totalRound);
 
-    const step = st.phase === 'DEALING' ? Math.min(6, Math.max(1, (7 - st.timeLeft))) : 0;
+    const step = st.phase === 'DEALING' ? Math.min(6, Math.max(1, (8 - st.timeLeft))) : 0;
     const openedSet = new Set();
     if (st.phase === 'DEALING') {
         if (step >= 1) openedSet.add(curHand.p[0].seq);
@@ -1411,17 +1429,17 @@ function renderTopCardStrip(tIdx, st) {
     }
 
     const curStartIdx = curHand.usedBefore;
-    const windowStart = Math.max(0, Math.min(408, curStartIdx - 3));
-    const slice8 = deck.slice(windowStart, windowStart + 8);
+    const windowStart = Math.max(0, Math.min(406, curStartIdx - 4));
+    const slice10 = deck.slice(windowStart, windowStart + 10);
 
-    strip.innerHTML = slice8.map((c, i) => {
+    strip.innerHTML = slice10.map((c, i) => {
         const absIdx = windowStart + i;
         const isPastOpened = absIdx < curStartIdx;
         const isCurOpened = openedSet.has(c.seq);
         if (isPastOpened || isCurOpened) {
             const col = c.red ? '#dc2626' : '#0f172a';
             return '<div class="strip-card-open" style="color:' + col + ';">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.62rem;line-height:1;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.58rem;line-height:1;">' +
                     '<span>' + c.rank + '</span><span class="card-seq-tag">' + c.seq + '</span>' +
                 '</div>' +
                 '<div style="text-align:center;font-size:0.78rem;line-height:1;">' + c.suit + '</div>' +
@@ -1429,7 +1447,7 @@ function renderTopCardStrip(tIdx, st) {
         }
         return '<div class="strip-card-back">' +
             '<span class="card-seq-tag" style="align-self:flex-start;">' + c.seq + '</span>' +
-            getMiniLogoSvg(18) +
+            getMiniLogoSvg(17) +
         '</div>';
     }).join('');
 }
@@ -1543,7 +1561,6 @@ function buildSubMatrix(seq, maxCols) {
     });
     return grid;
 }
-
 function renderAllRoads() {
     const hist = tables[curTableIdx].history;
 
@@ -2066,7 +2083,7 @@ function renderDgCenterOverlay(hand, step, timeLeft) {
     if (!ov) {
         ov = document.createElement('div');
         ov.id = 'dg-deal-overlay';
-        ov.style.cssText = 'position:fixed;left:0;right:0;top:92px;height:338px;z-index:420;pointer-events:none;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px 14px;background:radial-gradient(ellipse at center, rgba(15,23,42,0.97) 0%, rgba(6,9,17,0.99) 100%);border-top:1.5px solid rgba(234,179,8,0.65);border-bottom:2px solid rgba(234,179,8,0.75);box-shadow:0 16px 40px rgba(0,0,0,0.95);';
+        ov.style.cssText = 'position:fixed;left:0;right:0;top:100px;height:348px;z-index:420;pointer-events:none;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px 14px;background:radial-gradient(ellipse at center, rgba(15,23,42,0.97) 0%, rgba(6,9,17,0.99) 100%);border-top:1.5px solid rgba(234,179,8,0.65);border-bottom:2px solid rgba(234,179,8,0.75);box-shadow:0 16px 40px rgba(0,0,0,0.95);';
         document.body.appendChild(ov);
     }
     const isAnyModalOpen =
@@ -2092,13 +2109,13 @@ function renderDgCenterOverlay(hand, step, timeLeft) {
     const renderBigCard = (c, isSide, side = 'P') => {
         if (isSide) {
             const deg = side === 'B' ? '-90deg' : '90deg';
-            return '<div style="width:76px;height:56px;display:flex;align-items:center;justify-content:center;">' +
-                '<div style="width:52px;height:74px;background:#fff;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,0.92);transform:rotate(' + deg + ');flex-shrink:0;">' +
+            return '<div style="width:60px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+                '<div style="width:42px;height:60px;background:#fff;border-radius:5px;box-shadow:0 5px 14px rgba(0,0,0,0.92);transform:rotate(' + deg + ');flex-shrink:0;">' +
                     buildRealPokerInner(c, true) +
                 '</div>' +
             '</div>';
         }
-        return '<div style="width:52px;height:74px;background:#fff;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,0.92);flex-shrink:0;">' +
+        return '<div style="width:42px;height:60px;background:#fff;border-radius:5px;box-shadow:0 5px 14px rgba(0,0,0,0.92);flex-shrink:0;">' +
             buildRealPokerInner(c, true) +
         '</div>';
     };
@@ -2144,7 +2161,6 @@ function renderDgCenterOverlay(hand, step, timeLeft) {
             '</div>' +
         '</div>' + bannerHtml;
 }
-
 const settledMap = {};
 const flashedMap = {};
 
@@ -2212,7 +2228,7 @@ async function tickSync() {
             if (gf) gf.style.display = 'none';
             if (lf) lf.style.display = 'none';
         }
-        const step = Math.min(6, Math.max(1, (7 - st.timeLeft)));
+        const step = Math.min(6, Math.max(1, (8 - st.timeLeft)));
         renderStageSlots(curHand, step);
         renderDgCenterOverlay(curHand, step, st.timeLeft);
         const pOpen = [], bOpen = [];
