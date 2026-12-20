@@ -2148,9 +2148,8 @@ async function openAdmin() {
     document.getElementById('info-modal-title').innerText = '管理者總帳後台（雲端即時同步）';
     document.getElementById('info-modal-body').innerHTML = '<div style="text-align:center;color:#fde047;padding:30px;font-weight:800;">正在從雲端同步所有會員最新資料...</div>';
     document.getElementById('info-modal').style.display = 'flex';
-
     try {
-        const res = await fetch(REAL_FIREBASE_DB + '?t=' + Date.now());
+        const res = await fetch(FIREBASE_USERS_URL + '?t=' + Date.now());
         const remoteAll = await res.json();
         if (remoteAll && typeof remoteAll === 'object') {
             Object.entries(remoteAll).forEach(([u, info]) => {
@@ -2159,7 +2158,6 @@ async function openAdmin() {
             localStorage.setItem('bac_users_db', JSON.stringify(db));
         }
     } catch (e) {}
-
     let allUsersIn = 0;
     let allUsersFlow = 0;
     let allUsersNet = 0;
