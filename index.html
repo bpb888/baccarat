@@ -1595,6 +1595,7 @@ function openLobby() {
     const cfBtn = document.getElementById('lb-confirm-btn');
     if (cfBtn) cfBtn.innerText = pendSum > 0 ? `✓ 確定 (${pendSum})` : '✓ 確定';
     box.style.display = 'flex';
+    const prevScroll = box.scrollTop || 0;
     box.style.flexDirection = 'column';
     box.style.gap = '6px';
     box.style.overflowY = 'auto';
@@ -1654,6 +1655,7 @@ function openLobby() {
             </div>
         </div>`;
     }).join('');
+    box.scrollTop = prevScroll;
 }
 let goodRoadTimer = null;
 function openGoodRoad() {
@@ -2406,9 +2408,13 @@ if (winEl) winEl.innerText = '0';
     tickSync();
     roundTimer = setInterval(tickSync, 1000);
     setInterval(() => {
-        if (curUser && document.getElementById('lobby-modal').style.display === 'flex') openLobby();
-    }, 450);
-}    
+        if (!curUser) return;
+        const lb = document.getElementById('lobby-modal');
+        if (lb && lb.style.display === 'flex') openLobby();
+        const gr = document.getElementById('goodroad-modal');
+        if (gr && gr.style.display === 'flex' && typeof renderGoodRoadList === 'function') renderGoodRoadList();
+    }, 900);
+}
 </script>
 </body>
 </html>
