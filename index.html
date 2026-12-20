@@ -2981,6 +2981,19 @@ setInterval(() => {
         }
     }
 }, 800);
+/* 登入後自動停在 VVIP 大廳（不直接入桌） */
+let _lobbyBootedUser = '';
+setInterval(() => {
+    if (typeof curUser !== 'undefined' && curUser && _lobbyBootedUser !== curUser) {
+        const am = document.getElementById('auth-modal');
+        if (!am || am.style.display === 'none') {
+            _lobbyBootedUser = curUser;
+            if (typeof openLobby === 'function') openLobby();
+        }
+    } else if (!curUser) {
+        _lobbyBootedUser = '';
+    }
+}, 200);
 </script>
 </body>
 </html>
