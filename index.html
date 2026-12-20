@@ -2037,9 +2037,10 @@ async function openAdmin() {
                 '<div><span style="color:#94a3b8;">總流水</span><br><b style="color:#38bdf8;">' + totalFlow.toFixed(2) + '</b></div>' +
                 '<div><span style="color:#94a3b8;">總輸贏</span><br><b style="color:' + netCol + ';">' + netStr + '</b></div>' +
             '</div>' +
-            '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">' +
+                        '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">' +
                 '<button class="nav-btn" style="background:#15803d;padding:6px 2px;" onclick="adminDepositBal(\'' + u + '\')">入分</button>' +
                 '<button class="nav-btn" style="background:#b45309;padding:6px 2px;" onclick="adminWithdrawBal(\'' + u + '\')">收分</button>' +
+                '<button class="nav-btn" style="background:#0284c7;padding:6px 2px;" onclick="adminShareUser(\'' + u + '\')">分享</button>' +
                 '<button class="nav-btn" style="background:#6d28d9;padding:6px 2px;" onclick="adminClearUser(\'' + u + '\')">清帳</button>' +
                 '<button class="nav-btn" style="background:#991b1b;padding:6px 2px;" onclick="adminDelUser(\'' + u + '\')">刪除</button>' +
             '</div>' +
@@ -2086,6 +2087,32 @@ async function adminCreateUser() {
     await saveUserCloud(u);
     openAdmin();
 }
+    async function adminShareUser(u) {
+    const info = db[u];
+    if (!info) return;
+    const gameUrl = location.origin + location.pathname;
+    const igUrl = 'https://instagram.com/bang0_816/';
+    const msg =
+        '會員暱稱：' + u + '\n' +
+        '密碼：' + info.pass + '\n' +
+        '遊戲點數：' + Number(info.lastTopup !== undefined ? info.lastTopup : (info.balance || 0)).toFixed(2) + '\n' +
+        '遊戲網址：' + gameUrl + '\n' +
+        '客服專線：' + igUrl;
+
+    try {
+        await navigator.clipboard.writeText(msg);
+    } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = msg;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+    }
+    alert('已複製開戶資訊！即將開啟 IG，請直接貼上傳送給會員：\n\n' + msg);
+    window.open(igUrl, '_blank');
+}
+
 async function adminDepositBal(u) {
     if (!db[u]) return;
     const valStr = prompt('【入分】會員「' + u + '」目前餘額 ' + Number(db[u].balance || 0).toFixed(2) + '\n請輸入要入分的金額（0 ～ 999999）：', '1000');
@@ -2095,6 +2122,7 @@ async function adminDepositBal(u) {
     if (amt === 0) return;
     db[u].balance = Math.round((Number(db[u].balance || 0) + amt) * 100) / 100;
     db[u].totalIn = Math.round((Number(db[u].totalIn || 0) + amt) * 100) / 100;
+    db[u].lastTopup = amt;
     db[u].syncVer = Date.now();
     await saveUserCloud(u);
     openAdmin();
