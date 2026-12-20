@@ -1594,13 +1594,37 @@ function openLobby() {
     const pendSum = sumObj(goodRoadPending);
     const cfBtn = document.getElementById('lb-confirm-btn');
     if (cfBtn) cfBtn.innerText = pendSum > 0 ? `✓ 確定 (${pendSum})` : '✓ 確定';
-    box.style.display = 'flex';
-    const prevScroll = box.scrollTop || 0;
+        box.style.display = 'flex';
     box.style.flexDirection = 'column';
     box.style.gap = '6px';
     box.style.overflowY = 'auto';
     box.style.maxHeight = 'calc(100vh - 155px)';
     box.style.paddingBottom = '16px';
+    box.style.webkitOverflowScrolling = 'touch';
+
+    if (box.querySelector('.multi-room-card')) {
+        tables.forEach((t, i) => {
+            const card = box.querySelector(`.multi-room-card[data-idx="${i}"]`);
+            if (!card) return;
+            const st = getSyncTableState(i);
+            const timeEl = card.querySelector('.mc-time');
+            if (timeEl) {
+                timeEl.style.color = st.phase === 'BETTING' ? '#4ade80' : '#f87171';
+                timeEl.innerText = st.phase === 'BETTING' ? `${st.timeLeft}s` : '開牌中';
+            }
+            const rndEl = card.querySelector('.mc-round');
+            if (rndEl) rndEl.innerText = `第${st.roundInShoe}局`;
+            const ovEl = card.querySelector('.mc-overlay');
+            if (ovEl) ovEl.innerHTML = getMiniDealOverlayHtml(i);
+            const pBadge = card.querySelector('.mc-p-badge');
+            const pTot = (t.bets.player || 0) + (goodRoadPending[`${i}_player`] || 0);
+            if (pBadge) { pBadge.style.display = pTot > 0 ? 'inline-block' : 'none'; pBadge.innerText = pTot; }
+            const bBadge = card.querySelector('.mc-b-badge');
+            const bTot = (t.bets.banker || 0) + (goodRoadPending[`${i}_banker`] || 0);
+            if (bBadge) { bBadge.style.display = bTot > 0 ? 'inline-block' : 'none'; bBadge.innerText = bTot; }
+        });
+        return;
+    }
 
     box.innerHTML = tables.map((t, i) => {
         const st = getSyncTableState(i);
@@ -1608,11 +1632,8 @@ function openLobby() {
         const stText = st.phase === 'BETTING' ? `${st.timeLeft}s` : '開牌中';
         const tag = detectGoodRoad(t.history);
         const tagHtml = tag ? `<span style="background:#15803d;color:#fff;padding:1px 6px;border-radius:4px;font-size:0.66rem;">${tag}</span>` : '';
-        const pConf = t.bets.player || 0;
-        const pPend = goodRoadPending[`${i}_player`] || 0;
-        const bConf = t.bets.banker || 0;
-        const bPend = goodRoadPending[`${i}_banker`] || 0;
-
+        const pTot = (t.bets.player || 0) + (goodRoadPending[`${i}_player`] || 0);
+        const bTot = (t.bets.banker || 0) + (goodRoadPending[`${i}_banker`] || 0);
         const miniGrid = buildBigRoadMatrix(t.history, 12);
         let cellsHtml = '';
         for (let r = 0; r < 6; r++) {
