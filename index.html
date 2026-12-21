@@ -821,7 +821,11 @@ button:active { transform: scale(0.96); }
                 <button id="hub-tab-classic" type="button" onclick="setHubTab('classic')" style="background:linear-gradient(180deg,rgba(245,158,11,0.28),rgba(180,83,9,0.22));border:1.5px solid #f59e0b;color:#fbbf24;border-radius:999px;padding:6px 0;font-weight:900;font-size:0.84rem;box-shadow:0 0 12px rgba(245,158,11,0.28);">經典百家</button>
                 <button id="hub-tab-multi" type="button" onclick="setHubTab('multi')" style="background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;border-radius:999px;padding:6px 0;font-weight:900;font-size:0.84rem;">多桌廳</button>
             </div>
-            <button id="hub-comm-btn" type="button" onclick="toggleCommission()" class="nav-btn" style="flex-shrink:0;padding:6px 11px;font-size:0.78rem;border-radius:999px;">免傭:關</button>
+                        <div onclick="toggleCommission()" style="flex-shrink:0;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.88);border:1px solid rgba(234,179,8,0.4);border-radius:999px;padding:4px 8px;cursor:pointer;">
+                <span style="font-size:0.74rem;font-weight:900;color:#fde047;white-space:nowrap;">免傭</span>
+                <div id="hub-comm-pill" class="bgm-switch"></div>
+            </div>
+
         </div>
 
         <div id="hub-grid" style="flex:1;overflow-y:auto;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;"></div>
@@ -992,50 +996,56 @@ button:active { transform: scale(0.96); }
         </div>
     </div>
 </div>
-<!-- === 側邊尊爵選單 === -->
+<!-- === 側邊尊爵選單（嚴格6項排序＋膠囊音樂開關＋大尺寸流金Logo與兩行七彩賀詞＋安全登出上方官方IG） === -->
 <div id="drawer-mask" class="drawer-mask" onclick="if(event.target===this)toggleDrawer(false)">
-    <div class="drawer-panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid rgba(234,179,8,0.3);">
-            <div>
-                <div id="drawer-vip-text" style="color:#fde047;font-weight:900;font-size:0.95rem;">尊爵新秀 · 貴賓</div>
-                <div style="color:#94a3b8;font-size:0.72rem;margin-top:2px;">餘額：<span id="drawer-balance" style="color:#4ade80;font-weight:900;">0.00</span></div>
+    <div class="drawer-panel" style="gap:8px;padding:14px 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(234,179,8,0.35);">
+            <div style="overflow:hidden;">
+                <div id="drawer-vip-text" onclick="toggleDrawer(false);openVipModal()" style="font-weight:900;font-size:0.86rem;padding:2px 8px;border-radius:999px;display:inline-block;cursor:pointer;">尊爵新秀 · 貴賓</div>
+                <div style="color:#94a3b8;font-size:0.74rem;margin-top:4px;">餘額：<span id="drawer-balance" style="color:#4ade80;font-weight:900;">0.00</span></div>
             </div>
             <button type="button" class="nav-btn" onclick="toggleDrawer(false)">✕</button>
         </div>
 
-        <button type="button" class="drawer-item" onclick="toggleBGM()">
-            <span>🎵 皇家賭場背景音樂</span><span id="drawer-bgm-status" style="color:#94a3b8;">已關閉</span>
-        </button>
-        <button type="button" class="drawer-item" onclick="toggleDrawer(false);openVipModal()">
-            <span>👑 VIP 尊榮中心 (週返水/升等)</span><span style="color:#fde047;">›</span>
+        <button type="button" class="drawer-item" onclick="toggleDrawer(false);openLogsModal()">
+            <span>遊戲報表</span><span style="color:#fde047;">›</span>
         </button>
         <button type="button" class="drawer-item" onclick="toggleDrawer(false);openLimitModal()">
-            <span>🎯 三階動態限紅與保級</span><span style="color:#fde047;">›</span>
-        </button>
-        <button type="button" class="drawer-item" onclick="toggleDrawer(false);openLogsModal()">
-            <span>📊 個人遊戲報表與流水</span><span style="color:#fde047;">›</span>
+            <span>賠率限紅</span><span style="color:#fde047;">›</span>
         </button>
         <button type="button" class="drawer-item" onclick="toggleDrawer(false);openRulesModal()">
-            <span>📜 殿堂規則 (保證金/週日結算)</span><span style="color:#fde047;">›</span>
+            <span>規則福利</span><span style="color:#fde047;">›</span>
         </button>
-        <button type="button" class="drawer-item" onclick="toggleDrawer(false);openVerifyModal()">
-            <span>🔐 八副牌 SHA-512 驗證</span><span style="color:#fde047;">›</span>
+        <button type="button" class="drawer-item" onclick="toggleBGM()" style="justify-content:space-between;">
+            <span>背景音樂</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span id="drawer-bgm-status" style="font-size:0.74rem;color:#fde047;font-weight:900;">開啟</span>
+                <div id="drawer-bgm-pill" class="bgm-switch on"></div>
+            </div>
         </button>
-        <button type="button" class="drawer-item" onclick="toggleDrawer(false);openPwdModal()">
-            <span>🔑 修改登入密碼</span><span style="color:#fde047;">›</span>
+        <button id="drawer-verify-btn" type="button" class="drawer-item hidden" onclick="toggleDrawer(false);openVerifyModal()">
+            <span>牌靴驗牌</span><span style="color:#fde047;">›</span>
         </button>
-        <button type="button" class="drawer-item" onclick="contactService()" style="border-color:rgba(56,189,248,0.45);color:#7dd3fc;">
-            <span>💬 聯繫專屬線上客服</span><span>↗</span>
-        </button>
-        <button id="drawer-admin-btn" type="button" class="drawer-item hidden" onclick="toggleDrawer(false);openAdminModal()" style="border-color:rgba(248,113,113,0.5);color:#fca5a5;">
-            <span>🛡️ 殿堂管理員帳務後台</span><span>›</span>
+        <button id="drawer-admin-btn" type="button" class="drawer-item hidden" onclick="toggleDrawer(false);openAdminModal()" style="border-color:rgba(248,113,113,0.55);color:#fca5a5;">
+            <span>管理後台</span><span>›</span>
         </button>
 
-        <div style="margin-top:auto;padding-top:10px;">
-            <button type="button" onclick="logoutUser()" style="width:100%;background:rgba(220,38,38,0.2);border:1px solid #ef4444;color:#fca5a5;border-radius:10px;padding:9px;font-weight:900;font-size:0.85rem;">安全登出帳號</button>
+        <div style="margin:auto 0;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;">
+            <div class="logo-gold-frame" style="width:112px;height:112px;margin-bottom:8px;border-radius:16px;">
+                <img src="./logo.jpg" alt="黑峰殿堂" style="width:100%;height:100%;object-fit:cover;display:block;">
+            </div>
+            <div class="rainbow-blessing" style="font-size:0.92rem;font-weight:900;letter-spacing:1.3px;line-height:1.55;">
+                祝老闆鴻運當頭 · 旗開得勝<br>財源廣進 · 滿載而歸
+            </div>
         </div>
+
+        <button type="button" class="drawer-item" onclick="toggleDrawer(false);contactService()" style="border-color:rgba(234,179,8,0.6);color:#fde047;justify-content:space-between;">
+            <span>官方 IG @bang0_816</span><span>↗</span>
+        </button>
+        <button type="button" onclick="logoutUser()" style="width:100%;background:rgba(220,38,38,0.22);border:1px solid #ef4444;color:#fca5a5;border-radius:10px;padding:10px;font-weight:900;font-size:0.86rem;">安全登出</button>
     </div>
 </div>
+
 
 <!-- === 多桌投注大廳彈窗 === -->
 <div id="lobby-modal" class="modal-mask" onclick="if(event.target===this)closeLobby()">
@@ -1071,6 +1081,10 @@ button:active { transform: scale(0.96); }
             <span>⚡ 最新好路專區</span>
             <div style="display:flex;align-items:center;gap:8px;">
                 <span style="font-size:0.76rem;color:#4ade80;">餘額: <b id="gr-balance">0.00</b></span>
+                            <div onclick="toggleCommission()" style="display:flex;align-items:center;gap:5px;background:rgba(15,23,42,0.88);border:1px solid rgba(234,179,8,0.4);border-radius:999px;padding:3px 7px;cursor:pointer;flex-shrink:0;">
+                <span style="font-size:0.72rem;font-weight:900;color:#fde047;white-space:nowrap;">免傭</span>
+                <div id="gr-comm-pill" class="bgm-switch"></div>
+            </div>
                 <button type="button" class="nav-btn" onclick="closeGoodRoadModal()">✕</button>
             </div>
         </div>
@@ -2332,11 +2346,20 @@ function updateAllUI() {
         }
     });
 
-    const hb = document.getElementById('hub-balance');
-    const hc = document.getElementById('hub-comm-btn');
+        const hb = document.getElementById('hub-balance');
     if (hb && hb.innerText !== balStr) hb.innerText = balStr;
-    const commTxt = noCommission ? '免傭:開' : '免傭:關';
-    if (hc && hc.innerText !== commTxt) hc.innerText = commTxt;
+    new Array('hub-comm-pill', 'ui-comm-pill', 'lobby-comm-pill', 'gr-comm-pill').forEach(id => {
+        const pill = document.getElementById(id);
+        if (!pill) return;
+        if (noCommission) pill.classList.add('on');
+        else pill.classList.remove('on');
+    });
+    const bOddsEl = document.getElementById('odds-banker');
+    const targetOdds = noCommission ? '1:1' : '1:0.95';
+    if (bOddsEl && bOddsEl.innerText !== targetOdds) bOddsEl.innerText = targetOdds;
+    document.querySelectorAll('.banker-odds-sync').forEach(el => {
+        if (el.innerText !== targetOdds) el.innerText = targetOdds;
+    });
     renderVvipHubGrid();
 
 
@@ -2480,9 +2503,11 @@ function openLobby() {
 }
 
 function closeLobby() {
-    document.getElementById('lobby-modal').style.display = 'none';
+    document.getElementById('lobby-modal').classList.add('hidden');
     positionFloatingActionBar();
+    setHubTab('classic');
 }
+
 
 function openGoodRoadModal() {
     document.getElementById('goodroad-modal').style.display = 'flex';
