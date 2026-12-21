@@ -734,16 +734,16 @@ button:active { transform: scale(0.96); }
 </head>
 <body>
 <div id="app-shell">
-                <!-- === 奢華黑金全螢幕滿背登入大廳（滿版鋪底＋往上提讓黑峰殿堂大字剛好在輸入帳號正上方） === -->
-    <div id="auth-screen" style="position:fixed;inset:0;z-index:900;background:#0a0906;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:20px 22px 28px;overflow:hidden;">
-        <!-- 全螢幕滿版鋪底，焦點往上提至 center 22% 讓黑峰殿堂大字剛好落在輸入欄正上方 -->
-        <img src="./logo.jpg" alt="黑峰殿堂 BLACK PEAK BACCARAT PALACE" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;z-index:0;">
+                    <!-- === 奢華黑金全螢幕滿背登入大廳（整張滿版背景往上提、黑峰殿堂大字剛好在輸入帳號正上方） === -->
+    <div id="auth-screen" style="position:fixed;inset:0;z-index:900;background:#0a0906;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:20px 22px 26px;overflow:hidden;">
+        <!-- 全螢幕滿版鋪底，整張往上提 16% 讓黑峰殿堂大字剛好落在輸入欄正上方 -->
+        <img src="./logo.jpg" alt="黑峰殿堂 BLACK PEAK BACCARAT PALACE" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;transform:translateY(-16%) scale(1.06);z-index:0;">
         <!-- 滿版流金斜向掃光特效 -->
         <div style="position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;">
             <div style="position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(90deg,transparent 0%,rgba(254,249,195,0.14) 35%,rgba(254,240,138,0.45) 50%,rgba(254,249,195,0.14) 65%,transparent 100%);animation:logoGoldSweep 3.5s ease-in-out infinite;"></div>
         </div>
         <!-- 底部柔和漸層銜接 -->
-        <div style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 52%,rgba(5,6,10,0.45) 72%,rgba(5,6,10,0.82) 100%);pointer-events:none;"></div>
+        <div style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 58%,rgba(10,9,6,0.5) 75%,rgba(10,9,6,0.88) 100%);pointer-events:none;"></div>
 
         <!-- 無外框・半透明毛玻璃輸入欄與半透明流金登入按鈕 -->
         <div style="position:relative;z-index:2;width:100%;max-width:350px;display:flex;flex-direction:column;gap:10px;">
