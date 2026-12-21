@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>黑峰殿堂 BLACK PEAK PALACE · VVIP 旗艦百家樂</title>
 <meta name="description" content="黑峰殿堂 BLACK PEAK PALACE｜皇家尊爵百家樂、八副牌 SHA-512 公平驗證、多桌極速切換與 VIP 尊榮返水殿堂">
-<style>
+<meta property="og:title" content="黑峰殿堂 BLACK PEAK BACCARAT PALACE">
+<meta property="og:description" content="黑峰殿堂百家樂 專屬 VIP 系統 · 官方認證 IG @bang0_816">
+<meta property="og:image" content="./logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+    <style>
 :root {
     --bg-deep: #04070f;
     --bg-velvet: #0b1628;
@@ -697,52 +701,56 @@ button:active { transform: scale(0.96); }
     align-items: center;
     justify-content: space-between;
 }
+        @keyframes logoGoldSweep {
+    0% { transform: translateX(-160%) skewX(-25deg); }
+    45%, 100% { transform: translateX(260%) skewX(-25deg); }
+}
+@keyframes logoGoldGlow {
+    0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.9), 0 0 12px rgba(234,179,8,0.35); border-color: rgba(234,179,8,0.6); }
+    50% { box-shadow: 0 10px 30px rgba(0,0,0,0.95), 0 0 24px rgba(254,240,138,0.75); border-color: #fef08a; }
+}
+.logo-gold-frame {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid rgba(234,179,8,0.65);
+    margin-bottom: 16px;
+    animation: logoGoldGlow 3.2s ease-in-out infinite;
+}
+.logo-gold-frame::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent 0%, rgba(254,249,195,0.18) 35%, rgba(254,240,138,0.58) 50%, rgba(254,249,195,0.18) 65%, transparent 100%);
+    pointer-events: none;
+    animation: logoGoldSweep 3.4s ease-in-out infinite;
+}
+
 </style>
 </head>
 <body>
 <div id="app-shell">
-    <!-- === 奢華黑金尊爵登入大廳 === -->
-    <div id="auth-screen" class="luxury-auth-bg">
-        <div class="luxury-login-box">
-            <svg width="76" height="76" viewBox="0 0 76 76" style="margin:0 auto 10px;display:block;animation:crownFloat 3.6s ease-in-out infinite;">
-                <defs>
-                    <linearGradient id="bpCrownGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#fef9c3"/>
-                        <stop offset="45%" stop-color="#eab308"/>
-                        <stop offset="100%" stop-color="#854d0e"/>
-                    </linearGradient>
-                </defs>
-                <circle cx="38" cy="38" r="35" fill="#070b14" stroke="url(#bpCrownGrad)" stroke-width="2.5"/>
-                <circle cx="38" cy="38" r="30" fill="none" stroke="rgba(254,240,138,0.28)" stroke-width="1" stroke-dasharray="3 3"/>
-                <path d="M16 49 L21 25 L32 36 L38 20 L44 36 L55 25 L60 49 Z" fill="url(#bpCrownGrad)"/>
-                <circle cx="21" cy="22" r="2.2" fill="#fef08a"/>
-                <circle cx="38" cy="17" r="2.6" fill="#fef08a"/>
-                <circle cx="55" cy="22" r="2.2" fill="#fef08a"/>
-                <rect x="17" y="51" width="42" height="4.5" rx="2.2" fill="url(#bpCrownGrad)"/>
-            </svg>
-
-            <div class="gold-foil-title">黑峰殿堂</div>
-            <div style="font-size:0.7rem;letter-spacing:3.5px;color:#cbd5e1;font-weight:800;margin:2px 0 16px;">BLACK PEAK PALACE · VVIP</div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#050811;padding:4px;border-radius:11px;margin-bottom:14px;border:1px solid rgba(234,179,8,0.25);">
-                <button id="tab-login" type="button" onclick="switchAuthTab('login')" style="background:linear-gradient(180deg,#fef08a,#ca8a04);color:#090d16;border:none;border-radius:8px;padding:7px;font-weight:900;font-size:0.86rem;">尊爵登入</button>
-                <button id="tab-reg" type="button" onclick="switchAuthTab('reg')" style="background:transparent;color:#94a3b8;border:none;border-radius:8px;padding:7px;font-weight:900;font-size:0.86rem;">註冊新貴賓</button>
+        <!-- === 奢華黑金尊爵登入大廳（logo.jpg 皇家流金掃光主視覺＋純邀請制登入） === -->
+    <div id="auth-screen" class="luxury-auth-bg" style="background:radial-gradient(circle at 50% 25%, rgba(28,22,12,0.88) 0%, #05070d 82%);">
+        <div class="luxury-login-box" style="padding:18px 18px 20px;border:1.5px solid rgba(234,179,8,0.68);background:linear-gradient(180deg, rgba(16,14,10,0.96) 0%, rgba(7,9,16,0.98) 100%);">
+            <div class="logo-gold-frame">
+                <img src="./logo.jpg" alt="黑峰殿堂 BLACK PEAK BACCARAT PALACE" style="width:100%;display:block;object-fit:cover;">
             </div>
 
-            <input id="auth-user" class="gold-input" type="text" placeholder="請輸入您的尊爵暱稱 / 帳號" autocomplete="off">
-            <input id="auth-pass" class="gold-input" type="password" placeholder="請輸入登入密碼">
-            <input id="auth-pass2" class="gold-input hidden" type="password" placeholder="再次確認密碼">
+            <input id="auth-user" type="text" placeholder="請輸入尊爵會員帳號" autocomplete="off" style="width:100%;background:#f8fafc;border:1.5px solid #eab308;border-radius:10px;padding:11px 14px;color:#0f172a;font-size:0.95rem;font-weight:900;margin-bottom:10px;">
+            <input id="auth-pass" type="password" placeholder="請輸入登入密碼" style="width:100%;background:#f8fafc;border:1.5px solid #eab308;border-radius:10px;padding:11px 14px;color:#0f172a;font-size:0.95rem;font-weight:900;margin-bottom:14px;">
 
-            <button id="auth-submit-btn" type="button" class="gold-btn" onclick="handleAuthSubmit()" style="margin-top:4px;letter-spacing:1px;">立即進入殿堂</button>
+            <button id="auth-submit-btn" type="button" class="gold-btn" onclick="handleAuthSubmit()" style="padding:12px;font-size:1rem;letter-spacing:1.5px;">尊爵會員登入</button>
 
-            <div style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-around;font-size:0.68rem;color:#94a3b8;font-weight:800;">
-                <span>🔐 SHA-512 驗牌</span>
-                <span>💎 VIP 週返水</span>
-                <span>🎵 皇家音樂廳</span>
+            <div onclick="contactService()" style="margin-top:14px;padding:8px 10px;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.5);border-radius:8px;font-size:0.72rem;color:#fde047;font-weight:900;cursor:pointer;">
+                黑峰殿堂百家樂 專屬 VIP 系統 · 官方 IG @bang0_816
             </div>
         </div>
     </div>
-
     <!-- === 頂部黑金導覽列（含皇家背景音樂開關） === -->
     <div class="top-nav">
         <button type="button" class="nav-btn" onclick="openLobby()">↩ 大廳</button>
