@@ -2667,6 +2667,46 @@ window.addEventListener('DOMContentLoaded', function() {
     updateAllUI();
     setInterval(updateAllUI, 250);
 });
+/* === 接回倉庫三首 Suno 原創尊爵背景音樂輪播引擎 === */
+const SUNO_BGM_TRACKS = new Array(
+    'Screen_Recording_20261219_185129_Suno (audio-extractor.net).mp3',
+    'Screen_Recording_20261219_184731_Suno (audio-extractor.net).mp3',
+    'Screen_Recording_20261219_184349_Suno (audio-extractor.net).mp3'
+);
+let sunoAudio = null;
+let sunoIdx = 0;
+
+window.toggleBGM = function() {
+    bgmRunning = !bgmRunning;
+    const topBtn = document.getElementById('ui-bgm-btn');
+    const drwSt = document.getElementById('drawer-bgm-status');
+    if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
+
+    if (!sunoAudio) {
+        sunoAudio = new Audio();
+        sunoAudio.volume = 0.48;
+        sunoAudio.addEventListener('ended', function() {
+            if (!bgmRunning) return;
+            sunoIdx = (sunoIdx + 1) % SUNO_BGM_TRACKS.length;
+            sunoAudio.src = encodeURI('./' + SUNO_BGM_TRACKS.at(sunoIdx));
+            sunoAudio.play().catch(function() {});
+        });
+    }
+
+    if (bgmRunning) {
+        if (!sunoAudio.src) {
+            sunoAudio.src = encodeURI('./' + SUNO_BGM_TRACKS.at(sunoIdx));
+        }
+        sunoAudio.play().catch(function() {});
+        if (topBtn) { topBtn.innerText = '🎵'; topBtn.classList.add('bgm-on'); }
+        if (drwSt) { drwSt.innerText = 'Suno音樂播放中'; drwSt.style.color = '#fde047'; }
+    } else {
+        sunoAudio.pause();
+        if (topBtn) { topBtn.innerText = '🔇'; topBtn.classList.remove('bgm-on'); }
+        if (drwSt) { drwSt.innerText = '已關閉'; drwSt.style.color = '#94a3b8'; }
+    }
+};
+
 </script>
 </body>
 </html>
