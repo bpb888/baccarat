@@ -729,11 +729,59 @@ button:active { transform: scale(0.96); }
     pointer-events: none;
     animation: logoGoldSweep 3.4s ease-in-out infinite;
 }
+/* === VVIP 大廳卡夢背景牆、VIP 1～9 階九大流光特效與七彩賀詞 === */
+.carbon-bg {
+    background-color: #07090e;
+    background-image:
+        radial-gradient(circle at 50% 0%, rgba(234, 179, 8, 0.14) 0%, transparent 62%),
+        linear-gradient(27deg, #111521 5px, transparent 5px),
+        linear-gradient(207deg, #111521 5px, transparent 5px),
+        linear-gradient(27deg, #181d2d 5px, transparent 5px),
+        linear-gradient(207deg, #181d2d 5px, transparent 5px),
+        linear-gradient(90deg, #0c0f18 10px, transparent 10px),
+        linear-gradient(#0c0f18 25%, #090b12 25%, #090b12 50%, transparent 50%, transparent 75%, #121622 75%, #121622);
+    background-size: 100% 100%, 16px 16px, 16px 16px, 16px 16px, 16px 16px, 16px 16px, 16px 16px;
+    background-position: 0 0, 0 4px, 8px 12px, 0 8px, 8px 16px, 0 0, 0 0;
+}
+@keyframes vipPulse1 { 0%,100%{box-shadow:0 0 6px rgba(234,179,8,0.3);} 50%{box-shadow:0 0 14px rgba(254,240,138,0.65);} }
+@keyframes vipPulse2 { 0%,100%{box-shadow:0 0 8px rgba(226,232,240,0.45);} 50%{box-shadow:0 0 18px rgba(255,255,255,0.9);} }
+@keyframes vipPulse3 { 0%,100%{box-shadow:0 0 8px rgba(16,185,129,0.5);} 50%{box-shadow:0 0 20px rgba(52,211,153,0.95);} }
+@keyframes vipPulse4 { 0%,100%{box-shadow:0 0 10px rgba(56,189,248,0.55);} 50%{box-shadow:0 0 22px rgba(125,211,252,1);} }
+@keyframes vipPulse5 { 0%,100%{box-shadow:0 0 12px rgba(168,85,247,0.65);} 50%{box-shadow:0 0 24px rgba(216,180,254,1);} }
+@keyframes vipPulse6 { 0%,100%{box-shadow:0 0 12px rgba(244,63,94,0.65);} 50%{box-shadow:0 0 26px rgba(253,164,175,1);} }
+@keyframes vipPrism7 { 0%{background-position:0% 50%;box-shadow:0 0 16px rgba(56,189,248,0.8);} 50%{background-position:100% 50%;box-shadow:0 0 24px rgba(232,121,249,0.95);} 100%{background-position:0% 50%;box-shadow:0 0 16px rgba(56,189,248,0.8);} }
+@keyframes vipFlame8 { 0%{background-position:0% 50%;box-shadow:0 0 18px rgba(245,158,11,0.85);} 50%{background-position:100% 50%;box-shadow:0 0 28px rgba(254,240,138,1);} 100%{background-position:0% 50%;box-shadow:0 0 18px rgba(245,158,11,0.85);} }
+@keyframes vipSupreme9 { 0%{background-position:0% 50%;box-shadow:0 0 18px rgba(234,179,8,0.85),inset 0 0 8px rgba(254,240,138,0.5);} 50%{background-position:200% 50%;box-shadow:0 0 32px rgba(254,249,195,1),inset 0 0 14px rgba(255,255,255,0.85);} 100%{background-position:0% 50%;box-shadow:0 0 18px rgba(234,179,8,0.85),inset 0 0 8px rgba(254,240,138,0.5);} }
+@keyframes vipLevelUpPop { 0%{transform:scale(0.55);opacity:0;} 20%{transform:scale(1.06);opacity:1;} 85%{transform:scale(1);opacity:1;} 100%{transform:scale(0.95);opacity:0;} }
+@keyframes rainbowFlowGlow {
+    0% { background-position: 0% 50%; filter: drop-shadow(0 0 4px rgba(254, 240, 138, 0.45)); }
+    50% { background-position: 100% 50%; filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.85)); }
+    100% { background-position: 0% 50%; filter: drop-shadow(0 0 4px rgba(254, 240, 138, 0.45)); }
+}
+
+.vip-badge-1 { background:linear-gradient(135deg,#1e1b13,#0b0d14) !important; color:#fde047 !important; border:1.5px solid #ca8a04 !important; animation:vipPulse1 3s ease-in-out infinite; }
+.vip-badge-2 { background:linear-gradient(135deg,#334155,#0f172a) !important; color:#f8fafc !important; border:1.5px solid #e2e8f0 !important; animation:vipPulse2 2.6s ease-in-out infinite; }
+.vip-badge-3 { background:linear-gradient(135deg,#064e3b,#022c22) !important; color:#6ee7b7 !important; border:1.5px solid #10b981 !important; animation:vipPulse3 2.4s ease-in-out infinite; }
+.vip-badge-4 { background:linear-gradient(135deg,#0c4a6e,#082f49) !important; color:#7dd3fc !important; border:1.5px solid #38bdf8 !important; animation:vipPulse4 2.2s ease-in-out infinite; }
+.vip-badge-5 { background:linear-gradient(135deg,#4c1d95,#1e1b4b) !important; color:#e9d5ff !important; border:1.5px solid #c084fc !important; animation:vipPulse5 2s ease-in-out infinite; }
+.vip-badge-6 { background:linear-gradient(135deg,#881337,#3b0764) !important; color:#fecdd3 !important; border:1.5px solid #fb7185 !important; animation:vipPulse6 1.9s ease-in-out infinite; }
+.vip-badge-7 { background:linear-gradient(90deg,#1d4ed8,#7e22ce,#be185d,#1d4ed8) !important; background-size:250% 250% !important; color:#ffffff !important; border:1.5px solid #f0abfc !important; animation:vipPrism7 3s linear infinite; }
+.vip-badge-8 { background:linear-gradient(90deg,#7c2d12,#d97706,#fef08a,#d97706,#7c2d12) !important; background-size:250% 250% !important; color:#090d16 !important; border:1.5px solid #fef9c3 !important; font-weight:900 !important; animation:vipFlame8 2.4s linear infinite; }
+.vip-badge-9 { background:linear-gradient(90deg,#090d16 0%,#ca8a04 25%,#fef9c3 50%,#ca8a04 75%,#090d16 100%) !important; background-size:250% 250% !important; color:#090d16 !important; text-shadow:0 0 6px rgba(255,255,255,0.85) !important; border:1.5px solid #fef08a !important; font-weight:900 !important; animation:vipSupreme9 2.2s linear infinite; }
+
+.rainbow-blessing {
+    background: linear-gradient(90deg, #fef08a 0%, #fbbf24 18%, #38bdf8 38%, #c084fc 58%, #f472b6 78%, #4ade80 92%, #fef08a 100%);
+    background-size: 240% 240%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rainbowFlowGlow 3.2s linear infinite;
+}
 
 </style>
 </head>
 <body>
 <div id="app-shell">
+    
                     <!-- === 奢華黑金全螢幕滿背登入大廳（整張滿版背景往上提、黑峰殿堂大字剛好在輸入帳號正上方） === -->
     <div id="auth-screen" style="position:fixed;inset:0;z-index:900;background:#0a0906;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:20px 22px 26px;overflow:hidden;">
         <!-- 全螢幕滿版鋪底，整張往上提 16% 讓黑峰殿堂大字剛好落在輸入欄正上方 -->
@@ -755,6 +803,31 @@ button:active { transform: scale(0.96); }
             </div>
         </div>
     </div>
+        <!-- === VVIP 旗艦大廳首頁（卡夢背景牆＋橘黃圓潤膠囊雙分頁＋無底部籌碼） === -->
+    <div id="vvip-hub" class="carbon-bg" style="position:absolute;inset:0;z-index:300;display:none;flex-direction:column;overflow:hidden;">
+        <div style="display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;padding:8px 8px;background:linear-gradient(180deg,rgba(18,24,38,0.96) 0%,rgba(8,11,19,0.98) 100%);border-bottom:1.5px solid rgba(234,179,8,0.48);flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.85);">
+            <span style="color:#fde047;font-weight:900;font-size:0.95rem;letter-spacing:0.5px;white-space:nowrap;">VVIP大廳</span>
+            <div style="display:flex;justify-content:center;overflow:hidden;">
+                <div id="hub-vip-text" onclick="openVipModal()" style="font-size:0.72rem;font-weight:900;color:#fde047;padding:3px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">尊爵新秀 · 貴賓</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                <div style="font-size:0.74rem;font-weight:900;color:#fde047;background:rgba(0,0,0,0.55);border:1px solid rgba(234,179,8,0.3);border-radius:999px;padding:3px 8px;min-width:86px;text-align:right;white-space:nowrap;">餘:<span id="hub-balance">0.00</span></div>
+                <button type="button" class="nav-btn" onclick="toggleDrawer(true)" style="padding:4px 8px;font-size:0.88rem;border-radius:999px;">☰</button>
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;padding:7px 8px;background:rgba(7,10,18,0.92);border-bottom:1px solid rgba(234,179,8,0.28);flex-shrink:0;">
+            <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button id="hub-tab-classic" type="button" onclick="setHubTab('classic')" style="background:linear-gradient(180deg,rgba(245,158,11,0.28),rgba(180,83,9,0.22));border:1.5px solid #f59e0b;color:#fbbf24;border-radius:999px;padding:6px 0;font-weight:900;font-size:0.84rem;box-shadow:0 0 12px rgba(245,158,11,0.28);">經典百家</button>
+                <button id="hub-tab-multi" type="button" onclick="setHubTab('multi')" style="background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;border-radius:999px;padding:6px 0;font-weight:900;font-size:0.84rem;">多桌廳</button>
+            </div>
+            <button id="hub-comm-btn" type="button" onclick="toggleCommission()" class="nav-btn" style="flex-shrink:0;padding:6px 11px;font-size:0.78rem;border-radius:999px;">免傭:關</button>
+        </div>
+
+        <div id="hub-grid" style="flex:1;overflow-y:auto;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;"></div>
+    </div>
+
+
     <!-- === 頂部黑金導覽列（含皇家背景音樂開關） === -->
     <div class="top-nav">
         <button type="button" class="nav-btn" onclick="openLobby()">↩ 大廳</button>
@@ -1038,17 +1111,18 @@ const ADMIN_ACCOUNTS = new Array('黑峰娛樂');
 const SERVICE_CONTACT_TEXT = '認證官方帳號 IG：@bang0_816';
 
 const TABLE_CONFIGS = new Array(
-    { id: 0, name: '如意廳 (EB01)', betSec: 15, offsetMs: 1000 },
-    { id: 1, name: '吉祥廳 (EB02)', betSec: 15, offsetMs: 3000 },
-    { id: 2, name: '至尊廳 (EB03)', betSec: 15, offsetMs: 5000 },
-    { id: 3, name: '皇冠廳 (EB04)', betSec: 15, offsetMs: 2000 },
-    { id: 4, name: '金鑽廳 (EB05)', betSec: 20, offsetMs: 4000 },
-    { id: 5, name: '翡翠廳 (EB06)', betSec: 20, offsetMs: 1000 },
-    { id: 6, name: '龍騰廳 (EB07)', betSec: 20, offsetMs: 3000 },
-    { id: 7, name: '鳳舞廳 (EB08)', betSec: 25, offsetMs: 5000 },
-    { id: 8, name: '御璽廳 (EB09)', betSec: 25, offsetMs: 2000 },
-    { id: 9, name: '黑峰廳 (EB10)', betSec: 25, offsetMs: 4000 }
+    { id: 0, name: '如意廳', betSec: 15, offsetMs: 1000 },
+    { id: 1, name: '吉祥廳', betSec: 15, offsetMs: 3000 },
+    { id: 2, name: '至尊廳', betSec: 15, offsetMs: 5000 },
+    { id: 3, name: '皇冠廳', betSec: 15, offsetMs: 2000 },
+    { id: 4, name: '金鑽廳', betSec: 20, offsetMs: 4000 },
+    { id: 5, name: '翡翠廳', betSec: 20, offsetMs: 1000 },
+    { id: 6, name: '龍騰廳', betSec: 20, offsetMs: 3000 },
+    { id: 7, name: '鳳舞廳', betSec: 25, offsetMs: 5000 },
+    { id: 8, name: '御璽廳', betSec: 25, offsetMs: 2000 },
+    { id: 9, name: '黑峰廳', betSec: 25, offsetMs: 4000 }
 );
+
 
 const VIP_LEVELS = new Array(
     { lv: 1, name: '尊爵新秀', minTurn: 0,        rebate: 0.003, bonus: 0 },
@@ -1241,23 +1315,40 @@ function loginSuccess(u) {
         else admBtn.classList.add('hidden');
     }
     if (!bgmRunning) toggleBGM();
+    openVvipHub();
     updateAllUI();
 }
 
 function logoutUser() {
+    const lastUser = curUser;
     curUser = '';
     mainPending = {};
     multiPending = {};
     lastMainSide = '';
     lastMultiKey = '';
     toggleDrawer(false);
+    const hub = document.getElementById('vvip-hub');
+    if (hub) hub.style.display = 'none';
+    const uInp = document.getElementById('auth-user');
+    const pInp = document.getElementById('auth-pass');
+    if (uInp) uInp.value = lastUser || '';
+    if (pInp) pInp.value = '';
     document.getElementById('auth-screen').classList.remove('hidden');
 }
 
 function toggleDrawer(show) {
     const m = document.getElementById('drawer-mask');
     if (m) m.style.display = show ? 'flex' : 'none';
-    if (show) updateAllUI();
+    if (show) {
+        const hub = document.getElementById('vvip-hub');
+        const inHub = hub && hub.style.display === 'flex';
+        const vBtn = document.getElementById('drawer-verify-btn');
+        if (vBtn) {
+            if (inHub) vBtn.classList.add('hidden');
+            else vBtn.classList.remove('hidden');
+        }
+        updateAllUI();
+    }
 }
 
 function contactService() {
@@ -2214,13 +2305,40 @@ function updateAllUI() {
         if (el && el.innerText !== balStr) el.innerText = balStr;
     });
 
-    const wkTurn = getEffectiveWeekTurnover(uObj);
-    const vip = getVipInfo(wkTurn);
+        const wkTurn = getEffectiveWeekTurnover(uObj);
+    const vip = ADMIN_ACCOUNTS.includes(curUser) ? VIP_LEVELS.at(8) : getVipInfo(wkTurn);
     const vipTitle = vip.name + ' · ' + curUser;
-    new Array('ui-vip-text', 'lobby-vip-text', 'drawer-vip-text').forEach(id => {
+
+    if (!ADMIN_ACCOUNTS.includes(curUser)) {
+        const lastLv = Number(uObj.lastVipLv || 1);
+        if (vip.lv > lastLv) {
+            uObj.lastVipLv = vip.lv;
+            saveDB();
+            showVipLevelUpBanner(vip);
+        } else if (!uObj.lastVipLv) {
+            uObj.lastVipLv = vip.lv;
+            saveDB();
+        }
+    }
+
+    new Array('ui-vip-text', 'lobby-vip-text', 'drawer-vip-text', 'hub-vip-text').forEach(id => {
         const el = document.getElementById(id);
-        if (el && el.innerText !== vipTitle) el.innerText = vipTitle;
+        if (!el) return;
+        if (el.innerText !== vipTitle) el.innerText = vipTitle;
+        const targetCls = 'vip-badge-' + vip.lv;
+        if (!el.classList.contains(targetCls)) {
+            for (let k = 1; k <= 9; k++) el.classList.remove('vip-badge-' + k);
+            el.classList.add(targetCls);
+        }
     });
+
+    const hb = document.getElementById('hub-balance');
+    const hc = document.getElementById('hub-comm-btn');
+    if (hb && hb.innerText !== balStr) hb.innerText = balStr;
+    const commTxt = noCommission ? '免傭:開' : '免傭:關';
+    if (hc && hc.innerText !== commTxt) hc.innerText = commTxt;
+    renderVvipHubGrid();
+
 
     const tier = getUserLimitTier(uObj);
     const limCfg = LIMIT_TIERS[tier] || LIMIT_TIERS[1];
@@ -2275,6 +2393,85 @@ function updateAllUI() {
 
     positionFloatingActionBar();
 }
+    function openVvipHub() {
+    const hub = document.getElementById('vvip-hub');
+    if (hub) hub.style.display = 'flex';
+    setHubTab('classic');
+    renderVvipHubGrid();
+}
+
+function setHubTab(mode) {
+    const cBtn = document.getElementById('hub-tab-classic');
+    const mBtn = document.getElementById('hub-tab-multi');
+    const activeStyle = 'background:linear-gradient(180deg,rgba(245,158,11,0.28),rgba(180,83,9,0.22));border:1.5px solid #f59e0b;color:#fbbf24;border-radius:999px;padding:6px 0;font-weight:900;font-size:0.84rem;box-shadow:0 0 12px rgba(245,158,11,0.28);';
+    const normalStyle = 'background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;border-radius:999px;padding:6px 0;font-weight:900;font-size:0.84rem;';
+    if (mode === 'multi') {
+        if (cBtn) cBtn.style.cssText = normalStyle;
+        if (mBtn) mBtn.style.cssText = activeStyle;
+        openLobby();
+    } else {
+        if (cBtn) cBtn.style.cssText = activeStyle;
+        if (mBtn) mBtn.style.cssText = normalStyle;
+    }
+}
+
+function enterClassicTable(idx) {
+    const hub = document.getElementById('vvip-hub');
+    if (hub) hub.style.display = 'none';
+    selectTable(idx);
+}
+
+function renderVvipHubGrid() {
+    const grid = document.getElementById('hub-grid');
+    if (!grid || !tables || tables.length === 0) return;
+
+    if (grid.children.length !== tables.length) {
+        grid.innerHTML = tables.map(t => {
+            const cleanName = t.name.replace(/\s*\([^)]*\)/g, '');
+            return '<div class="hub-card" data-idx="' + t.id + '" onclick="enterClassicTable(' + t.id + ')" style="background:rgba(12,16,26,0.94);border:1.5px solid rgba(234,179,8,0.52);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,0.85);">' +
+                '<div style="padding:4px 7px;background:linear-gradient(180deg,#1a2236,#0e1320);display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;font-weight:900;border-bottom:1px solid rgba(234,179,8,0.22);">' +
+                    '<span style="color:#fde047;">' + cleanName + '</span>' +
+                    '<span class="hc-time" style="color:#4ade80;">15s</span>' +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:34% 66%;height:78px;background:#ffffff;">' +
+                    '<div style="background:linear-gradient(180deg,#151c2e,#090d16);display:flex;align-items:center;justify-content:center;padding:4px;">' +
+                        '<div style="background:linear-gradient(180deg,#5c4814,#2b2108);border:1px solid #eab308;color:#fef08a;font-weight:900;font-size:0.72rem;padding:4px 7px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.8);white-space:nowrap;">' + cleanName + '</div>' +
+                    '</div>' +
+                    '<div class="hc-road" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(10,1fr);overflow:hidden;"></div>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    grid.querySelectorAll('.hub-card').forEach(card => {
+        const idx = Number(card.getAttribute('data-idx'));
+        const t = tables.at(idx);
+        if (!t) return;
+        const st = getTableSyncState(idx);
+        const timeEl = card.querySelector('.hc-time');
+        if (st.phase === 'BETTING') {
+            timeEl.innerText = st.remainSec + 's';
+            timeEl.style.color = st.remainSec <= 5 ? '#fbbf24' : '#4ade80';
+        } else {
+            timeEl.innerText = '開牌中';
+            timeEl.style.color = '#f87171';
+        }
+        const roadEl = card.querySelector('.hc-road');
+        if (roadEl && roadEl.dataset.len !== String(t.history.length)) {
+            roadEl.dataset.len = String(t.history.length);
+            const mini = buildBigRoadMatrix(t.history, 10);
+            let h = '';
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 10; c++) {
+                    const cell = mini.grid[r][c];
+                    h += cell ? ('<div class="rc"><div class="ring-big c-' + cell.res + '" style="width:8px;height:8px;border-width:1.4px;"></div></div>') : '<div class="rc"></div>';
+                }
+            }
+            roadEl.innerHTML = h;
+        }
+    });
+}
+
 /* === 多桌大廳與最新好路專區渲染引擎 === */
 function openLobby() {
     document.getElementById('lobby-modal').style.display = 'flex';
@@ -2452,26 +2649,59 @@ function openVipModal() {
     );
 }
 
+function showVipLevelUpBanner(vip) {
+    playWinFanfare();
+    const old = document.getElementById('vip-levelup-fx');
+    if (old) old.remove();
+    const div = document.createElement('div');
+    div.id = 'vip-levelup-fx';
+    div.style.cssText = 'position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,rgba(234,179,8,0.22) 0%,transparent 70%);';
+    div.innerHTML = '<div style="background:linear-gradient(180deg,#1c1917,#090d16);border:2px solid #fef08a;border-radius:20px;padding:22px 28px;text-align:center;box-shadow:0 0 50px rgba(234,179,8,0.85);animation:vipLevelUpPop 3.2s ease-out forwards;">' +
+        '<svg width="46" height="34" viewBox="0 0 46 34" style="margin:0 auto 6px;display:block;"><path d="M4 28 L9 8 L18 18 L23 4 L28 18 L37 8 L42 28 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/><rect x="5" y="30" width="36" height="3" rx="1.5" fill="#eab308"/></svg>' +
+        '<div style="color:#fde047;font-size:0.85rem;font-weight:900;letter-spacing:2.5px;">尊爵榮耀晉升</div>' +
+        '<div class="gold-foil-title" style="font-size:1.6rem;margin:4px 0;">VIP' + vip.lv + ' · ' + vip.name + '</div>' +
+        '<div style="color:#4ade80;font-size:0.82rem;font-weight:900;">週返水已自動提升至 ' + (vip.rebate * 100).toFixed(1) + '%</div>' +
+    '</div>';
+    document.body.appendChild(div);
+    setTimeout(() => { if (div.parentNode) div.remove(); }, 3300);
+}
+
 function openLimitModal() {
     if (!curUser || !db[curUser]) return;
     const uObj = db[curUser];
     const curTier = getUserLimitTier(uObj);
+    const limCfg = LIMIT_TIERS[curTier] || LIMIT_TIERS[1];
     const turn = getEffectiveWeekTurnover(uObj);
 
-    let html = '<div style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">目前本週有效流水：<b style="color:#fde047;">' + turn.toLocaleString() + '</b>（達標自動升級，亦由專屬客服依VIP禮遇手動調整）</div>';
+    const oddsHtml =
+        '<div style="background:rgba(0,0,0,0.45);border:1px solid rgba(234,179,8,0.35);border-radius:10px;padding:10px;margin-bottom:10px;">' +
+            '<div style="color:#fde047;font-weight:900;font-size:0.85rem;margin-bottom:6px;">一、殿堂標準與免傭賠率說明</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:0.76rem;color:#e2e8f0;">' +
+                '<div>• 閒贏：<b style="color:#38bdf8;">1 : 1</b></div>' +
+                '<div>• 莊贏(標準)：<b style="color:#f87171;">1 : 0.95</b></div>' +
+                '<div>• 莊贏(免傭)：<b style="color:#fde047;">1 : 1 (莊6點賠半 1:0.5)</b></div>' +
+                '<div>• 和局：<b style="color:#4ade80;">1 : 8 (退莊閒本金)</b></div>' +
+                '<div>• 莊對 / 閒對：<b style="color:#fde047;">1 : 11</b></div>' +
+                '<div>• 幸運6：<b style="color:#fde047;">兩張 1:12 / 三張 1:20</b></div>' +
+            '</div>' +
+        '</div>';
+
+    let tiersHtml = '<div style="font-size:0.78rem;color:#cbd5e1;margin-bottom:8px;">您目前的專屬限紅：<b style="color:#4ade80;">' + limCfg.label + '</b>（本週流水 ' + turn.toLocaleString() + '）</div>';
     new Array(1, 2, 3).forEach(tId => {
         const cfg = LIMIT_TIERS[tId];
         const active = (tId === curTier);
-        html += '<div style="padding:10px 12px;border-radius:10px;margin-bottom:8px;background:' + (active ? 'rgba(234,179,8,0.18)' : 'rgba(255,255,255,0.04)') + ';border:1.5px solid ' + (active ? '#fde047' : 'rgba(255,255,255,0.1)') + ';">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-                '<span style="font-weight:900;color:' + (active ? '#fde047' : '#fff') + ';">' + cfg.label + (active ? ' 【目前使用中】' : '') + '</span>' +
-                '<span style="font-size:0.72rem;color:#94a3b8;">門檻：' + cfg.reqTurn.toLocaleString() + ' 流水</span>' +
+        tiersHtml += '<div style="padding:9px 11px;border-radius:10px;margin-bottom:6px;background:' + (active ? 'rgba(234,179,8,0.18)' : 'rgba(255,255,255,0.04)') + ';border:1.5px solid ' + (active ? '#fde047' : 'rgba(255,255,255,0.1)') + ';">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;font-size:0.8rem;">' +
+                '<span style="font-weight:900;color:' + (active ? '#fde047' : '#fff') + ';">' + cfg.label + (active ? ' 【目前生效】' : '') + '</span>' +
+                '<span style="font-size:0.7rem;color:#94a3b8;">門檻：' + cfg.reqTurn.toLocaleString() + '</span>' +
             '</div>' +
-            '<div style="font-size:0.74rem;color:#94a3b8;">莊/閒：50-' + cfg.main.at(1).toLocaleString() + ' ｜ 和：50-' + cfg.tie.at(1).toLocaleString() + ' ｜ 對子：50-' + cfg.pair.at(1).toLocaleString() + ' ｜ 幸運6：50-' + cfg.s6.at(1).toLocaleString() + '</div>' +
+            '<div style="font-size:0.72rem;color:#94a3b8;">莊/閒：50-' + cfg.main.at(1).toLocaleString() + ' ｜ 和：50-' + cfg.tie.at(1).toLocaleString() + ' ｜ 對子：50-' + cfg.pair.at(1).toLocaleString() + ' ｜ 幸運6：50-' + cfg.s6.at(1).toLocaleString() + '</div>' +
         '</div>';
     });
-    openInfoModal('🎯 三階動態限紅與保級', html);
+
+    openInfoModal('賠率與專屬限紅', oddsHtml + tiersHtml);
 }
+
 
 function openLogsModal() {
     if (!curUser || !db[curUser]) return;
@@ -2510,23 +2740,28 @@ function openLogsModal() {
     );
 }
 function openRulesModal() {
-    openInfoModal('📜 殿堂規則與交收須知',
-        '<div style="display:flex;flex-direction:column;gap:10px;font-size:0.82rem;line-height:1.6;color:#e2e8f0;">' +
-            '<div style="background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.4);border-radius:10px;padding:10px;">' +
-                '<div style="color:#fde047;font-weight:900;margin-bottom:4px;">一、尊爵開分與保證金制度</div>' +
-                '<div>• 新會員首次開分需預繳 <b style="color:#fde047;">50% 保證金</b>，系統即刻授予 100% 完整信用額度。<br>• 限紅共分三階（50-5K / 50-50K / 50-100K），依每週有效流水自動晉升。</div>' +
+    openInfoModal('殿堂規則與貴賓福利',
+        '<div style="display:flex;flex-direction:column;gap:9px;font-size:0.8rem;line-height:1.58;color:#e2e8f0;">' +
+            '<div style="background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.45);border-radius:10px;padding:10px;">' +
+                '<div style="color:#fde047;font-weight:900;margin-bottom:3px;">一、尊爵開分與保證金制度</div>' +
+                '<div>• 新會員首次開分需預繳 <b style="color:#fde047;">50% 保證金</b>，系統即刻授予 100% 完整信用額度。<br>• 限紅共分三階（50-5K / 50-50K / 50-100K），可依流水晉升或由專屬管理員調整。</div>' +
+            '</div>' +
+            '<div style="background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.42);border-radius:10px;padding:10px;">' +
+                '<div style="color:#4ade80;font-weight:900;margin-bottom:3px;">二、貴賓推薦好友專屬福利</div>' +
+                '<div>• 介紹朋友加入黑峰殿堂並 <b style="color:#fde047;">完成首次出入帳</b>，推薦人即可獲得 <b style="color:#4ade80;">388 彩金禮遇</b>（聯繫認證官方 IG，由專屬管理員核實後手動補分入帳）。</div>' +
             '</div>' +
             '<div style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:10px;">' +
-                '<div style="color:#7dd3fc;font-weight:900;margin-bottom:4px;">二、週日結算對帳與交收規範</div>' +
-                '<div>• 固定於 <b style="color:#fde047;">每週日 00:00</b> 進行全週帳務結算與 VIP 週返水自動派彩。<br>• 單週累計輸贏或結算金額達 <b style="color:#4ade80;">100,000（十萬）</b> 以上，一律安排專屬專員 <b style="color:#fde047;">現金當面交收</b>，安全保密。</div>' +
+                '<div style="color:#7dd3fc;font-weight:900;margin-bottom:3px;">三、週日結算對帳與交收規範</div>' +
+                '<div>• 固定於 <b style="color:#fde047;">每週日 00:00</b> 進行全週帳務結算與 VIP 週返水自動派彩。<br>• 單週累計輸贏或結算金額達 <b style="color:#4ade80;">100,000（十萬）</b> 以上，一律安排專屬專員 <b style="color:#fde047;">現金當面交收</b>。</div>' +
             '</div>' +
             '<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px;">' +
-                '<div style="color:#cbd5e1;font-weight:900;margin-bottom:4px;">三、公平防洗碼規範</div>' +
-                '<div>• 全廳採用八副牌（416張）開局前 SHA-512 密碼雜湊鎖定牌序，絕無後台干預。<br>• 同局禁止同時對壓莊與閒，和局退還莊/閒本金且不計入有效流水。</div>' +
+                '<div style="color:#cbd5e1;font-weight:900;margin-bottom:3px;">四、公平防洗碼規範</div>' +
+                '<div>• 全廳採用八副牌（416張）開局前 SHA-512 密碼雜湊鎖定牌序。<br>• 同局禁止同時對壓莊與閒，和局退還莊/閒本金且不計入有效流水。</div>' +
             '</div>' +
         '</div>'
     );
 }
+
 
 async function openVerifyModal() {
     const t = tables.at(curTableIdx);
