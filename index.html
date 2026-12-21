@@ -280,26 +280,39 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.9); z-index: 5;
         }
         .chip-badge.pend { background: #0284c7; border-color: #7dd3fc; }
+                /* 全網 8 顆皇家輻射 3D 立體籌碼（一排全開不滑動＋超清晰高對比數字） */
         .chip-bar {
-            height: 46px; background: #090d16;
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 0 8px; gap: 4px; flex-shrink: 0;
+            height: 48px; background: #090d16; border-top: 1px solid rgba(255,255,255,0.08);
+            display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px;
+            align-items: center; padding: 0 5px; width: 100%; box-sizing: border-box; flex-shrink: 0;
         }
-        .chip-round {
-            width: 36px; height: 36px; border-radius: 50%; font-size: 0.68rem; font-weight: 900;
-            color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.9);
-            border: 2.5px dashed rgba(255,255,255,0.88);
-            box-shadow: inset 0 0 0 2.5px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.4), 0 3px 6px rgba(0,0,0,0.85);
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        .chip-btn {
+            position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 40px; margin: 0 auto;
+            border-radius: 50%; border: 2px solid #fde047;
+            font-family: 'Orbitron', sans-serif; font-weight: 900;
+            font-size: clamp(0.64rem, 2.7vw, 0.78rem); color: #ffffff;
+            text-shadow: 0 1px 2px #000, 0 -1px 2px #000, 1px 0 2px #000, -1px 0 2px #000, 0 0 6px #000;
+            display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+            box-shadow: 0 3px 0 var(--chip-rim, #78350f), 0 5px 8px rgba(0,0,0,0.85), inset 0 0 0 2.5px rgba(0,0,0,0.55);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+            -webkit-tap-highlight-color: transparent;
         }
-        .chip-rect {
-            height: 28px; min-width: 40px; padding: 0 5px; border-radius: 6px;
-            font-size: 0.68rem; font-weight: 900; color: #fff;
-            border: 1.5px solid rgba(255,255,255,0.55);
-            box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), 0 3px 6px rgba(0,0,0,0.85);
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        .chip-btn::before {
+            content: ""; position: absolute; inset: 3px; border-radius: 50%;
+            border: 1.5px dashed rgba(255,255,255,0.85); pointer-events: none;
         }
-        .chip-active { transform: translateY(-4px) scale(1.08); border-color: #fde047 !important; box-shadow: 0 0 12px #fde047 !important; }
+        .chip-btn.chip-active, .chip-btn.active {
+            transform: translateY(-5px) scale(1.14); z-index: 5; border-color: #fef08a;
+            box-shadow: 0 5px 0 var(--chip-rim, #854d0e), 0 8px 16px rgba(250,204,21,0.85), inset 0 0 0 2.5px rgba(0,0,0,0.5);
+        }
+        .chip-c-1   { --chip-rim:#334155; background: repeating-conic-gradient(#475569 0deg 15deg, #f8fafc 15deg 30deg); }
+        .chip-c-5   { --chip-rim:#881337; background: repeating-conic-gradient(#dc2626 0deg 15deg, #facc15 15deg 30deg); }
+        .chip-c-10  { --chip-rim:#1e3a8a; background: repeating-conic-gradient(#2563eb 0deg 15deg, #f8fafc 15deg 30deg); }
+        .chip-c-50  { --chip-rim:#064e3b; background: repeating-conic-gradient(#059669 0deg 15deg, #facc15 15deg 30deg); }
+        .chip-c-100 { --chip-rim:#111827; background: repeating-conic-gradient(#111827 0deg 15deg, #facc15 15deg 30deg); }
+        .chip-c-500 { --chip-rim:#4c1d95; background: repeating-conic-gradient(#7c3aed 0deg 15deg, #f8fafc 15deg 30deg); }
+        .chip-c-1k  { --chip-rim:#9a3412; background: repeating-conic-gradient(#ea580c 0deg 15deg, #f8fafc 15deg 30deg); }
+        .chip-c-5k  { --chip-rim:#831843; background: repeating-conic-gradient(#db2777 0deg 15deg, #facc15 15deg 30deg); }
         .stat-bar {
             height: 36px; background: #0c1220; border-top: 1px solid rgba(255,255,255,0.08);
             display: flex; align-items: center; justify-content: space-between;
@@ -626,16 +639,16 @@
         </div>
     </div>
     <!-- 7. 立體雙圈籌碼(1~50) ＋ 尊爵方形籌碼(100~5000) -->
-    <div class="chip-bar chip-rack-scroll">
-        <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
-        <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
-        <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
-        <button class="chip-round chip-btn" style="background:#059669;" onclick="selectChip(50,this)">50</button>
-        <button class="chip-rect chip-btn" style="background:#2563eb;" onclick="selectChip(100,this)">100</button>
-        <button class="chip-rect chip-btn" style="background:#7c3aed;" onclick="selectChip(500,this)">500</button>
-        <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
-        <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
-    </div>
+            <div class="chip-bar">
+            <button class="chip-btn chip-c-1 chip-active" onclick="selectChip(1,this)">1</button>
+            <button class="chip-btn chip-c-5" onclick="selectChip(5,this)">5</button>
+            <button class="chip-btn chip-c-10" onclick="selectChip(10,this)">10</button>
+            <button class="chip-btn chip-c-50" onclick="selectChip(50,this)">50</button>
+            <button class="chip-btn chip-c-100" onclick="selectChip(100,this)">100</button>
+            <button class="chip-btn chip-c-500" onclick="selectChip(500,this)">500</button>
+            <button class="chip-btn chip-c-1k" onclick="selectChip(1000,this)">1K</button>
+            <button class="chip-btn chip-c-5k" onclick="selectChip(5000,this)">5K</button>
+        </div>
 
     <!-- 主桌勾叉懸浮確認／取消按鈕 -->
     <div id="main-float-actions" class="float-actions">
@@ -738,14 +751,14 @@
             <button class="fa-no" onclick="cancelGoodRoadBets()">✕</button>
         </div>
         <div id="lb-chip-bar" class="chip-bar" style="display:none;">
-            <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
-            <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
-            <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
-            <button class="chip-round chip-btn" style="background:#059669;" onclick="selectChip(50,this)">50</button>
-            <button class="chip-rect chip-btn" style="background:#2563eb;" onclick="selectChip(100,this)">100</button>
-            <button class="chip-rect chip-btn" style="background:#7c3aed;" onclick="selectChip(500,this)">500</button>
-            <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
-            <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
+             <button class="chip-btn chip-c-1 chip-active" onclick="selectChip(1,this)">1</button>
+            <button class="chip-btn chip-c-5" onclick="selectChip(5,this)">5</button>
+            <button class="chip-btn chip-c-10" onclick="selectChip(10,this)">10</button>
+            <button class="chip-btn chip-c-50" onclick="selectChip(50,this)">50</button>
+            <button class="chip-btn chip-c-100" onclick="selectChip(100,this)">100</button>
+            <button class="chip-btn chip-c-500" onclick="selectChip(500,this)">500</button>
+            <button class="chip-btn chip-c-1k" onclick="selectChip(1000,this)">1K</button>
+            <button class="chip-btn chip-c-5k" onclick="selectChip(5000,this)">5K</button>
         </div>
     </div>
 
@@ -764,14 +777,14 @@
             <button class="fa-no" onclick="cancelGoodRoadBets()">✕</button>
         </div>
         <div class="chip-bar">
-            <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
-            <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
-            <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
-            <button class="chip-round chip-btn" style="background:#059669;" onclick="selectChip(50,this)">50</button>
-            <button class="chip-rect chip-btn" style="background:#2563eb;" onclick="selectChip(100,this)">100</button>
-            <button class="chip-rect chip-btn" style="background:#7c3aed;" onclick="selectChip(500,this)">500</button>
-            <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
-            <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
+                     <button class="chip-btn chip-c-1 chip-active" onclick="selectChip(1,this)">1</button>
+            <button class="chip-btn chip-c-5" onclick="selectChip(5,this)">5</button>
+            <button class="chip-btn chip-c-10" onclick="selectChip(10,this)">10</button>
+            <button class="chip-btn chip-c-50" onclick="selectChip(50,this)">50</button>
+            <button class="chip-btn chip-c-100" onclick="selectChip(100,this)">100</button>
+            <button class="chip-btn chip-c-500" onclick="selectChip(500,this)">500</button>
+            <button class="chip-btn chip-c-1k" onclick="selectChip(1000,this)">1K</button>
+            <button class="chip-btn chip-c-5k" onclick="selectChip(5000,this)">5K</button>   
         </div>
     </div>
 
