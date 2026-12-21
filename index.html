@@ -2874,41 +2874,107 @@ setInterval(() => {
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
 }, 800);
                            
-</script>
+</script>        
 <script>
-/* === 黑峰殿堂：DG同款貼身大圓鈕(✕左 / 籌碼中 / ✓右) ＋ 綠底確認膠囊 ＋ 註冊暱稱與VIP流水全同步 === */
+/* === 黑峰殿堂：唯一統一核心引擎（追加下注勾叉 / 限紅封頂 / 三棲立體籌碼 / 快閃2下問路 / VIP註冊暱稱同步） === */
 (function() {
     let lastActivePendId = '';
 
+    // 1. 統一限紅計算與封頂檢查：最低50(餘額夠自動補齊、不足50跳洽管理員)，最高限紅封頂超過不收
+    window.calcValidBetAdd = function(side, curTotalOnSide, allPendTotal, balance) {
+        const uObj = (typeof curUser !== 'undefined' && curUser && typeof db !== 'undefined' && db[curUser]) ? db[curUser] : null;
+        const tier = (typeof getBpLimitTier === 'function') ? getBpLimitTier(uObj) : 1;
+        const limCfg = (typeof BP_LIMIT_TIERS !== 'undefined' && BP_LIMIT_TIERS[tier])
+            ? BP_LIMIT_TIERS[tier]
+            : { main: new Array(50, 5000), tie: new Array(50, 600), pair: new Array(50, 500), s6: new Array(50, 300) };
+
+        const minLim = 50;
+        const maxLim = side === 'lucky6' ? limCfg.s6.at(1)
+            : (side === 'tie' ? limCfg.tie.at(1)
+            : ((side === 'ppair' || side === 'bpair') ? limCfg.pair.at(1) : limCfg.main.at(1)));
+
+        const availBal = Math.floor((Number(balance || 0) - Number(allPendTotal || 0)) * 100) / 100;
+        const curSide = Number(curTotalOnSide || 0);
+
+        if (curSide >= maxLim) {
+            alert('該注區已達最高限紅 ' + maxLim + ' 封頂，不再收注！');
+            return 0;
+        }
+        if (availBal <= 0) {
+            alert('餘額不足，請洽管理員！');
+            return 0;
+        }
+
+        const roomLeft = Math.round((maxLim - curSide) * 100) / 100;
+        let add = Math.min(Number(selectedChip || 50), availBal, roomLeft);
+
+        if (curSide + add < minLim) {
+            const need = Math.round((minLim - curSide) * 100) / 100;
+            if (availBal >= need && roomLeft >= need) {
+                add = need;
+            } else {
+                alert('餘額不足，請洽管理員！');
+                return 0;
+            }
+        }
+        return Math.round(add * 100) / 100;
+    };
+
+    // 2. 統一皇家3D立體籌碼外觀（已確認顯示綠底打勾膠囊，只要有未確認追加金額就顯示待確認狀態並掛勾叉）
+    window.buildUnifiedChipHtml = function(tot, hasPending) {
+        let cls = 'chip-c-1';
+        if (tot >= 5000) cls = 'chip-c-5k';
+        else if (tot >= 1000) cls = 'chip-c-1k';
+        else if (tot >= 500) cls = 'chip-c-500';
+        else if (tot >= 100) cls = 'chip-c-100';
+        else if (tot >= 50) cls = 'chip-c-50';
+        else if (tot >= 10) cls = 'chip-c-10';
+        else if (tot >= 5) cls = 'chip-c-5';
+
+        const pillHtml = hasPending
+            ? '<div style="background:rgba(15,23,42,0.94);border:1px solid #facc15;color:#fde047;font-size:0.6rem;font-weight:900;padding:1px 6px;border-radius:999px;margin-bottom:2px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.85);">' + tot + '</div>'
+            : '<div style="background:linear-gradient(180deg,#22c55e,#15803d);border:1px solid #86efac;color:#ffffff;font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:999px;margin-bottom:2px;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.85);"><span>' + tot + '</span><span style="width:9px;height:9px;border-radius:50%;border:1px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:0.5rem;">✓</span></div>';
+
+        const opacityStyle = hasPending ? 'opacity:0.88;outline:1.5px dashed #fde047;outline-offset:2px;' : '';
+        return '<div class="dg-chip-unit" data-ispend="' + (hasPending ? '1' : '0') + '" style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;position:relative;z-index:' + (hasPending ? '60' : '10') + ';pointer-events:none;overflow:visible;">' +
+            pillHtml +
+            '<div class="chip-btn ' + cls + '" style="width:26px;height:26px;max-width:26px;font-size:0.58rem;pointer-events:none;flex-shrink:0;' + opacityStyle + '">' + tot + '</div>' +
+        '</div>';
+    };
+
+    window.getPlacedChipHtml = function(tot, isPend) {
+        return window.buildUnifiedChipHtml(tot, !!isPend);
+    };
+
+    // 3. 追蹤最後點擊的下注格（支援已確認後再追加下注）與統一取消/確認控制
     document.addEventListener('pointerdown', function(e) {
-        const z = e.target.closest('[data-side], [id^="zone-"], [id^="bet-"], [onclick*="placeBet"], [onclick*="betZone"]');
+        const z = e.target.closest('#zone-player, #zone-banker, #zone-tie, #zone-ppair, #zone-bpair, #zone-lucky6, [data-side], [id^="zone-"], [id^="bet-"]');
         if (z) {
             const ds = z.getAttribute('data-side') || z.id.replace(/^(zone-|bet-)/, '');
             if (ds) lastActivePendId = 'main_' + ds;
-            else {
-                const m = (z.getAttribute('onclick') || '').match(/['"]([a-zA-Z0-9_]+)['"]/);
-                if (m && m[1]) lastActivePendId = 'main_' + m[1];
-            }
         }
-        const mBtn = e.target.closest('[onclick*="goodRoadBet"], [onclick*="multiBet"], [onclick*="betGoodRoad"]');
+        const mBtn = e.target.closest('[onclick*="stageGoodRoadBet"], [onclick*="goodRoadBet"], [onclick*="multiBet"]');
         if (mBtn) {
             const m = (mBtn.getAttribute('onclick') || '').match(/\((\d+)\s*,\s*['"]([a-zA-Z0-9_]+)['"]/);
             if (m && m[1] !== undefined && m[2]) lastActivePendId = 'gr_' + m[1] + '_' + m[2];
         }
     }, true);
+
     window.dgDoCancelAll = function(ev) {
         if (ev) { ev.stopPropagation(); ev.preventDefault(); }
         const gr = document.getElementById('goodroad-modal');
         const lb = document.getElementById('lobby-modal');
         const isMulti = (gr && gr.style.display === 'flex') || (lb && lb.style.display === 'flex');
+        lastActivePendId = '';
         if (!isMulti) {
             if (typeof cancelBets === 'function') cancelBets();
-            else { window.pending = {}; if (typeof pending !== 'undefined') pending = {}; }
+            window.pending = {};
+            if (typeof pending !== 'undefined') Object.keys(pending).forEach(k => delete pending[k]);
         } else {
             if (typeof cancelGoodRoadBets === 'function') cancelGoodRoadBets();
-            else { window.goodRoadPending = {}; if (typeof goodRoadPending !== 'undefined') goodRoadPending = {}; }
+            window.goodRoadPending = {};
+            if (typeof goodRoadPending !== 'undefined') Object.keys(goodRoadPending).forEach(k => delete goodRoadPending[k]);
         }
-        lastActivePendId = '';
         if (typeof updateUI === 'function') updateUI();
         if (typeof playChipSound === 'function') playChipSound();
     };
@@ -2921,54 +2987,16 @@ setInterval(() => {
         lastActivePendId = '';
         if (!isMulti) {
             if (typeof confirmBets === 'function') confirmBets();
+            window.pending = {};
+            if (typeof pending !== 'undefined') Object.keys(pending).forEach(k => delete pending[k]);
         } else {
             if (typeof confirmGoodRoadBets === 'function') confirmGoodRoadBets();
+            window.goodRoadPending = {};
+            if (typeof goodRoadPending !== 'undefined') Object.keys(goodRoadPending).forEach(k => delete goodRoadPending[k]);
         }
     };
-    function buildChipWithOptionalActions(tot, isPend, chipId) {
-        let cls = 'chip-c-1';
-        if (tot >= 5000) cls = 'chip-c-5k';
-        else if (tot >= 1000) cls = 'chip-c-1k';
-        else if (tot >= 500) cls = 'chip-c-500';
-        else if (tot >= 100) cls = 'chip-c-100';
-        else if (tot >= 50) cls = 'chip-c-50';
-        else if (tot >= 10) cls = 'chip-c-10';
-        else if (tot >= 5) cls = 'chip-c-5';
 
-        const pillHtml = isPend
-            ? '<div style="background:rgba(15,23,42,0.94);border:1px solid #facc15;color:#fde047;font-size:0.6rem;font-weight:900;padding:1px 6px;border-radius:999px;margin-bottom:2px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.85);">' + tot + '</div>'
-            : '<div style="background:linear-gradient(180deg,#22c55e,#15803d);border:1px solid #86efac;color:#ffffff;font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:999px;margin-bottom:2px;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.85);"><span>' + tot + '</span><span style="width:9px;height:9px;border-radius:50%;border:1px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:0.5rem;">✓</span></div>';
-
-        const opacityStyle = isPend ? 'opacity:0.86;outline:1.5px dashed #fde047;outline-offset:2px;' : '';
-        const showBtns = isPend && (!chipId || !lastActivePendId || chipId === lastActivePendId);
-
-        const topActionBar = showBtns
-            ? '<div style="position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;display:inline-flex;align-items:center;gap:8px;z-index:80;pointer-events:auto;">' +
-                '<button type="button" onpointerdown="dgDoCancelAll(event)" onclick="dgDoCancelAll(event)" style="pointer-events:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #fecaca;background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);color:#fff;font-size:0.9rem;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,0.95);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">✕</button>' +
-                '<button type="button" onpointerdown="dgDoConfirmAll(event)" onclick="dgDoConfirmAll(event)" style="pointer-events:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #bbf7d0;background:radial-gradient(circle at 35% 30%,#4ade80,#15803d);color:#fff;font-size:0.95rem;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,0.95);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">✓</button>' +
-              '</div>'
-            : '';
-
-        return '<div class="dg-chip-unit" data-ispend="' + (isPend ? '1' : '0') + '" style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;position:relative;z-index:' + (showBtns ? '60' : '10') + ';pointer-events:none;overflow:visible;">' +
-            topActionBar +
-            pillHtml +
-            '<div class="chip-btn ' + cls + '" style="width:26px;height:26px;max-width:26px;font-size:0.58rem;pointer-events:none;flex-shrink:0;' + opacityStyle + '">' + tot + '</div>' +
-        '</div>';
-    }
-
-    window.getPlacedChipHtml = function(tot, isPend) {
-        if (!isPend) return buildChipWithOptionalActions(tot, false, '');
-        const grObj = (typeof window.goodRoadPending !== 'undefined' && window.goodRoadPending)
-            ? window.goodRoadPending
-            : ((typeof goodRoadPending !== 'undefined' && goodRoadPending) ? goodRoadPending : {});
-        const activeGrKeys = Object.keys(grObj).filter(k => Number(grObj[k] || 0) > 0);
-        const targetGrKey = (lastActivePendId && lastActivePendId.startsWith('gr_') && activeGrKeys.includes(lastActivePendId.slice(3)))
-            ? lastActivePendId.slice(3)
-            : (activeGrKeys.length > 0 ? activeGrKeys[activeGrKeys.length - 1] : '');
-        return buildChipWithOptionalActions(tot, true, targetGrKey ? ('gr_' + targetGrKey) : '');
-    };
-
-    function renderMainTableChipsPatch(t, pendObj) {
+    function renderMainTableZones(t, pendObj) {
         if (!t) return;
         const zoneMap = {
             ppair:  new Array('ppair', 'pPair', 'playerPair'),
@@ -2979,14 +3007,6 @@ setInterval(() => {
             banker: new Array('banker')
         };
 
-        const pendKeys = Object.keys(pendObj || {}).filter(k => Number(pendObj[k] || 0) > 0);
-        let activeMainSide = '';
-        if (pendKeys.length > 0) {
-            const cleanLast = lastActivePendId.replace(/^main_/, '');
-            activeMainSide = pendKeys.includes(cleanLast) ? cleanLast : pendKeys[pendKeys.length - 1];
-            lastActivePendId = 'main_' + activeMainSide;
-        }
-
         Object.entries(zoneMap).forEach(([stdKey, aliases]) => {
             let confVal = 0, pendVal = 0;
             aliases.forEach(k => {
@@ -2994,8 +3014,8 @@ setInterval(() => {
                 pendVal += Number((pendObj && pendObj[k]) || 0);
             });
             const tot = Math.round((confVal + pendVal) * 100) / 100;
-            const isPend = pendVal > 0 && confVal === 0;
-            const isTarget = isPend && (aliases.includes(activeMainSide) || stdKey === activeMainSide);
+            // 只要這格有未確認金額（包含「已確認100＋再追加100=200」），hasPend 就是 true，會自動跳出勾叉！
+            const hasPend = pendVal > 0;
 
             const candidateIds = new Array('chip-' + stdKey, 'zone-chip-' + stdKey, 'bet-chip-' + stdKey, 'chips-' + stdKey, 'placed-' + stdKey);
             let targetBox = null;
@@ -3006,8 +3026,7 @@ setInterval(() => {
             if (!targetBox) {
                 const zoneEl = document.getElementById('zone-' + stdKey) ||
                                document.getElementById('bet-' + stdKey) ||
-                               document.querySelector('[data-side="' + stdKey + '"]') ||
-                               document.querySelector('[onclick*="' + stdKey + '"]');
+                               document.querySelector('[data-side="' + stdKey + '"]');
                 if (zoneEl) {
                     targetBox = zoneEl.querySelector('.zone-chips, .chip-slot, .placed-chip-wrap, .bet-chip-box');
                     if (!targetBox) {
@@ -3022,235 +3041,20 @@ setInterval(() => {
 
             if (targetBox) {
                 targetBox.style.overflow = 'visible';
-                const sig = String(tot) + '_' + (isPend ? '1' : '0') + '_' + (isTarget ? '1' : '0');
+                const sig = String(tot) + '_' + (hasPend ? '1' : '0');
                 if (tot <= 0) {
                     if (targetBox.innerHTML !== '') { targetBox.innerHTML = ''; targetBox.dataset.lastVal = ''; }
-                } else if (targetBox.dataset.lastVal !== sig) {
-                    targetBox.innerHTML = buildChipWithOptionalActions(tot, isPend, isTarget ? ('main_' + stdKey) : 'none');
-                    targetBox.dataset.lastVal = sig;
+                } else if (targetBox.dataset.lastVal !== stateSigSafe(sig)) {
+                    targetBox.innerHTML = window.buildUnifiedChipHtml(tot, hasPend);
+                    targetBox.dataset.lastVal = stateSigSafe(sig);
                 }
             }
         });
     }
 
-    function syncAllPatch() {
-        if (typeof curUser === 'undefined' || !curUser || typeof db === 'undefined' || !db[curUser]) return;
-        const uObj = db[curUser];
-        const balStr = Number(uObj.balance || 0).toFixed(2);
+    function stateSigSafe(s) { return s; }
 
-        new Array('ui-balance', 'bal-display', 'lb-balance', 'gr-balance').forEach(id => {
-            const el = document.getElementById(id);
-            if (el && el.innerText !== balStr) el.innerText = balStr;
-        });
-
-        new Array('main-float-actions', 'lb-float-actions', 'gr-float-actions', 'dg-3btn-bar').forEach(id => {
-            const el = document.getElementById(id);
-            if (el && el.style.display !== 'none') el.style.display = 'none';
-        });
-
-        if (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined' && tables[curTableIdx]) {
-            const t = tables[curTableIdx];
-            const mainPendObj = (typeof window.pending !== 'undefined' && window.pending)
-                ? window.pending
-                : ((typeof pending !== 'undefined' && pending) ? pending : {});
-            const mainConfSum = Object.values(t.bets || {}).reduce((a, b) => a + Number(b || 0), 0);
-            const mainPendSum = Object.values(mainPendObj).reduce((a, b) => a + Number(b || 0), 0);
-            const totBet = Math.round((mainConfSum + mainPendSum) * 100) / 100;
-
-            new Array('ui-bet', 'bet-display', 'cur-bet-display', 'tot-bet').forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.innerText = totBet;
-            });
-
-            const winVal = (typeof curRoundNetDisplay !== 'undefined' && curRoundNetDisplay !== null)
-                ? curRoundNetDisplay
-                : (typeof lastWinLoss !== 'undefined' ? lastWinLoss : 0);
-            new Array('ui-win', 'win-display', 'last-win-display', 'net-win').forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.innerText = (winVal > 0 ? '+' : '') + winVal;
-                    el.style.color = winVal > 0 ? '#4ade80' : (winVal < 0 ? '#f87171' : '#fde047');
-                }
-            });
-
-            renderMainTableChipsPatch(t, mainPendObj);
-        }
-
-        const gr = document.getElementById('goodroad-modal');
-        const lb = document.getElementById('lobby-modal');
-        const activeContainer = (gr && gr.style.display === 'flex') ? gr : ((lb && lb.style.display === 'flex') ? lb : null);
-        if (activeContainer) {
-            const pendUnits = activeContainer.querySelectorAll('.dg-chip-unit[data-ispend="1"]');
-            pendUnits.forEach((unit, idx) => {
-                const btns = unit.querySelectorAll('button');
-                const show = (idx === pendUnits.length - 1);
-                btns.forEach(b => { b.style.display = show ? 'flex' : 'none'; });
-            });
-        }
-
-        if (typeof getBpWeekKey === 'function' && typeof getBpVipInfo === 'function') {
-            const curWk = getBpWeekKey();
-            let wkTurn = 0;
-            const logs = Array.isArray(uObj.logs) ? uObj.logs : new Array();
-            logs.forEach(it => {
-                if (!it || it.result === '和') return;
-                let itemTs = it.ts || 0;
-                if (!itemTs && (it.date || it.time)) {
-                    const rawStr = String(it.date || '') + (it.time ? (' ' + String(it.time)) : '');
-                    const parsed = Date.parse(rawStr.replace(/-/g, '/'));
-                    if (!isNaN(parsed)) itemTs = parsed;
-                }
-                if (itemTs && getBpWeekKey(itemTs) !== curWk) return;
-                if (it.bet && typeof it.bet === 'object') {
-                    const b = it.bet;
-                    wkTurn += Math.abs((b.banker || 0) - (b.player || 0)) + (b.tie || 0) + (b.bPair || 0) + (b.pPair || 0) + (b.super6 || 0);
-                } else {
-                    wkTurn += Number(it.totalBet || it.bet || 0);
-                }
-            });
-            if (uObj.weekKey === curWk && typeof uObj.weekTurnover === 'number') {
-                wkTurn = Math.max(wkTurn, uObj.weekTurnover);
-            }
-            wkTurn = Math.round(wkTurn * 100) / 100;
-            uObj.weekKey = curWk;
-            uObj.weekTurnover = wkTurn;
-
-            const vip = getBpVipInfo(wkTurn);
-            const titleTxt = vip.name + ' · ' + curUser;
-            new Array('lobby-vip-text', 'ui-vip-text', 'drawer-vip-text').forEach(id => {
-                const el = document.getElementById(id);
-                if (el && el.innerText !== titleTxt) el.innerText = titleTxt;
-            });
-            document.querySelectorAll('div, span').forEach(el => {
-                if (el.children.length === 0 && el.textContent && el.textContent.indexOf('· 會員') !== -1) {
-                    el.textContent = el.textContent.replace('· 會員', '· ' + curUser);
-                }
-            });
-            if (typeof getBpLimitTier === 'function' && typeof BP_LIMIT_TIERS !== 'undefined') {
-                const lim = BP_LIMIT_TIERS[getBpLimitTier(uObj)];
-                const limEl = document.getElementById('ui-limit-text');
-                if (limEl && lim) limEl.innerText = '限紅 ' + lim.main.at(0) + ' - ' + lim.main.at(1) + ' ▾';
-            }
-        }
-    }
-
-    window.getBpEffectiveTurn = function(uObj) {
-        if (!uObj) return 0;
-        const curWk = (typeof getBpWeekKey === 'function') ? getBpWeekKey() : '';
-        let wkTurn = 0;
-        const logs = Array.isArray(uObj.logs) ? uObj.logs : new Array();
-        logs.forEach(it => {
-            if (!it || it.result === '和') return;
-            let itemTs = it.ts || 0;
-            if (!itemTs && (it.date || it.time)) {
-                const rawStr = String(it.date || '') + (it.time ? (' ' + String(it.time)) : '');
-                const parsed = Date.parse(rawStr.replace(/-/g, '/'));
-                if (!isNaN(parsed)) itemTs = parsed;
-            }
-            if (itemTs && curWk && getBpWeekKey(itemTs) !== curWk) return;
-            if (it.bet && typeof it.bet === 'object') {
-                const b = it.bet;
-                wkTurn += Math.abs((b.banker || 0) - (b.player || 0)) + (b.tie || 0) + (b.bPair || 0) + (b.pPair || 0) + (b.super6 || 0);
-            } else {
-                wkTurn += Number(it.totalBet || it.bet || 0);
-            }
-        });
-        if (uObj.weekKey === curWk && typeof uObj.weekTurnover === 'number') {
-            wkTurn = Math.max(wkTurn, uObj.weekTurnover);
-        }
-        return Math.round(wkTurn * 100) / 100;
-    };
-    // 攔截主桌 6 格點擊：確保任何時候點下去都能正常累加未確認籌碼，絕不被遮罩擋住
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('button')) return;
-        const zone = e.target.closest('#zone-player, #zone-banker, #zone-tie, #zone-ppair, #zone-bpair, #zone-lucky6, [data-side], [id^="zone-"], [id^="bet-"]');
-        if (!zone) return;
-        const side = zone.getAttribute('data-side') || zone.id.replace(/^(zone-|bet-)/, '');
-        if (!side) return;
-        lastActivePendId = 'main_' + side;
-    }, true);
-
-    // 覆寫確認與取消：確保確認或取消後本尊 pending 與 window.pending 雙雙徹底歸零，下一把 100% 可再下注
-    const origConfirmBet = window.confirmBet;
-    if (typeof origConfirmBet === 'function') {
-        window.confirmBet = async function() {
-            lastActivePendId = '';
-            const res = await origConfirmBet.apply(this, arguments);
-            window.pending = {};
-            if (typeof pending !== 'undefined') {
-                Object.keys(pending).forEach(k => delete pending[k]);
-            }
-            syncAllPatch();
-            return res;
-        };
-    }
-
-    const origCancelBet = window.cancelBet;
-    if (typeof origCancelBet === 'function') {
-        window.cancelBet = function() {
-            lastActivePendId = '';
-            const res = origCancelBet.apply(this, arguments);
-            window.pending = {};
-            if (typeof pending !== 'undefined') {
-                Object.keys(pending).forEach(k => delete pending[k]);
-            }
-            syncAllPatch();
-            return res;
-        };
-    }
-
-    // 自動接管多桌廳與最新好路專區：未確認與已確認下注一律顯示皇家3D立體籌碼，且未確認籌碼左右兩側長出 ✕ 與 ✓ 圓鈕
-    setInterval(function() {
-        syncAllPatch();
-        new Array('gr-list-body', 'lobby-list').forEach(cid => {
-            const box = document.getElementById(cid);
-            if (!box || box.offsetParent === null) return;
-
-            // 1. 若卡片內「已確認下注」只顯示純數字膠囊（無立體籌碼），自動升級為皇家3D立體籌碼＋綠底打勾膠囊
-            box.querySelectorAll('div, span').forEach(el => {
-                if (el.children.length > 0) return;
-                if (el.closest('.dg-chip-unit, .placed-chip, .dg-ghost-wrap')) return;
-                const txt = (el.textContent || '').trim();
-                if (!/^\d+(\.\d+)?$/.test(txt)) return;
-                const val = Number(txt);
-                if (val <= 0) return;
-                const bg = getComputedStyle(el).backgroundColor || '';
-                const bdr = getComputedStyle(el).borderColor || '';
-                if (bg.indexOf('22, 163, 74') !== -1 || bg.indexOf('34, 197, 94') !== -1 || bg.indexOf('21, 128, 61') !== -1 || bdr.indexOf('74, 222, 128') !== -1 || bdr.indexOf('34, 197, 94') !== -1) {
-                    el.innerHTML = buildChipWithOptionalActions(val, false, 'none');
-                    el.style.background = 'transparent';
-                    el.style.border = 'none';
-                    el.style.padding = '0';
-                }
-            });
-
-            // 2. 掃描所有未確認籌碼（.pend-ghost 或 .dg-chip-unit[data-ispend="1"]），確保只有最後一顆左右兩側長出 ✕ 與 ✓
-            const ghosts = Array.from(box.querySelectorAll('.pend-ghost, .dg-chip-unit[data-ispend="1"]'));
-            ghosts.forEach((el, idx) => {
-                let p = el.parentElement;
-                for (let i = 0; i < 4 && p && p !== box; i++) {
-                    if (getComputedStyle(p).overflow !== 'visible') p.style.overflow = 'visible';
-                    p = p.parentElement;
-                }
-
-                const isLast = (idx === ghosts.length - 1);
-                if (el.classList.contains('dg-chip-unit')) {
-                    el.querySelectorAll('button').forEach(b => { b.style.display = isLast ? 'flex' : 'none'; });
-                    return;
-               }
-
-                const rawVal = Number((el.textContent || '').replace(/[^\d.]/g, '')) || 50;
-                const unitHtml = buildChipWithOptionalActions(rawVal, true, isLast ? 'active' : 'none');
-                const holder = document.createElement('div');
-                holder.className = 'dg-ghost-wrap';
-                holder.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:50;overflow:visible;';
-                holder.innerHTML = unitHtml;
-                el.parentNode.replaceChild(holder, el);
-            });
-        });
-    }, 200);
-})();
-    // === DG 同款莊問路 / 閒問路：按鈕內建紅藍三路預測圖示 ＋ 點擊快閃 2 下即自動清除（連點不卡死） ===
+    // 4. DG 同款莊問路 / 閒問路（按鈕內建紅藍三路預測圖示 ＋ 點擊快閃 2 下即自動清除，連點不卡死）
     if (!document.getElementById('dg-ask-blink-style')) {
         const st = document.createElement('style');
         st.id = 'dg-ask-blink-style';
@@ -3365,8 +3169,35 @@ setInterval(() => {
         }, 880);
     };
 
-    setInterval(updateAskRoadButtonsUI, 800);
-    // 終極防裁切浮動層：無論在主桌、多桌廳還是最新好路專區，只要有未確認籌碼，直接用視窗精準座標把 ✕ 與 ✓ 貼在最後一顆未確認籌碼正上方（絕不被任何框線裁切）
+    // 5. VIP 有效流水與註冊暱稱全同步
+    window.getBpEffectiveTurn = function(uObj) {
+        if (!uObj) return 0;
+        const curWk = (typeof getBpWeekKey === 'function') ? getBpWeekKey() : '';
+        let wkTurn = 0;
+        const logs = Array.isArray(uObj.logs) ? uObj.logs : new Array();
+        logs.forEach(it => {
+            if (!it || it.result === '和') return;
+            let itemTs = it.ts || 0;
+            if (!itemTs && (it.date || it.time)) {
+                const rawStr = String(it.date || '') + (it.time ? (' ' + String(it.time)) : '');
+                const parsed = Date.parse(rawStr.replace(/-/g, '/'));
+                if (!isNaN(parsed)) itemTs = parsed;
+            }
+            if (itemTs && curWk && getBpWeekKey(itemTs) !== curWk) return;
+            if (it.bet && typeof it.bet === 'object') {
+                const b = it.bet;
+                wkTurn += Math.abs((b.banker || 0) - (b.player || 0)) + (b.tie || 0) + (b.bPair || 0) + (b.pPair || 0) + (b.super6 || 0);
+            } else {
+                wkTurn += Number(it.totalBet || it.bet || 0);
+            }
+        });
+        if (uObj.weekKey === curWk && typeof uObj.weekTurnover === 'number') {
+            wkTurn = Math.max(wkTurn, uObj.weekTurnover);
+        }
+        return Math.round(wkTurn * 100) / 100;
+    };
+
+    // 6. 終極防裁切浮動勾叉層 ＋ 全網餘額/下注/輸贏/VIP暱稱主巡檢器
     function getFloatingTopBar() {
         let bar = document.getElementById('dg-top-float-bar');
         if (bar) return bar;
@@ -3380,36 +3211,141 @@ setInterval(() => {
         return bar;
     }
 
-    setInterval(function() {
-        syncAllPatch();
-        const bar = getFloatingTopBar();
+    function masterSyncLoop() {
+        if (typeof curUser === 'undefined' || !curUser || typeof db === 'undefined' || !db[curUser]) return;
+        const uObj = db[curUser];
+        const balStr = Number(uObj.balance || 0).toFixed(2);
+
+        new Array('ui-balance', 'bal-display', 'lb-balance', 'gr-balance').forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.innerText !== balStr) el.innerText = balStr;
+        });
+
+        new Array('main-float-actions', 'lb-float-actions', 'gr-float-actions').forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.style.display !== 'none') el.style.display = 'none';
+        });
+
+        if (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined' && tables.at(curTableIdx)) {
+            const t = tables.at(curTableIdx);
+            const mainPendObj = (typeof window.pending !== 'undefined' && window.pending)
+                ? window.pending
+                : ((typeof pending !== 'undefined' && pending) ? pending : {});
+            const mainConfSum = Object.values(t.bets || {}).reduce((a, b) => a + Number(b || 0), 0);
+            const mainPendSum = Object.values(mainPendObj).reduce((a, b) => a + Number(b || 0), 0);
+            const totBet = Math.round((mainConfSum + mainPendSum) * 100) / 100;
+
+            new Array('ui-bet', 'bet-display', 'cur-bet-display', 'tot-bet').forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = totBet;
+            });
+
+            const winVal = (typeof curRoundNetDisplay !== 'undefined' && curRoundNetDisplay !== null)
+                ? curRoundNetDisplay
+                : (typeof lastWinLoss !== 'undefined' ? lastWinLoss : 0);
+            new Array('ui-win', 'win-display', 'last-win-display', 'net-win').forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.innerText = (winVal > 0 ? '+' : '') + winVal;
+                    el.style.color = winVal > 0 ? '#4ade80' : (winVal < 0 ? '#f87171' : '#fde047');
+                }
+            });
+
+            renderMainTableZones(t, mainPendObj);
+        }
+
         const gr = document.getElementById('goodroad-modal');
         const lb = document.getElementById('lobby-modal');
+        const grPend = (typeof window.goodRoadPending !== 'undefined' && window.goodRoadPending)
+            ? window.goodRoadPending
+            : ((typeof goodRoadPending !== 'undefined' && goodRoadPending) ? goodRoadPending : {});
+
+        new Array('gr-list-body', 'lobby-list').forEach(cid => {
+            const box = document.getElementById(cid);
+            if (!box || box.offsetParent === null) return;
+            box.querySelectorAll('.multi-room-card').forEach(card => {
+                const idx = Number(card.getAttribute('data-idx'));
+                const t = (typeof tables !== 'undefined' && !isNaN(idx)) ? tables.at(idx) : null;
+                if (!t) return;
+                const pTot = Math.round((Number(t.bets.player || 0) + Number(grPend[idx + '_player'] || 0)) * 100) / 100;
+                const bTot = Math.round((Number(t.bets.banker || 0) + Number(grPend[idx + '_banker'] || 0)) * 100) / 100;
+                const pHasPend = Number(grPend[idx + '_player'] || 0) > 0;
+                const bHasPend = Number(grPend[idx + '_banker'] || 0) > 0;
+
+                const pBadge = card.querySelector('.mc-p-badge');
+                if (pBadge) {
+                    const sig = pTot + '_' + (pHasPend ? '1' : '0');
+                    pBadge.style.display = pTot > 0 ? 'inline-block' : 'none';
+                    pBadge.style.background = 'transparent';
+                    pBadge.style.border = 'none';
+                    if (pBadge.dataset.sig !== sig) {
+                        pBadge.dataset.sig = sig;
+                        pBadge.innerHTML = pTot > 0 ? window.buildUnifiedChipHtml(pTot, pHasPend) : '';
+                    }
+                }
+                const bBadge = card.querySelector('.mc-b-badge');
+                if (bBadge) {
+                    const sig = bTot + '_' + (bHasPend ? '1' : '0');
+                    bBadge.style.display = bTot > 0 ? 'inline-block' : 'none';
+                    bBadge.style.background = 'transparent';
+                    bBadge.style.border = 'none';
+                    if (bBadge.dataset.sig !== sig) {
+                        bBadge.dataset.sig = sig;
+                        bBadge.innerHTML = bTot > 0 ? window.buildUnifiedChipHtml(bTot, bHasPend) : '';
+                    }
+                }
+            });
+        });
+
+        const bar = getFloatingTopBar();
         const activeContainer = (gr && gr.style.display === 'flex')
             ? gr
             : ((lb && lb.style.display === 'flex') ? lb : document.body);
-
         const pendUnits = Array.from(activeContainer.querySelectorAll('.dg-chip-unit[data-ispend="1"]'))
             .filter(el => el.offsetParent !== null);
 
         if (pendUnits.length === 0) {
             if (bar.style.display !== 'none') bar.style.display = 'none';
-            return;
+        } else {
+            const targetUnit = pendUnits.at(pendUnits.length - 1);
+            const rect = targetUnit.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                let cx = rect.left + rect.width / 2;
+                cx = Math.max(48, Math.min(window.innerWidth - 48, cx));
+                const cy = Math.max(54, rect.top - 4);
+                bar.style.left = cx + 'px';
+                bar.style.top = cy + 'px';
+                bar.style.display = 'inline-flex';
+            }
         }
 
-        const targetUnit = pendUnits[pendUnits.length - 1];
-        const rect = targetUnit.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-            let cx = rect.left + rect.width / 2;
-            cx = Math.max(48, Math.min(window.innerWidth - 48, cx));
-            const cy = Math.max(54, rect.top - 4);
-            bar.style.left = cx + 'px';
-            bar.style.top = cy + 'px';
-            bar.style.display = 'inline-flex';
+        if (typeof getBpWeekKey === 'function' && typeof getBpVipInfo === 'function') {
+            const curWk = getBpWeekKey();
+            const wkTurn = window.getBpEffectiveTurn(uObj);
+            uObj.weekKey = curWk;
+            uObj.weekTurnover = wkTurn;
+            const vip = getBpVipInfo(wkTurn);
+            const titleTxt = vip.name + ' · ' + curUser;
+            new Array('lobby-vip-text', 'ui-vip-text', 'drawer-vip-text').forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.innerText !== titleTxt) el.innerText = titleTxt;
+            });
+            document.querySelectorAll('div, span').forEach(el => {
+                if (el.children.length === 0 && el.textContent && el.textContent.indexOf('· 會員') !== -1) {
+                    el.textContent = el.textContent.replace('· 會員', '· ' + curUser);
+                }
+            });
+            if (typeof getBpLimitTier === 'function' && typeof BP_LIMIT_TIERS !== 'undefined') {
+                const lim = BP_LIMIT_TIERS[getBpLimitTier(uObj)];
+                const limEl = document.getElementById('ui-limit-text');
+                if (limEl && lim) limEl.innerText = '限紅 ' + lim.main.at(0) + ' - ' + lim.main.at(1) + ' ▾';
+            }
         }
-    }, 150);
+    }
+
+    setInterval(masterSyncLoop, 160);
+    setInterval(updateAskRoadButtonsUI, 800);
 })();
-
 </script>
 </body>
 </html>
