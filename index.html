@@ -736,13 +736,16 @@ button:active { transform: scale(0.96); }
 <div id="app-shell">
             <!-- === 奢華黑金滿版背景登入大廳（logo.jpg 全螢幕滿版鋪底＋流金掃光特效） === -->
     <div id="auth-screen" style="position:fixed;inset:0;z-index:900;background:#05070d;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:20px 18px 32px;overflow:hidden;">
-        <img src="./logo.jpg" alt="黑峰殿堂 BLACK PEAK BACCARAT PALACE" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;z-index:0;">
-        <div style="position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;">
-            <div style="position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(90deg,transparent 0%,rgba(254,249,195,0.14) 35%,rgba(254,240,138,0.45) 50%,rgba(254,249,195,0.14) 65%,transparent 100%);animation:logoGoldSweep 3.6s ease-in-out infinite;"></div>
+        <img
+                <!-- === 奢華黑金滿版背景登入大廳（完整露出燙金大字＋璀璨流金掃光） === -->
+    <div id="auth-screen" style="position:fixed;inset:0;z-index:900;background:#0a0906;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 18px 26px;overflow:hidden;">
+        <img src="./logo.jpg" alt="黑峰殿堂 BLACK PEAK BACCARAT PALACE" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:66%;object-fit:contain;object-position:center top;z-index:0;">
+        <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:66%;z-index:1;pointer-events:none;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(90deg,transparent 0%,rgba(254,249,195,0.16) 35%,rgba(254,240,138,0.52) 50%,rgba(254,249,195,0.16) 65%,transparent 100%);animation:logoGoldSweep 3.4s ease-in-out infinite;"></div>
         </div>
-        <div style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,7,13,0.12) 0%,rgba(5,7,13,0.35) 52%,rgba(5,7,13,0.92) 85%,#05070d 100%);pointer-events:none;"></div>
+        <div style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 48%,rgba(10,9,6,0.85) 64%,#0a0906 76%);pointer-events:none;"></div>
 
-        <div style="position:relative;z-index:2;width:100%;max-width:365px;background:rgba(10,12,20,0.82);backdrop-filter:blur(8px);border:1.5px solid rgba(234,179,8,0.65);border-radius:18px;padding:16px 16px 18px;box-shadow:0 18px 45px rgba(0,0,0,0.95);">
+        <div style="position:relative;z-index:2;width:100%;max-width:365px;background:rgba(12,11,8,0.92);border:1.5px solid rgba(234,179,8,0.72);border-radius:18px;padding:16px 16px 18px;box-shadow:0 18px 45px rgba(0,0,0,0.95),0 0 20px rgba(234,179,8,0.2);">
             <input id="auth-user" type="text" placeholder="請輸入尊爵會員帳號" autocomplete="off" style="width:100%;background:#f8fafc;border:1.5px solid #eab308;border-radius:10px;padding:11px 14px;color:#0f172a;font-size:0.95rem;font-weight:900;margin-bottom:10px;">
             <input id="auth-pass" type="password" placeholder="請輸入登入密碼" style="width:100%;background:#f8fafc;border:1.5px solid #eab308;border-radius:10px;padding:11px 14px;color:#0f172a;font-size:0.95rem;font-weight:900;margin-bottom:12px;">
             <button id="auth-submit-btn" type="button" class="gold-btn" onclick="handleAuthSubmit()" style="padding:12px;font-size:1rem;letter-spacing:1.5px;">尊爵會員登入</button>
@@ -751,6 +754,7 @@ button:active { transform: scale(0.96); }
             </div>
         </div>
     </div>
+
     <!-- === 頂部黑金導覽列（含皇家背景音樂開關） === -->
     <div class="top-nav">
         <button type="button" class="nav-btn" onclick="openLobby()">↩ 大廳</button>
