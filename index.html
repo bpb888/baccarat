@@ -1436,10 +1436,34 @@ function renderGoodRoadList() {
             }
             const pTot = (t.bets.player || 0) + (goodRoadPending[i + '_player'] || 0);
             const bTot = (t.bets.banker || 0) + (goodRoadPending[i + '_banker'] || 0);
+                        const pConf = Number(t.bets.player || 0);
+            const pPend = Number(goodRoadPending[i + '_player'] || 0);
+            const bConf = Number(t.bets.banker || 0);
+            const bPend = Number(goodRoadPending[i + '_banker'] || 0);
+            card.style.overflow = 'visible';
             const pBadge = card.querySelector('.mc-p-badge');
-            if (pBadge) { pBadge.style.display = pTot > 0 ? 'inline-block' : 'none'; pBadge.innerText = pTot; }
+            if (pBadge) {
+                const pSig = pConf + '_' + pPend;
+                pBadge.style.display = pTot > 0 ? 'inline-block' : 'none';
+                pBadge.style.background = 'transparent';
+                pBadge.style.border = 'none';
+                if (pBadge.dataset.sig !== pSig) {
+                    pBadge.dataset.sig = pSig;
+                    pBadge.innerHTML = pTot > 0 ? (typeof getPlacedChipHtml === 'function' ? getPlacedChipHtml(pTot, pPend > 0 && pConf === 0) : pTot) : '';
+                }
+            }
             const bBadge = card.querySelector('.mc-b-badge');
-            if (bBadge) { bBadge.style.display = bTot > 0 ? 'inline-block' : 'none'; bBadge.innerText = bTot; }
+            if (bBadge) {
+                const bSig = bConf + '_' + bPend;
+                bBadge.style.display = bTot > 0 ? 'inline-block' : 'none';
+                bBadge.style.background = 'transparent';
+                bBadge.style.border = 'none';
+                if (bBadge.dataset.sig !== bSig) {
+                    bBadge.dataset.sig = bSig;
+                    bBadge.innerHTML = bTot > 0 ? (typeof getPlacedChipHtml === 'function' ? getPlacedChipHtml(bTot, bPend > 0 && bConf === 0) : bTot) : '';
+                }
+            }
+
         });
         return;
     }
@@ -2872,14 +2896,13 @@ setInterval(() => {
             if (m && m[1] !== undefined && m[2]) lastActivePendId = 'gr_' + m[1] + '_' + m[2];
         }
     }, true);
-
     window.dgDoCancelAll = function(ev) {
         if (ev) { ev.stopPropagation(); ev.preventDefault(); }
         const gr = document.getElementById('goodroad-modal');
         const lb = document.getElementById('lobby-modal');
         const isMulti = (gr && gr.style.display === 'flex') || (lb && lb.style.display === 'flex');
         if (!isMulti) {
-            if (typeof cancelBet === 'function') cancelBet();
+            if (typeof cancelBets === 'function') cancelBets();
             else { window.pending = {}; if (typeof pending !== 'undefined') pending = {}; }
         } else {
             if (typeof cancelGoodRoadBets === 'function') cancelGoodRoadBets();
@@ -2897,12 +2920,12 @@ setInterval(() => {
         const isMulti = (gr && gr.style.display === 'flex') || (lb && lb.style.display === 'flex');
         lastActivePendId = '';
         if (!isMulti) {
-            if (typeof confirmBet === 'function') confirmBet();
-            else if (typeof confirmMainBet === 'function') confirmMainBet();
+            if (typeof confirmBets === 'function') confirmBets();
         } else {
             if (typeof confirmGoodRoadBets === 'function') confirmGoodRoadBets();
         }
     };
+
     function buildChipWithOptionalActions(tot, isPend, chipId) {
         let cls = 'chip-c-1';
         if (tot >= 5000) cls = 'chip-c-5k';
