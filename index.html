@@ -1168,16 +1168,24 @@ function getTableFlashProps(idx, st) {
 }
 
 function calcValidBetAdd(side, curTotalOnSide, allPendTotal, balance) {
-    const minLim = (side === 'player' || side === 'banker') ? 50 : 10;
-    const maxLim = side === 'lucky6' ? 666 : (side === 'tie' ? 888 : ((side === 'ppair' || side === 'bpair') ? 500 : 5000));
+    const uObj = (typeof curUser !== 'undefined' && curUser && typeof db !== 'undefined' && db[curUser]) ? db[curUser] : null;
+    const tier = (typeof getBpLimitTier === 'function') ? getBpLimitTier(uObj) : 1;
+    const limCfg = (typeof BP_LIMIT_TIERS !== 'undefined' && BP_LIMIT_TIERS[tier]) ? BP_LIMIT_TIERS[tier] : { main: new Array(50, 5000), tie: new Array(50, 600), pair: new Array(50, 500), s6: new Array(50, 300) };
+
+    const minLim = 50;
+    const maxLim = side === 'lucky6' ? limCfg.s6.at(1) : (side === 'tie' ? limCfg.tie.at(1) : ((side === 'ppair' || side === 'bpair') ? limCfg.pair.at(1) : limCfg.main.at(1)));
     const availBal = Math.floor((balance - allPendTotal) * 100) / 100;
-    if (availBal <= 0) { alert('餘額不足！'); return 0; }
+
+    if (availBal <= 0) { alert('餘額不足，請洽管理員！'); return 0; }
     if (curTotalOnSide >= maxLim) { alert('該注區已達最高限紅 ' + maxLim + '！'); return 0; }
 
     let add = Math.min(selectedChip, availBal, maxLim - curTotalOnSide);
     if (curTotalOnSide + add < minLim) {
-        if (availBal >= minLim - curTotalOnSide) {
-            alert('該注區最低限紅為 ' + minLim + '，請選擇至少 ' + minLim + ' 的籌碼！');
+        const need = Math.round((minLim - curTotalOnSide) * 100) / 100;
+        if (availBal >= need) {
+            add = need;
+        } else {
+            alert('餘額不足，請洽管理員！');
             return 0;
         }
     }
@@ -1509,7 +1517,6 @@ function stageGoodRoadBet(idx, side, e) {
         targetFloat.style.display = 'flex';
     }
 }
-
 async function confirmGoodRoadBets() {
     if (!curUser || !db[curUser]) return;
     const total = sumObj(goodRoadPending);
@@ -1523,15 +1530,24 @@ async function confirmGoodRoadBets() {
         const hasP = ((t?.bets.player || 0) + (side === 'player' ? 0 : (goodRoadPending[idx + '_player'] || 0))) > 0;
         const hasB = ((t?.bets.banker || 0) + (side === 'banker' ? 0 : (goodRoadPending[idx + '_banker'] || 0))) > 0;
         if ((side === 'banker' && hasP) || (side === 'player' && hasB)) {
-            alert('防洗碼限制');
+            alert('防洗碼限制：同一局不可同時下注莊與閒！');
             cancelGoodRoadBets();
             return;
         }
     }
 
-    if (db[curUser].balance < total) { alert('餘額不足！'); return; }
+    if (db[curUser].balance < total) { alert('餘額不足，請洽管理員！'); return; }
     db[curUser].balance = Math.round((db[curUser].balance - total) * 100) / 100;
-    Object.entries(goodRoadPending).forEach(([key, amt]) => {
+
+    const snapPending = Object.assign({}, goodRoadPending);
+    goodRoadPending = {};
+
+    const grFloat = document.getElementById('gr-float-actions');
+    const lbFloat = document.getElementById('lb-float-actions');
+    if (grFloat) grFloat.style.display = 'none';
+    if (lbFloat) lbFloat.style.display = 'none';
+
+    Object.entries(snapPending).forEach(([key, amt]) => {
         const [idxStr, side] = key.split('_');
         const idx = Number(idxStr);
         const t = tables[idx];
@@ -1540,22 +1556,22 @@ async function confirmGoodRoadBets() {
             reportLiveBetToCloud(idx, getSyncTableState(idx).totalRound, side, amt);
         }
     });
-    goodRoadPending = {};
-    await saveUserCloud();
+
     updateUI();
     if (document.getElementById('goodroad-modal').style.display === 'flex') renderGoodRoadList();
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
-    document.getElementById('gr-float-actions').style.display = 'none';
-    document.getElementById('lb-float-actions').style.display = 'none';
     playWinCoinSound();
+    await saveUserCloud();
 }
 
 function cancelGoodRoadBets() {
     goodRoadPending = {};
+    const grFloat = document.getElementById('gr-float-actions');
+    const lbFloat = document.getElementById('lb-float-actions');
+    if (grFloat) grFloat.style.display = 'none';
+    if (lbFloat) lbFloat.style.display = 'none';
     if (document.getElementById('goodroad-modal').style.display === 'flex') renderGoodRoadList();
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
-    document.getElementById('gr-float-actions').style.display = 'none';
-    document.getElementById('lb-float-actions').style.display = 'none';
     playChipSound();
 }
 
