@@ -776,6 +776,47 @@ button:active { transform: scale(0.96); }
     -webkit-text-fill-color: transparent;
     animation: rainbowFlowGlow 3.2s linear infinite;
 }
+.bgm-switch {
+    position: relative;
+    width: 48px;
+    height: 24px;
+    border-radius: 999px;
+    background: #0f172a;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+}
+.bgm-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.comm-wrap { transition: all 0.25s ease; }
+.comm-wrap.on {
+    background: linear-gradient(90deg, rgba(180, 83, 9, 0.68), rgba(234, 179, 8, 0.58)) !important;
+    border: 1.5px solid #fef08a !important;
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.9), inset 0 0 10px rgba(254, 240, 138, 0.5) !important;
+}
+.comm-wrap.on span {
+    color: #ffffff !important;
+    text-shadow: 0 0 8px #fef08a !important;
+}
+.bgm-switch.on {
+    background: linear-gradient(90deg, #d97706, #facc15, #fef08a) !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 14px #facc15, 0 0 24px rgba(250, 204, 21, 0.9) !important;
+}
+.bgm-switch.on::after {
+    transform: translateX(23px);
+    background: #ffffff !important;
+    box-shadow: 0 0 10px #ffffff, 0 0 16px #fef08a !important;
+}
 
 </style>
 </head>
@@ -872,7 +913,11 @@ button:active { transform: scale(0.96); }
     <!-- === 限紅切換與免傭橫條 === -->
     <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 10px;background:#080c16;border-bottom:1px solid rgba(255,255,255,0.08);font-size:0.72rem;font-weight:900;flex-shrink:0;">
         <div id="ui-limit-text" onclick="openLimitModal()" style="color:#fde047;cursor:pointer;">限紅 50 - 5000 ▾</div>
-        <button id="ui-comm-btn" type="button" onclick="toggleCommission()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#e2e8f0;border-radius:6px;padding:2px 8px;font-size:0.68rem;font-weight:900;">免傭:關</button>
+                    <div onclick="toggleCommission()" class="comm-wrap" style="display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.92);border:1.5px solid rgba(234,179,8,0.45);border-radius:999px;padding:3px 9px;cursor:pointer;flex-shrink:0;">
+                <span style="font-size:0.75rem;font-weight:900;color:#fde047;white-space:nowrap;">免傭</span>
+                <div id="ui-comm-pill" class="bgm-switch"></div>
+            </div>
+
     </div>
 
     <!-- === 閒莊 VS 點數對決條 === -->
@@ -1057,6 +1102,11 @@ button:active { transform: scale(0.96); }
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
                 <span style="font-size:0.76rem;color:#4ade80;">餘額: <b id="lb-balance">0.00</b></span>
+                               <div onclick="toggleCommission()" class="comm-wrap" style="display:flex;align-items:center;gap:5px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(234,179,8,0.45);border-radius:999px;padding:3px 8px;cursor:pointer;flex-shrink:0;">
+                    <span style="font-size:0.72rem;font-weight:900;color:#fde047;white-space:nowrap;">免傭</span>
+                    <div id="lobby-comm-pill" class="bgm-switch"></div>
+                </div>
+
                 <button type="button" class="nav-btn" onclick="closeLobby()">✕</button>
             </div>
         </div>
@@ -1081,7 +1131,7 @@ button:active { transform: scale(0.96); }
             <span>⚡ 最新好路專區</span>
             <div style="display:flex;align-items:center;gap:8px;">
                 <span style="font-size:0.76rem;color:#4ade80;">餘額: <b id="gr-balance">0.00</b></span>
-                            <div onclick="toggleCommission()" style="display:flex;align-items:center;gap:5px;background:rgba(15,23,42,0.88);border:1px solid rgba(234,179,8,0.4);border-radius:999px;padding:3px 7px;cursor:pointer;flex-shrink:0;">
+              <div onclick="toggleCommission()" class="comm-wrap" style="display:flex;align-items:center;gap:5px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(234,179,8,0.45);border-radius:999px;padding:3px 8px;cursor:pointer;flex-shrink:0;">
                 <span style="font-size:0.72rem;font-weight:900;color:#fde047;white-space:nowrap;">免傭</span>
                 <div id="gr-comm-pill" class="bgm-switch"></div>
             </div>
@@ -2344,15 +2394,20 @@ function updateAllUI() {
             for (let k = 1; k <= 9; k++) el.classList.remove('vip-badge-' + k);
             el.classList.add(targetCls);
         }
-    });
-
-        const hb = document.getElementById('hub-balance');
+    });    
+    const hb = document.getElementById('hub-balance');
     if (hb && hb.innerText !== balStr) hb.innerText = balStr;
     new Array('hub-comm-pill', 'ui-comm-pill', 'lobby-comm-pill', 'gr-comm-pill').forEach(id => {
         const pill = document.getElementById(id);
         if (!pill) return;
-        if (noCommission) pill.classList.add('on');
-        else pill.classList.remove('on');
+        const wrap = pill.parentElement;
+        if (noCommission) {
+            pill.classList.add('on');
+            if (wrap) wrap.classList.add('on');
+        } else {
+            pill.classList.remove('on');
+            if (wrap) wrap.classList.remove('on');
+        }
     });
     const bOddsEl = document.getElementById('odds-banker');
     const targetOdds = noCommission ? '1:1' : '1:0.95';
@@ -2361,7 +2416,6 @@ function updateAllUI() {
         if (el.innerText !== targetOdds) el.innerText = targetOdds;
     });
     renderVvipHubGrid();
-
 
     const tier = getUserLimitTier(uObj);
     const limCfg = LIMIT_TIERS[tier] || LIMIT_TIERS[1];
