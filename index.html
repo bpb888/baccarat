@@ -2027,6 +2027,8 @@ function getBpLimitTier(uObj) {
 
 function openLimitModal() {
     const uObj = (curUser && db[curUser]) ? db[curUser] : null;
+    function openLimitModal() {
+    const uObj = (curUser && db[curUser]) ? db[curUser] : null;
     const vip = getBpVipInfo(getBpEffectiveTurn(uObj));
     const lim = BP_LIMIT_TIERS[getBpLimitTier(uObj)];
     document.getElementById('info-modal-title').innerText = '限紅與國際百家賠率';
@@ -2063,7 +2065,7 @@ function openLimitModal() {
         '</div>';
     document.getElementById('info-modal').style.display = 'flex';
 }
-
+const openLimitsModal = openLimitModal;
 function openVipModal() {
     const uObj = (curUser && db[curUser]) ? db[curUser] : { totalIn: 0, logs: new Array() };
     const wkTurn = getBpEffectiveTurn(uObj);
