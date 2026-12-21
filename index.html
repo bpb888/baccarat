@@ -2852,12 +2852,58 @@ setInterval(() => {
                            
 </script>
 <script>
-/* === 黑峰殿堂：DG旗艦級重複上一把(↩)/取消(✕)/確認(✓) ＋ 綠底確認膠囊 ＋ VIP流水與註冊暱稱全同步 === */
+/* === 黑峰殿堂：DG同款貼身大圓鈕(✕左 / 籌碼中 / ✓右) ＋ 綠底確認膠囊 ＋ 註冊暱稱與VIP流水全同步 === */
 (function() {
-    let lastMainRoundBets = null;
-    let lastGrRoundBets = null;
+    let lastActivePendId = '';
 
-    function getDgPlacedChipHtml(tot, isPend) {
+    document.addEventListener('pointerdown', function(e) {
+        const z = e.target.closest('[data-side], [id^="zone-"], [id^="bet-"], [onclick*="placeBet"], [onclick*="betZone"]');
+        if (z) {
+            const ds = z.getAttribute('data-side') || z.id.replace(/^(zone-|bet-)/, '');
+            if (ds) lastActivePendId = 'main_' + ds;
+            else {
+                const m = (z.getAttribute('onclick') || '').match(/['"]([a-zA-Z0-9_]+)['"]/);
+                if (m && m[1]) lastActivePendId = 'main_' + m[1];
+            }
+        }
+        const mBtn = e.target.closest('[onclick*="goodRoadBet"], [onclick*="multiBet"], [onclick*="betGoodRoad"]');
+        if (mBtn) {
+            const m = (mBtn.getAttribute('onclick') || '').match(/\((\d+)\s*,\s*['"]([a-zA-Z0-9_]+)['"]/);
+            if (m && m[1] !== undefined && m[2]) lastActivePendId = 'gr_' + m[1] + '_' + m[2];
+        }
+    }, true);
+
+    window.dgDoCancelAll = function(ev) {
+        if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+        const gr = document.getElementById('goodroad-modal');
+        const lb = document.getElementById('lobby-modal');
+        const isMulti = (gr && gr.style.display === 'flex') || (lb && lb.style.display === 'flex');
+        if (!isMulti) {
+            if (typeof cancelBet === 'function') cancelBet();
+            else { window.pending = {}; if (typeof pending !== 'undefined') pending = {}; }
+        } else {
+            if (typeof cancelGoodRoadBets === 'function') cancelGoodRoadBets();
+            else { window.goodRoadPending = {}; if (typeof goodRoadPending !== 'undefined') goodRoadPending = {}; }
+        }
+        lastActivePendId = '';
+        if (typeof updateUI === 'function') updateUI();
+        if (typeof playChipSound === 'function') playChipSound();
+    };
+
+    window.dgDoConfirmAll = function(ev) {
+        if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+        const gr = document.getElementById('goodroad-modal');
+        const lb = document.getElementById('lobby-modal');
+        const isMulti = (gr && gr.style.display === 'flex') || (lb && lb.style.display === 'flex');
+        lastActivePendId = '';
+        if (!isMulti) {
+            if (typeof confirmBet === 'function') confirmBet();
+            else if (typeof confirmMainBet === 'function') confirmMainBet();
+        } else {
+            if (typeof confirmGoodRoadBets === 'function') confirmGoodRoadBets();
+        }
+    };
+    function buildChipWithOptionalActions(tot, isPend, chipId) {
         let cls = 'chip-c-1';
         if (tot >= 5000) cls = 'chip-c-5k';
         else if (tot >= 1000) cls = 'chip-c-1k';
@@ -2868,147 +2914,39 @@ setInterval(() => {
         else if (tot >= 5) cls = 'chip-c-5';
 
         const pillHtml = isPend
-            ? '<div style="background:rgba(15,23,42,0.92);border:1px solid #facc15;color:#fde047;font-size:0.62rem;font-weight:900;padding:1px 7px;border-radius:999px;margin-bottom:2px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.85);">' + tot + '</div>'
+            ? '<div style="background:rgba(15,23,42,0.94);border:1px solid #facc15;color:#fde047;font-size:0.62rem;font-weight:900;padding:1px 7px;border-radius:999px;margin-bottom:2px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.85);">' + tot + '</div>'
             : '<div style="background:linear-gradient(180deg,#22c55e,#15803d);border:1px solid #86efac;color:#ffffff;font-size:0.64rem;font-weight:900;padding:1px 7px;border-radius:999px;margin-bottom:2px;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.85);"><span>' + tot + '</span><span style="width:10px;height:10px;border-radius:50%;border:1px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:0.52rem;">✓</span></div>';
 
-        const opacityStyle = isPend ? 'opacity:0.78;outline:1.5px dashed #fde047;outline-offset:2px;' : '';
-        return '<div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;line-height:1;">' +
+        const opacityStyle = isPend ? 'opacity:0.84;outline:1.5px dashed #fde047;outline-offset:2px;' : '';
+        const showBtns = isPend && (!chipId || !lastActivePendId || chipId === lastActivePendId);
+
+        const leftBtn = showBtns
+            ? '<button type="button" onpointerdown="dgDoCancelAll(event)" onclick="dgDoCancelAll(event)" style="pointer-events:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #fecaca;background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);color:#fff;font-size:0.9rem;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,0.92);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;margin-right:5px;flex-shrink:0;">✕</button>'
+            : '';
+        const rightBtn = showBtns
+            ? '<button type="button" onpointerdown="dgDoConfirmAll(event)" onclick="dgDoConfirmAll(event)" style="pointer-events:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #bbf7d0;background:radial-gradient(circle at 35% 30%,#4ade80,#15803d);color:#fff;font-size:0.95rem;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,0.92);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;margin-left:5px;flex-shrink:0;">✓</button>'
+            : '';
+
+        return '<div class="dg-chip-unit" data-ispend="' + (isPend ? '1' : '0') + '" style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;position:relative;z-index:' + (showBtns ? '40' : '10') + ';pointer-events:none;">' +
             pillHtml +
-            '<div class="chip-btn ' + cls + '" style="width:28px;height:28px;max-width:28px;font-size:0.6rem;pointer-events:none;' + opacityStyle + '">' + tot + '</div>' +
+            '<div style="display:inline-flex;align-items:center;justify-content:center;">' +
+                leftBtn +
+                '<div class="chip-btn ' + cls + '" style="width:28px;height:28px;max-width:28px;font-size:0.6rem;pointer-events:none;flex-shrink:0;' + opacityStyle + '">' + tot + '</div>' +
+                rightBtn +
+            '</div>' +
         '</div>';
     }
-
-    window.getPlacedChipHtml = getDgPlacedChipHtml;
-
-    function getActiveMode() {
-        const gr = document.getElementById('goodroad-modal');
-        if (gr && gr.style.display === 'flex') return 'goodroad';
-        const lb = document.getElementById('lobby-modal');
-        if (lb && lb.style.display === 'flex') return 'lobby';
-        return 'main';
-    }
-
-    function clonePositiveMap(obj) {
-        const out = {};
-        if (!obj) return out;
-        Object.entries(obj).forEach(([k, v]) => {
-            const num = Number(v || 0);
-            if (num > 0) out[k] = num;
-        });
-        return out;
-    }
-
-    function handleRepeatLastBet() {
-        if (typeof curUser === 'undefined' || !curUser || typeof db === 'undefined' || !db[curUser]) return;
-        const mode = getActiveMode();
-        const curBal = Number(db[curUser].balance || 0);
-
-        if (mode === 'main') {
-            const st = (typeof getSyncTableState === 'function') ? getSyncTableState(curTableIdx) : { phase: 'BETTING' };
-            if (st.phase !== 'BETTING') { alert('目前非下注時間，請稍候下一局！'); return; }
-            if (!lastMainRoundBets || Object.keys(lastMainRoundBets).length === 0) {
-                alert('尚無上一把下注紀錄可重複！');
-                return;
-            }
-            const t = tables[curTableIdx];
-            const alreadyConf = Object.values((t && t.bets) || {}).reduce((a, b) => a + Number(b || 0), 0);
-            const needTotal = Object.values(lastMainRoundBets).reduce((a, b) => a + Number(b || 0), 0);
-            if (curBal < needTotal) {
-                alert('餘額不足，無法重複上一把下注！');
-                return;
-            }
-            if (alreadyConf > 0) {
-                alert('本局已有確認下注，無法重複覆蓋！');
-                return;
-            }
-            const copy = clonePositiveMap(lastMainRoundBets);
-            window.pending = copy;
-            if (typeof pending !== 'undefined') pending = copy;
-            if (typeof updateUI === 'function') updateUI();
-            if (typeof playChipSound === 'function') playChipSound();
-        } else {
-            if (!lastGrRoundBets || Object.keys(lastGrRoundBets).length === 0) {
-                alert('尚無上一把下注紀錄可重複！');
-                return;
-            }
-            const needTotal = Object.values(lastGrRoundBets).reduce((a, b) => a + Number(b || 0), 0);
-            if (curBal < needTotal) {
-                alert('餘額不足，無法重複上一把下注！');
-                return;
-            }
-            const copy = clonePositiveMap(lastGrRoundBets);
-            window.goodRoadPending = copy;
-            if (typeof goodRoadPending !== 'undefined') goodRoadPending = copy;
-            if (mode === 'goodroad' && typeof renderGoodRoadList === 'function') renderGoodRoadList();
-            if (mode === 'lobby' && typeof openLobby === 'function') openLobby();
-            if (typeof playChipSound === 'function') playChipSound();
-        }
-    }
-
-    function ensureDgUniversalBar() {
-        let bar = document.getElementById('dg-3btn-bar');
-        if (bar) return bar;
-        bar = document.createElement('div');
-        bar.id = 'dg-3btn-bar';
-        bar.style.cssText = 'position:fixed;left:50%;top:52%;transform:translate(-50%,-50%);display:none;align-items:center;gap:14px;z-index:2500;pointer-events:auto;';
-
-        const btnCancel = document.createElement('button');
-        btnCancel.id = 'dg-btn-cancel';
-        btnCancel.innerHTML = '✕';
-        btnCancel.style.cssText = 'width:44px;height:44px;border-radius:50%;border:2px solid #fecaca;background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);color:#fff;font-size:1.25rem;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,0.92);cursor:pointer;';
-        btnCancel.onclick = function() {
-            const mode = getActiveMode();
-            if (mode === 'main') {
-                if (typeof cancelBet === 'function') cancelBet();
-                else {
-                    window.pending = {};
-                    if (typeof pending !== 'undefined') pending = {};
-                    if (typeof updateUI === 'function') updateUI();
-                }
-            } else {
-                if (typeof cancelGoodRoadBets === 'function') cancelGoodRoadBets();
-                else {
-                    window.goodRoadPending = {};
-                    if (typeof goodRoadPending !== 'undefined') goodRoadPending = {};
-                }
-            }
-            if (typeof playChipSound === 'function') playChipSound();
-        };
-
-        const btnRepeat = document.createElement('button');
-        btnRepeat.id = 'dg-btn-repeat';
-        btnRepeat.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;line-height:1;"><span style="font-size:1.05rem;">↩</span><span style="font-size:0.5rem;margin-top:1px;">重複</span></div>';
-        btnRepeat.style.cssText = 'width:44px;height:44px;border-radius:50%;border:2px solid #fed7aa;background:radial-gradient(circle at 35% 30%,#fb923c,#c2410c);color:#fff;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,0.92);cursor:pointer;display:flex;align-items:center;justify-content:center;';
-        btnRepeat.onclick = handleRepeatLastBet;
-
-        const btnOk = document.createElement('button');
-        btnOk.id = 'dg-btn-ok';
-        btnOk.innerHTML = '✓';
-        btnOk.style.cssText = 'width:44px;height:44px;border-radius:50%;border:2px solid #bbf7d0;background:radial-gradient(circle at 35% 30%,#4ade80,#15803d);color:#fff;font-size:1.3rem;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,0.92);cursor:pointer;';
-        btnOk.onclick = function() {
-            const mode = getActiveMode();
-            if (mode === 'main') {
-                const pObj = (typeof window.pending !== 'undefined' && window.pending) ? window.pending : (typeof pending !== 'undefined' ? pending : {});
-                if (Object.values(pObj).reduce((a, b) => a + Number(b || 0), 0) > 0) {
-                    lastMainRoundBets = clonePositiveMap(pObj);
-                }
-                if (typeof confirmBet === 'function') confirmBet();
-                else if (typeof confirmMainBet === 'function') confirmMainBet();
-            } else {
-                const gObj = (typeof window.goodRoadPending !== 'undefined' && window.goodRoadPending) ? window.goodRoadPending : (typeof goodRoadPending !== 'undefined' ? goodRoadPending : {});
-                if (Object.values(gObj).reduce((a, b) => a + Number(b || 0), 0) > 0) {
-                    lastGrRoundBets = clonePositiveMap(gObj);
-                }
-                if (typeof confirmGoodRoadBets === 'function') confirmGoodRoadBets();
-            }
-        };
-
-        bar.appendChild(btnCancel);
-        bar.appendChild(btnRepeat);
-        bar.appendChild(btnOk);
-        document.body.appendChild(bar);
-        return bar;
-    }
+    window.getPlacedChipHtml = function(tot, isPend) {
+        if (!isPend) return buildChipWithOptionalActions(tot, false, '');
+        const grObj = (typeof window.goodRoadPending !== 'undefined' && window.goodRoadPending)
+            ? window.goodRoadPending
+            : ((typeof goodRoadPending !== 'undefined' && goodRoadPending) ? goodRoadPending : {});
+        const activeGrKeys = Object.keys(grObj).filter(k => Number(grObj[k] || 0) > 0);
+        const targetGrKey = (lastActivePendId && lastActivePendId.startsWith('gr_') && activeGrKeys.includes(lastActivePendId.slice(3)))
+            ? lastActivePendId.slice(3)
+            : (activeGrKeys.length > 0 ? activeGrKeys[activeGrKeys.length - 1] : '');
+        return buildChipWithOptionalActions(tot, true, targetGrKey ? ('gr_' + targetGrKey) : '');
+    };
 
     function renderMainTableChipsPatch(t, pendObj) {
         if (!t) return;
@@ -3021,6 +2959,14 @@ setInterval(() => {
             banker: new Array('banker')
         };
 
+        const pendKeys = Object.keys(pendObj || {}).filter(k => Number(pendObj[k] || 0) > 0);
+        let activeMainSide = '';
+        if (pendKeys.length > 0) {
+            const cleanLast = lastActivePendId.replace(/^main_/, '');
+            activeMainSide = pendKeys.includes(cleanLast) ? cleanLast : pendKeys[pendKeys.length - 1];
+            lastActivePendId = 'main_' + activeMainSide;
+        }
+
         Object.entries(zoneMap).forEach(([stdKey, aliases]) => {
             let confVal = 0, pendVal = 0;
             aliases.forEach(k => {
@@ -3029,11 +2975,9 @@ setInterval(() => {
             });
             const tot = Math.round((confVal + pendVal) * 100) / 100;
             const isPend = pendVal > 0 && confVal === 0;
+            const isTarget = isPend && (aliases.includes(activeMainSide) || stdKey === activeMainSide);
 
-            const candidateIds = new Array(
-                'chip-' + stdKey, 'zone-chip-' + stdKey, 'bet-chip-' + stdKey,
-                'chips-' + stdKey, 'placed-' + stdKey
-            );
+            const candidateIds = new Array('chip-' + stdKey, 'zone-chip-' + stdKey, 'bet-chip-' + stdKey, 'chips-' + stdKey, 'placed-' + stdKey);
             let targetBox = null;
             for (let i = 0; i < candidateIds.length; i++) {
                 const el = document.getElementById(candidateIds[i]);
@@ -3042,13 +2986,14 @@ setInterval(() => {
             if (!targetBox) {
                 const zoneEl = document.getElementById('zone-' + stdKey) ||
                                document.getElementById('bet-' + stdKey) ||
-                               document.querySelector('[data-side="' + stdKey + '"]');
+                               document.querySelector('[data-side="' + stdKey + '"]') ||
+                               document.querySelector('[onclick*="' + stdKey + '"]');
                 if (zoneEl) {
                     targetBox = zoneEl.querySelector('.zone-chips, .chip-slot, .placed-chip-wrap, .bet-chip-box');
                     if (!targetBox) {
                         targetBox = document.createElement('div');
                         targetBox.className = 'zone-chips';
-                        targetBox.style.cssText = 'position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);z-index:8;pointer-events:none;';
+                        targetBox.style.cssText = 'position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);z-index:25;pointer-events:none;overflow:visible;';
                         if (getComputedStyle(zoneEl).position === 'static') zoneEl.style.position = 'relative';
                         zoneEl.appendChild(targetBox);
                     }
@@ -3056,50 +3001,42 @@ setInterval(() => {
             }
 
             if (targetBox) {
-                const stateSig = String(tot) + '_' + (isPend ? '1' : '0');
+                targetBox.style.overflow = 'visible';
+                const sig = String(tot) + '_' + (isPend ? '1' : '0') + '_' + (isTarget ? '1' : '0');
                 if (tot <= 0) {
                     if (targetBox.innerHTML !== '') { targetBox.innerHTML = ''; targetBox.dataset.lastVal = ''; }
-                } else if (targetBox.dataset.lastVal !== stateSig) {
-                    targetBox.innerHTML = getDgPlacedChipHtml(tot, isPend);
-                    targetBox.dataset.lastVal = stateSig;
+                } else if (targetBox.dataset.lastVal !== sig) {
+                    targetBox.innerHTML = buildChipWithOptionalActions(tot, isPend, isTarget ? ('main_' + stdKey) : 'none');
+                    targetBox.dataset.lastVal = sig;
                 }
             }
         });
     }
 
-    function syncVipAndTablesPatch() {
+    function syncAllPatch() {
         if (typeof curUser === 'undefined' || !curUser || typeof db === 'undefined' || !db[curUser]) return;
         const uObj = db[curUser];
-        const balNum = Number(uObj.balance || 0);
-        const balStr = balNum.toFixed(2);
+        const balStr = Number(uObj.balance || 0).toFixed(2);
 
         new Array('ui-balance', 'bal-display', 'lb-balance', 'gr-balance').forEach(id => {
             const el = document.getElementById(id);
             if (el && el.innerText !== balStr) el.innerText = balStr;
         });
 
-        const mode = getActiveMode();
-        const mainPendObj = (typeof window.pending !== 'undefined' && window.pending)
-            ? window.pending
-            : ((typeof pending !== 'undefined' && pending) ? pending : {});
-        const grPendObj = (typeof window.goodRoadPending !== 'undefined' && window.goodRoadPending)
-            ? window.goodRoadPending
-            : ((typeof goodRoadPending !== 'undefined' && goodRoadPending) ? goodRoadPending : {});
+        new Array('main-float-actions', 'lb-float-actions', 'gr-float-actions', 'dg-3btn-bar').forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.style.display !== 'none') el.style.display = 'none';
+        });
 
-        const mainPendSum = Object.values(mainPendObj).reduce((a, b) => a + Number(b || 0), 0);
-        const grPendSum = Object.values(grPendObj).reduce((a, b) => a + Number(b || 0), 0);
-
-        let isMainBetting = false;
-        let mainConfSum = 0;
         if (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined' && tables[curTableIdx]) {
             const t = tables[curTableIdx];
-            mainConfSum = Object.values(t.bets || {}).reduce((a, b) => a + Number(b || 0), 0);
-            if (mainConfSum > 0) lastMainRoundBets = clonePositiveMap(t.bets);
-
-            const st = (typeof getSyncTableState === 'function') ? getSyncTableState(curTableIdx) : { phase: 'BETTING' };
-            isMainBetting = (st.phase === 'BETTING');
-
+            const mainPendObj = (typeof window.pending !== 'undefined' && window.pending)
+                ? window.pending
+                : ((typeof pending !== 'undefined' && pending) ? pending : {});
+            const mainConfSum = Object.values(t.bets || {}).reduce((a, b) => a + Number(b || 0), 0);
+            const mainPendSum = Object.values(mainPendObj).reduce((a, b) => a + Number(b || 0), 0);
             const totBet = Math.round((mainConfSum + mainPendSum) * 100) / 100;
+
             new Array('ui-bet', 'bet-display', 'cur-bet-display', 'tot-bet').forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerText = totBet;
@@ -3119,33 +3056,16 @@ setInterval(() => {
             renderMainTableChipsPatch(t, mainPendObj);
         }
 
-        new Array('main-float-actions', 'lb-float-actions', 'gr-float-actions').forEach(id => {
-            const el = document.getElementById(id);
-            if (el && el.style.display !== 'none') el.style.display = 'none';
-        });
-
-        const dgBar = ensureDgUniversalBar();
-        const btnCancel = document.getElementById('dg-btn-cancel');
-        const btnRepeat = document.getElementById('dg-btn-repeat');
-        const btnOk = document.getElementById('dg-btn-ok');
-
-        const hasPend = (mode === 'main') ? (mainPendSum > 0) : (grPendSum > 0);
-        const canRepeat = (mode === 'main')
-            ? (isMainBetting && mainConfSum === 0 && lastMainRoundBets && Object.keys(lastMainRoundBets).length > 0)
-            : (lastGrRoundBets && Object.keys(lastGrRoundBets).length > 0);
-
-        if (hasPend) {
-            dgBar.style.display = 'flex';
-            if (btnCancel) btnCancel.style.display = 'flex';
-            if (btnOk) btnOk.style.display = 'flex';
-            if (btnRepeat) btnRepeat.style.display = canRepeat ? 'flex' : 'none';
-        } else if (canRepeat) {
-            dgBar.style.display = 'flex';
-            if (btnCancel) btnCancel.style.display = 'none';
-            if (btnOk) btnOk.style.display = 'none';
-            if (btnRepeat) btnRepeat.style.display = 'flex';
-        } else {
-            dgBar.style.display = 'none';
+        const gr = document.getElementById('goodroad-modal');
+        const lb = document.getElementById('lobby-modal');
+        const activeContainer = (gr && gr.style.display === 'flex') ? gr : ((lb && lb.style.display === 'flex') ? lb : null);
+        if (activeContainer) {
+            const pendUnits = activeContainer.querySelectorAll('.dg-chip-unit[data-ispend="1"]');
+            pendUnits.forEach((unit, idx) => {
+                const btns = unit.querySelectorAll('button');
+                const show = (idx === pendUnits.length - 1);
+                btns.forEach(b => { b.style.display = show ? 'flex' : 'none'; });
+            });
         }
 
         if (typeof getBpWeekKey === 'function' && typeof getBpVipInfo === 'function') {
@@ -3180,6 +3100,11 @@ setInterval(() => {
             new Array('lobby-vip-text', 'ui-vip-text', 'drawer-vip-text').forEach(id => {
                 const el = document.getElementById(id);
                 if (el && el.innerText !== titleTxt) el.innerText = titleTxt;
+            });
+            document.querySelectorAll('div, span').forEach(el => {
+                if (el.children.length === 0 && el.textContent && el.textContent.indexOf('· 會員') !== -1) {
+                    el.textContent = el.textContent.replace('· 會員', '· ' + curUser);
+                }
             });
             if (typeof getBpLimitTier === 'function' && typeof BP_LIMIT_TIERS !== 'undefined') {
                 const lim = BP_LIMIT_TIERS[getBpLimitTier(uObj)];
@@ -3223,6 +3148,7 @@ setInterval(() => {
             if (!t) return;
             const st = (typeof getSyncTableState === 'function') ? getSyncTableState(curTableIdx) : { phase: 'BETTING' };
             if (st.phase !== 'BETTING') { alert('目前非下注時間，請稍候下一局！'); return; }
+            lastActivePendId = 'main_' + side;
             window.pending = window.pending || {};
             const curOnSide = Number(t.bets[side] || 0) + Number(window.pending[side] || 0);
             const allPend = Object.values(window.pending).reduce((a, b) => a + Number(b || 0), 0);
@@ -3230,13 +3156,13 @@ setInterval(() => {
             if (addAmt <= 0) return;
             window.pending[side] = Math.round((Number(window.pending[side] || 0) + addAmt) * 100) / 100;
             if (typeof updateUI === 'function') updateUI();
-            syncVipAndTablesPatch();
+            syncAllPatch();
             if (typeof playChipSound === 'function') playChipSound();
         };
     }
-    setInterval(syncVipAndTablesPatch, 250);
+
+    setInterval(syncAllPatch, 200);
 })();
 </script>
-
 </body>
 </html>
