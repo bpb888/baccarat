@@ -734,16 +734,16 @@ button:active { transform: scale(0.96); }
 </head>
 <body>
 <div id="app-shell">
-        <!-- === 奢華黑金全螢幕滿版背景登入大廳（logo.jpg 滿背＋半透明毛玻璃輸入欄與登入鈕） === -->
-    <div id="auth-screen" style="position:fixed;inset:0;z-index:900;background:#0a0906;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:20px 22px 34px;overflow:hidden;">
-        <!-- 滿版全螢幕背景圖 -->
-        <img src="./logo.jpg" alt="黑峰殿堂 BLACK PEAK BACCARAT PALACE" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:0;">
+            <!-- === 奢華黑金滿背登入大廳（縮小完整呈現皇冠與黑峰殿堂大字＋半透明毛玻璃登入欄） === -->
+    <div id="auth-screen" style="position:fixed;inset:0;z-index:900;background:#0a0906;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:20px 22px 32px;overflow:hidden;">
+        <!-- 縮小完整呈現皇冠＋黑峰殿堂大字，無縫融合黑金底色 -->
+        <img src="./logo.jpg" alt="黑峰殿堂 BLACK PEAK BACCARAT PALACE" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:94%;max-width:440px;height:68%;object-fit:contain;object-position:center 18%;z-index:0;">
         <!-- 滿版流金斜向掃光特效 -->
         <div style="position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;">
             <div style="position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(90deg,transparent 0%,rgba(254,249,195,0.14) 35%,rgba(254,240,138,0.45) 50%,rgba(254,249,195,0.14) 65%,transparent 100%);animation:logoGoldSweep 3.5s ease-in-out infinite;"></div>
         </div>
-        <!-- 底部柔和暗角讓半透明文字清晰不刺眼 -->
-        <div style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 40%,rgba(5,6,10,0.45) 70%,rgba(5,6,10,0.78) 100%);pointer-events:none;"></div>
+        <!-- 底部柔和漸層銜接 -->
+        <div style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 48%,rgba(10,9,6,0.55) 68%,rgba(10,9,6,0.88) 100%);pointer-events:none;"></div>
 
         <!-- 無外框・半透明毛玻璃輸入欄與半透明流金登入按鈕 -->
         <div style="position:relative;z-index:2;width:100%;max-width:350px;display:flex;flex-direction:column;gap:11px;">
