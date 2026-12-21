@@ -2024,10 +2024,7 @@ function getBpLimitTier(uObj) {
     if (vip.lv >= 4 && totalIn >= 50000) return 2;
     return 1;
 }
-
 function openLimitModal() {
-    const uObj = (curUser && db[curUser]) ? db[curUser] : null;
-    function openLimitModal() {
     const uObj = (curUser && db[curUser]) ? db[curUser] : null;
     const vip = getBpVipInfo(getBpEffectiveTurn(uObj));
     const lim = BP_LIMIT_TIERS[getBpLimitTier(uObj)];
@@ -2065,6 +2062,8 @@ function openLimitModal() {
         '</div>';
     document.getElementById('info-modal').style.display = 'flex';
 }
+const openLimitsModal = openLimitModal;
+
 const openLimitsModal = openLimitModal;
 function openVipModal() {
     const uObj = (curUser && db[curUser]) ? db[curUser] : { totalIn: 0, logs: new Array() };
