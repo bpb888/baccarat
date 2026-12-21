@@ -2925,7 +2925,6 @@ setInterval(() => {
             if (typeof confirmGoodRoadBets === 'function') confirmGoodRoadBets();
         }
     };
-
     function buildChipWithOptionalActions(tot, isPend, chipId) {
         let cls = 'chip-c-1';
         if (tot >= 5000) cls = 'chip-c-5k';
@@ -2937,28 +2936,26 @@ setInterval(() => {
         else if (tot >= 5) cls = 'chip-c-5';
 
         const pillHtml = isPend
-            ? '<div style="background:rgba(15,23,42,0.94);border:1px solid #facc15;color:#fde047;font-size:0.62rem;font-weight:900;padding:1px 7px;border-radius:999px;margin-bottom:2px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.85);">' + tot + '</div>'
-            : '<div style="background:linear-gradient(180deg,#22c55e,#15803d);border:1px solid #86efac;color:#ffffff;font-size:0.64rem;font-weight:900;padding:1px 7px;border-radius:999px;margin-bottom:2px;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.85);"><span>' + tot + '</span><span style="width:10px;height:10px;border-radius:50%;border:1px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:0.52rem;">✓</span></div>';
+            ? '<div style="background:rgba(15,23,42,0.94);border:1px solid #facc15;color:#fde047;font-size:0.6rem;font-weight:900;padding:1px 6px;border-radius:999px;margin-bottom:2px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.85);">' + tot + '</div>'
+            : '<div style="background:linear-gradient(180deg,#22c55e,#15803d);border:1px solid #86efac;color:#ffffff;font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:999px;margin-bottom:2px;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.85);"><span>' + tot + '</span><span style="width:9px;height:9px;border-radius:50%;border:1px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:0.5rem;">✓</span></div>';
 
-        const opacityStyle = isPend ? 'opacity:0.84;outline:1.5px dashed #fde047;outline-offset:2px;' : '';
+        const opacityStyle = isPend ? 'opacity:0.86;outline:1.5px dashed #fde047;outline-offset:2px;' : '';
         const showBtns = isPend && (!chipId || !lastActivePendId || chipId === lastActivePendId);
 
-        const leftBtn = showBtns
-            ? '<button type="button" onpointerdown="dgDoCancelAll(event)" onclick="dgDoCancelAll(event)" style="pointer-events:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #fecaca;background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);color:#fff;font-size:0.9rem;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,0.92);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;margin-right:5px;flex-shrink:0;">✕</button>'
-            : '';
-        const rightBtn = showBtns
-            ? '<button type="button" onpointerdown="dgDoConfirmAll(event)" onclick="dgDoConfirmAll(event)" style="pointer-events:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #bbf7d0;background:radial-gradient(circle at 35% 30%,#4ade80,#15803d);color:#fff;font-size:0.95rem;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,0.92);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;margin-left:5px;flex-shrink:0;">✓</button>'
+        const topActionBar = showBtns
+            ? '<div style="position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;display:inline-flex;align-items:center;gap:8px;z-index:80;pointer-events:auto;">' +
+                '<button type="button" onpointerdown="dgDoCancelAll(event)" onclick="dgDoCancelAll(event)" style="pointer-events:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #fecaca;background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);color:#fff;font-size:0.9rem;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,0.95);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">✕</button>' +
+                '<button type="button" onpointerdown="dgDoConfirmAll(event)" onclick="dgDoConfirmAll(event)" style="pointer-events:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #bbf7d0;background:radial-gradient(circle at 35% 30%,#4ade80,#15803d);color:#fff;font-size:0.95rem;font-weight:900;box-shadow:0 3px 10px rgba(0,0,0,0.95);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;">✓</button>' +
+              '</div>'
             : '';
 
-        return '<div class="dg-chip-unit" data-ispend="' + (isPend ? '1' : '0') + '" style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;position:relative;z-index:' + (showBtns ? '40' : '10') + ';pointer-events:none;">' +
+        return '<div class="dg-chip-unit" data-ispend="' + (isPend ? '1' : '0') + '" style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;position:relative;z-index:' + (showBtns ? '60' : '10') + ';pointer-events:none;overflow:visible;">' +
+            topActionBar +
             pillHtml +
-            '<div style="display:inline-flex;align-items:center;justify-content:center;">' +
-                leftBtn +
-                '<div class="chip-btn ' + cls + '" style="width:28px;height:28px;max-width:28px;font-size:0.6rem;pointer-events:none;flex-shrink:0;' + opacityStyle + '">' + tot + '</div>' +
-                rightBtn +
-            '</div>' +
+            '<div class="chip-btn ' + cls + '" style="width:26px;height:26px;max-width:26px;font-size:0.58rem;pointer-events:none;flex-shrink:0;' + opacityStyle + '">' + tot + '</div>' +
         '</div>';
     }
+
     window.getPlacedChipHtml = function(tot, isPend) {
         if (!isPend) return buildChipWithOptionalActions(tot, false, '');
         const grObj = (typeof window.goodRoadPending !== 'undefined' && window.goodRoadPending)
@@ -3240,7 +3237,7 @@ setInterval(() => {
                 if (el.classList.contains('dg-chip-unit')) {
                     el.querySelectorAll('button').forEach(b => { b.style.display = isLast ? 'flex' : 'none'; });
                     return;
-                }
+               }
 
                 const rawVal = Number((el.textContent || '').replace(/[^\d.]/g, '')) || 50;
                 const unitHtml = buildChipWithOptionalActions(rawVal, true, isLast ? 'active' : 'none');
@@ -3253,6 +3250,123 @@ setInterval(() => {
         });
     }, 200);
 })();
+    // === DG 同款莊問路 / 閒問路：按鈕內建紅藍三路預測圖示 ＋ 點擊快閃 2 下即自動清除（連點不卡死） ===
+    if (!document.getElementById('dg-ask-blink-style')) {
+        const st = document.createElement('style');
+        st.id = 'dg-ask-blink-style';
+        st.textContent = '@keyframes dgRoadPulse{0%,100%{opacity:1;transform:scale(1.18);filter:brightness(1.4);}50%{opacity:0.1;transform:scale(0.85);}} .dg-ask-preview{animation:dgRoadPulse 0.42s ease-in-out 2 !important;z-index:30 !important;pointer-events:none !important;}';
+        document.head.appendChild(st);
+    }
+
+    let askBlinkTimer = null;
+
+    function calcAskNextColors(hist, simSide) {
+        const clean = (hist || []).map(x => (typeof x === 'string' ? x : (x && x.res))).filter(r => r === 'B' || r === 'P');
+        const simList = clean.concat(new Array(simSide));
+        const cols = new Array();
+        simList.forEach(r => {
+            if (cols.length === 0 || cols.at(cols.length - 1).res !== r) cols.push({ res: r, len: 1 });
+            else cols.at(cols.length - 1).len += 1;
+        });
+        const getDerivedColor = (offset) => {
+            const cIdx = cols.length - 1;
+            if (cIdx < offset || (cIdx === offset && cols.at(cIdx).len === 1)) return simSide === 'B' ? 'B' : 'P';
+            const curLen = cols.at(cIdx).len;
+            if (curLen === 1) {
+                const prev1 = cols.at(cIdx - 1) ? cols.at(cIdx - 1).len : 0;
+                const prev2 = cols.at(cIdx - 1 - offset) ? cols.at(cIdx - 1 - offset).len : 0;
+                return prev1 === prev2 ? 'B' : 'P';
+            } else {
+                const refLen = cols.at(cIdx - offset) ? cols.at(cIdx - offset).len : 0;
+                return curLen === refLen + 1 ? 'P' : 'B';
+            }
+        };
+        return { big: simSide, eye: getDerivedColor(1), small: getDerivedColor(2), roach: getDerivedColor(3) };
+    }
+
+    function updateAskRoadButtonsUI() {
+        const t = (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined') ? tables.at(curTableIdx) : null;
+        const hist = t ? t.history : new Array();
+        const bPred = calcAskNextColors(hist, 'B');
+        const pPred = calcAskNextColors(hist, 'P');
+
+        const makeIconsHtml = (pred) => {
+            const cEye = pred.eye === 'B' ? '#ef4444' : '#3b82f6';
+            const cSmall = pred.small === 'B' ? '#ef4444' : '#3b82f6';
+            const cRoach = pred.roach === 'B' ? '#ef4444' : '#3b82f6';
+            return '<span style="display:inline-flex;align-items:center;gap:4px;background:#ffffff;padding:1px 6px;border-radius:999px;margin-top:2px;pointer-events:none;">' +
+                '<span style="width:7px;height:7px;border-radius:50%;border:1.8px solid ' + cEye + ';display:inline-block;"></span>' +
+                '<span style="width:7px;height:7px;border-radius:50%;background:' + cSmall + ';display:inline-block;"></span>' +
+                '<span style="width:8px;height:2px;background:' + cRoach + ';transform:rotate(-45deg);display:inline-block;"></span>' +
+            '</span>';
+        };
+
+        document.querySelectorAll('button, div').forEach(btn => {
+            const txt = (btn.innerText || '').trim();
+            if ((txt.indexOf('莊問路') !== -1 || txt.indexOf('庄问路') !== -1) && btn.children.length <= 2) {
+                btn.style.cssText = 'background:linear-gradient(180deg,#dc2626,#991b1b);border:1.5px solid #fca5a5;color:#fff;border-radius:6px;padding:3px 8px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:0.72rem;cursor:pointer;line-height:1.1;';
+                btn.innerHTML = '<span>莊問路</span>' + makeIconsHtml(bPred);
+                btn.onclick = function(e) { e.stopPropagation(); window.triggerAskRoadPreview('B'); };
+            } else if ((txt.indexOf('閒問路') !== -1 || txt.indexOf('闲问路') !== -1) && btn.children.length <= 2) {
+                btn.style.cssText = 'background:linear-gradient(180deg,#2563eb,#1d4ed8);border:1.5px solid #93c5fd;color:#fff;border-radius:6px;padding:3px 8px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:0.72rem;cursor:pointer;line-height:1.1;';
+                btn.innerHTML = '<span>閒問路</span>' + makeIconsHtml(pPred);
+                btn.onclick = function(e) { e.stopPropagation(); window.triggerAskRoadPreview('P'); };
+            }
+        });
+    }
+
+    window.triggerAskRoadPreview = function(simSide) {
+        if (askBlinkTimer) { clearTimeout(askBlinkTimer); askBlinkTimer = null; }
+        document.querySelectorAll('.dg-ask-preview').forEach(el => el.remove());
+
+        const t = (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined') ? tables.at(curTableIdx) : null;
+        if (!t) return;
+        const pred = calcAskNextColors(t.history, simSide);
+
+        const injectBlinkMark = (gridId, colorRes, shapeType) => {
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+            const cells = Array.from(grid.children);
+            if (cells.length === 0) return;
+            let targetCell = cells.at(0);
+            for (let i = cells.length - 1; i >= 0; i--) {
+                if (cells.at(i).children.length > 0) {
+                    targetCell = cells.at(Math.min(cells.length - 1, i + 1));
+                    break;
+                }
+            }
+            const mark = document.createElement('div');
+            mark.className = 'dg-ask-preview';
+            const hex = colorRes === 'B' ? '#ef4444' : '#3b82f6';
+            if (shapeType === 'big') {
+                mark.style.cssText = 'width:82%;height:82%;border-radius:50%;border:2.2px solid ' + hex + ';box-sizing:border-box;margin:auto;';
+            } else if (shapeType === 'eye') {
+                mark.style.cssText = 'width:76%;height:76%;border-radius:50%;border:1.8px solid ' + hex + ';box-sizing:border-box;margin:auto;';
+            } else if (shapeType === 'small') {
+                mark.style.cssText = 'width:76%;height:76%;border-radius:50%;background:' + hex + ';margin:auto;';
+            } else {
+                mark.style.cssText = 'width:85%;height:2px;background:' + hex + ';transform:rotate(-45deg);margin:auto;';
+            }
+            targetCell.style.display = 'flex';
+            targetCell.style.alignItems = 'center';
+            targetCell.style.justifyContent = 'center';
+            targetCell.appendChild(mark);
+        };
+
+        injectBlinkMark('big-road', pred.big, 'big');
+        injectBlinkMark('eye-road', pred.eye, 'eye');
+        injectBlinkMark('small-road', pred.small, 'small');
+        injectBlinkMark('roach-road', pred.roach, 'roach');
+
+        if (typeof playChipSound === 'function') playChipSound();
+        askBlinkTimer = setTimeout(() => {
+            document.querySelectorAll('.dg-ask-preview').forEach(el => el.remove());
+            askBlinkTimer = null;
+        }, 880);
+    };
+
+    setInterval(updateAskRoadButtonsUI, 800);
+
 </script>
 </body>
 </html>
