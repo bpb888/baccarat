@@ -2851,5 +2851,138 @@ setInterval(() => {
 }, 800);
                            
 </script>
+<script>
+/* === 黑峰殿堂：VIP流水同步 ＋ 主桌餘額/下注/輸贏即時同步 ＋ 主桌下注補全 === */
+(function() {
+    function syncVipAndTablesPatch() {
+        if (typeof curUser === 'undefined' || !curUser || typeof db === 'undefined' || !db[curUser]) return;
+        const uObj = db[curUser];
+        const balNum = Number(uObj.balance || 0);
+        const balStr = balNum.toFixed(2);
+
+        // 1. 同步更新主桌、大廳、好路專區餘額顯示
+        new Array('ui-balance', 'bal-display', 'lb-balance', 'gr-balance').forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.innerText !== balStr) el.innerText = balStr;
+        });
+
+        // 2. 同步更新主桌本局下注總額與輸贏
+        if (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined' && tables[curTableIdx]) {
+            const t = tables[curTableIdx];
+            const pendObj = (typeof pending !== 'undefined' && pending) ? pending : {};
+            const confSum = Object.values(t.bets || {}).reduce((a, b) => a + Number(b || 0), 0);
+            const pendSum = Object.values(pendObj).reduce((a, b) => a + Number(b || 0), 0);
+            const totBet = Math.round((confSum + pendSum) * 100) / 100;
+            new Array('ui-bet', 'bet-display', 'cur-bet-display').forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = totBet;
+            });
+            const winVal = (typeof curRoundNetDisplay !== 'undefined' && curRoundNetDisplay !== null)
+                ? curRoundNetDisplay
+                : (typeof lastWinLoss !== 'undefined' ? lastWinLoss : 0);
+            new Array('ui-win', 'win-display', 'last-win-display').forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.innerText = (winVal > 0 ? '+' : '') + winVal;
+                    el.style.color = winVal > 0 ? '#4ade80' : (winVal < 0 ? '#f87171' : '#fde047');
+                }
+            });
+        }
+
+        // 3. 計算本週有效流水（完整相容報表 date/time 與各種注單格式）並同步 VIP 稱號與限紅顯示
+        if (typeof getBpWeekKey === 'function' && typeof getBpVipInfo === 'function') {
+            const curWk = getBpWeekKey();
+            let wkTurn = 0;
+            const logs = Array.isArray(uObj.logs) ? uObj.logs : new Array();
+            logs.forEach(it => {
+                if (!it || it.result === '和') return;
+                let itemTs = it.ts || 0;
+                if (!itemTs && (it.date || it.time)) {
+                    const rawStr = String(it.date || '') + (it.time ? (' ' + String(it.time)) : '');
+                    const parsed = Date.parse(rawStr.replace(/-/g, '/'));
+                    if (!isNaN(parsed)) itemTs = parsed;
+                }
+                if (itemTs && getBpWeekKey(itemTs) !== curWk) return;
+                if (it.bet && typeof it.bet === 'object') {
+                    const b = it.bet;
+                    wkTurn += Math.abs((b.banker || 0) - (b.player || 0)) + (b.tie || 0) + (b.bPair || 0) + (b.pPair || 0) + (b.super6 || 0);
+                } else {
+                    wkTurn += Number(it.totalBet || it.bet || 0);
+                }
+            });
+            if (uObj.weekKey === curWk && typeof uObj.weekTurnover === 'number') {
+                wkTurn = Math.max(wkTurn, uObj.weekTurnover);
+            }
+            wkTurn = Math.round(wkTurn * 100) / 100;
+            uObj.weekKey = curWk;
+            uObj.weekTurnover = wkTurn;
+
+            const vip = getBpVipInfo(wkTurn);
+            const titleTxt = vip.name + ' · 會員';
+            new Array('lobby-vip-text', 'ui-vip-text', 'drawer-vip-text').forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.innerText !== titleTxt) el.innerText = titleTxt;
+            });
+            if (typeof getBpLimitTier === 'function' && typeof BP_LIMIT_TIERS !== 'undefined') {
+                const lim = BP_LIMIT_TIERS[getBpLimitTier(uObj)];
+                const limEl = document.getElementById('ui-limit-text');
+                if (limEl && lim) limEl.innerText = '限紅 ' + lim.main.at(0) + ' - ' + lim.main.at(1) + ' ▾';
+            }
+        }
+    }
+
+    // 覆寫 getBpEffectiveTurn 確保打開 VIP 彈窗第一秒就是最新有效流水
+    window.getBpEffectiveTurn = function(uObj) {
+        if (!uObj) return 0;
+        const curWk = (typeof getBpWeekKey === 'function') ? getBpWeekKey() : '';
+        let wkTurn = 0;
+        const logs = Array.isArray(uObj.logs) ? uObj.logs : new Array();
+        logs.forEach(it => {
+            if (!it || it.result === '和') return;
+            let itemTs = it.ts || 0;
+            if (!itemTs && (it.date || it.time)) {
+                const rawStr = String(it.date || '') + (it.time ? (' ' + String(it.time)) : '');
+                const parsed = Date.parse(rawStr.replace(/-/g, '/'));
+                if (!isNaN(parsed)) itemTs = parsed;
+            }
+            if (itemTs && curWk && getBpWeekKey(itemTs) !== curWk) return;
+            if (it.bet && typeof it.bet === 'object') {
+                const b = it.bet;
+                wkTurn += Math.abs((b.banker || 0) - (b.player || 0)) + (b.tie || 0) + (b.bPair || 0) + (b.pPair || 0) + (b.super6 || 0);
+            } else {
+                wkTurn += Number(it.totalBet || it.bet || 0);
+            }
+        });
+        if (uObj.weekKey === curWk && typeof uObj.weekTurnover === 'number') {
+            wkTurn = Math.max(wkTurn, uObj.weekTurnover);
+        }
+        return Math.round(wkTurn * 100) / 100;
+    };
+
+    // 確保主桌下注區點擊 100% 有反應（若原 placeBet 未定義則自動補上）
+    if (typeof window.placeBet !== 'function') {
+        window.placeBet = function(side) {
+            if (typeof curUser === 'undefined' || !curUser || !db[curUser]) return;
+            const t = tables[curTableIdx];
+            if (!t) return;
+            const st = (typeof getSyncTableState === 'function') ? getSyncTableState(curTableIdx) : { phase: 'BETTING' };
+            if (st.phase !== 'BETTING') { alert('目前非下注時間，請稍候下一局！'); return; }
+            window.pending = window.pending || {};
+            const curOnSide = Number(t.bets[side] || 0) + Number(window.pending[side] || 0);
+            const allPend = Object.values(window.pending).reduce((a, b) => a + Number(b || 0), 0);
+            const addAmt = (typeof calcValidBetAdd === 'function') ? calcValidBetAdd(side, curOnSide, allPend, Number(db[curUser].balance || 0)) : 50;
+            if (addAmt <= 0) return;
+            window.pending[side] = Math.round((Number(window.pending[side] || 0) + addAmt) * 100) / 100;
+            const mf = document.getElementById('main-float-actions');
+            if (mf) mf.style.display = 'flex';
+            if (typeof updateUI === 'function') updateUI();
+            if (typeof playChipSound === 'function') playChipSound();
+        };
+    }
+
+    setInterval(syncVipAndTablesPatch, 500);
+})();
+</script>
+
 </body>
 </html>
