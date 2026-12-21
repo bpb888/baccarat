@@ -1377,14 +1377,13 @@ function closeLobby() {
     if (f) f.style.display = 'none';
         updateUI();
 }
-
 function openGoodRoad() {
     document.getElementById('goodroad-modal').style.display = 'flex';
     updateUI();
     const box = document.getElementById('gr-list-body');
     if (box) { box.innerHTML = ''; box.dataset.key = ''; }
     renderGoodRoadList();
-
+}
 function closeGoodRoad() {
     document.getElementById('goodroad-modal').style.display = 'none';
     const f = document.getElementById('gr-float-actions');
