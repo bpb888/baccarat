@@ -3366,6 +3366,49 @@ setInterval(() => {
     };
 
     setInterval(updateAskRoadButtonsUI, 800);
+    // 終極防裁切浮動層：無論在主桌、多桌廳還是最新好路專區，只要有未確認籌碼，直接用視窗精準座標把 ✕ 與 ✓ 貼在最後一顆未確認籌碼正上方（絕不被任何框線裁切）
+    function getFloatingTopBar() {
+        let bar = document.getElementById('dg-top-float-bar');
+        if (bar) return bar;
+        bar = document.createElement('div');
+        bar.id = 'dg-top-float-bar';
+        bar.style.cssText = 'position:fixed;display:none;align-items:center;gap:10px;z-index:9999;pointer-events:auto;transform:translate(-50%,-100%);';
+        bar.innerHTML =
+            '<button type="button" onpointerdown="dgDoCancelAll(event)" onclick="dgDoCancelAll(event)" style="pointer-events:auto;width:32px;height:32px;border-radius:50%;border:1.5px solid #fecaca;background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);color:#fff;font-size:0.95rem;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,0.95);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">✕</button>' +
+            '<button type="button" onpointerdown="dgDoConfirmAll(event)" onclick="dgDoConfirmAll(event)" style="pointer-events:auto;width:32px;height:32px;border-radius:50%;border:1.5px solid #bbf7d0;background:radial-gradient(circle at 35% 30%,#4ade80,#15803d);color:#fff;font-size:1rem;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,0.95);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">✓</button>';
+        document.body.appendChild(bar);
+        return bar;
+    }
+
+    setInterval(function() {
+        syncAllPatch();
+        const bar = getFloatingTopBar();
+        const gr = document.getElementById('goodroad-modal');
+        const lb = document.getElementById('lobby-modal');
+        const activeContainer = (gr && gr.style.display === 'flex')
+            ? gr
+            : ((lb && lb.style.display === 'flex') ? lb : document.body);
+
+        const pendUnits = Array.from(activeContainer.querySelectorAll('.dg-chip-unit[data-ispend="1"]'))
+            .filter(el => el.offsetParent !== null);
+
+        if (pendUnits.length === 0) {
+            if (bar.style.display !== 'none') bar.style.display = 'none';
+            return;
+        }
+
+        const targetUnit = pendUnits[pendUnits.length - 1];
+        const rect = targetUnit.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+            let cx = rect.left + rect.width / 2;
+            cx = Math.max(48, Math.min(window.innerWidth - 48, cx));
+            const cy = Math.max(54, rect.top - 4);
+            bar.style.left = cx + 'px';
+            bar.style.top = cy + 'px';
+            bar.style.display = 'inline-flex';
+        }
+    }, 150);
+})();
 
 </script>
 </body>
