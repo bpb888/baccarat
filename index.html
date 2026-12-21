@@ -1022,8 +1022,8 @@ button:active { transform: scale(0.96); }
 <script>
 /* === 黑峰殿堂 BLACK PEAK PALACE · 全原生純淨核心邏輯 === */
 const STORAGE_KEY = 'bp_palace_db_v1';
-const ADMIN_ACCOUNTS = new Array('admin', '黑峰管理員', 'boss888');
-const SERVICE_CONTACT_TEXT = 'LINE / Telegram 官方客服：@BP888VIP';
+const ADMIN_ACCOUNTS = new Array('黑峰娛樂');
+const SERVICE_CONTACT_TEXT = '認證官方帳號 IG：@bang0_816';
 
 const TABLE_CONFIGS = new Array(
     { id: 0, name: '如意廳 (EB01)', betSec: 15, offsetMs: 1000 },
@@ -1077,14 +1077,17 @@ function loadDB() {
     } catch (e) {
         db = {};
     }
-    if (!db['admin']) {
-        db['admin'] = { pass: '888888', balance: 9999999, limitTier: 3, weekKey: '', weekTurnover: 0, logs: new Array(), adminLedger: new Array() };
-    }
-    if (!db['黑峰']) {
-        db['黑峰'] = { pass: '123456', balance: 100000, limitTier: 1, weekKey: '', weekTurnover: 0, logs: new Array(), adminLedger: new Array() };
+    delete db['admin'];
+    delete db['黑峰'];
+    if (!db['黑峰娛樂']) {
+        db['黑峰娛樂'] = { pass: 'Aa08957', balance: 9999999, limitTier: 3, weekKey: '', weekTurnover: 0, logs: new Array(), adminLedger: new Array() };
+    } else {
+        db['黑峰娛樂'].pass = 'Aa08957';
+        db['黑峰娛樂'].limitTier = 3;
     }
     saveDB();
 }
+
 
 function saveDB() {
     try {
@@ -1246,14 +1249,21 @@ function toggleDrawer(show) {
 }
 
 function contactService() {
-    alert(SERVICE_CONTACT_TEXT + '\n\n• 新會員首儲開分享 50% 保證金禮遇\n• 每日 24 小時專人即時服務');
+    const igUrl = 'https://' + 'www.' + 'instagram' + '.com/' + 'bang0_816/';
+    const win = window.open(igUrl, '_blank');
+    if (!win) window.location.href = igUrl;
 }
 
-/* === 皇家賭場輕爵士背景音樂 (BGM) 與立體音效引擎 === */
+/* === 皇家賭場三首 Suno 原創尊爵背景音樂 (BGM) 與立體音效引擎 === */
+const SUNO_BGM_TRACKS = new Array(
+    'Screen_Recording_20261219_185129_Suno (audio-extractor.net).mp3',
+    'Screen_Recording_20261219_184731_Suno (audio-extractor.net).mp3',
+    'Screen_Recording_20261219_184349_Suno (audio-extractor.net).mp3'
+);
 let audioCtx = null;
 let bgmRunning = false;
-let bgmInterval = null;
-let bgmStep = 0;
+let sunoAudio = null;
+let sunoIdx = 0;
 
 function ensureAudioCtx() {
     if (!audioCtx) {
@@ -1293,32 +1303,30 @@ function toggleBGM() {
     bgmRunning = !bgmRunning;
     const topBtn = document.getElementById('ui-bgm-btn');
     const drwSt = document.getElementById('drawer-bgm-status');
-    if (bgmRunning) {
-        ensureAudioCtx();
-        if (topBtn) { topBtn.innerText = '🎵'; topBtn.classList.add('bgm-on'); }
-        if (drwSt) { drwSt.innerText = '播放中'; drwSt.style.color = '#fde047'; }
-        // 皇家貴賓廳輕爵士鋼琴和弦進行 (Fmaj7 - Em7 - Dm7 - Cmaj7)
-        const chords = new Array(
-            new Array(174.61, 220.00, 261.63, 329.63),
-            new Array(164.81, 196.00, 246.94, 293.66),
-            new Array(146.83, 174.61, 220.00, 261.63),
-            new Array(130.81, 164.81, 196.00, 246.94)
-        );
-        const playNextStep = () => {
+    if (!sunoAudio) {
+        sunoAudio = new Audio();
+        sunoAudio.volume = 0.48;
+        sunoAudio.addEventListener('ended', function() {
             if (!bgmRunning) return;
-            const chord = chords.at(Math.floor(bgmStep / 4) % chords.length);
-            const note = chord.at(bgmStep % 4);
-            playPianoNote(note, 1.45, 0.026);
-            if (bgmStep % 4 === 0) playPianoNote(chord.at(0) * 0.5, 2.2, 0.032);
-            bgmStep++;
-        };
-        playNextStep();
-        bgmInterval = setInterval(playNextStep, 680);
+            sunoIdx = (sunoIdx + 1) % SUNO_BGM_TRACKS.length;
+            sunoAudio.src = encodeURI('./' + SUNO_BGM_TRACKS.at(sunoIdx));
+            sunoAudio.play().catch(function() {});
+        });
+    }
+    if (bgmRunning) {
+        if (!sunoAudio.src) {
+            sunoAudio.src = encodeURI('./' + SUNO_BGM_TRACKS.at(sunoIdx));
+        }
+        sunoAudio.play().catch(function() {});
+        if (topBtn) { topBtn.innerText = '🎵'; topBtn.classList.add('bgm-on'); }
+        if (drwSt) { drwSt.innerText = 'Suno音樂播放中'; drwSt.style.color = '#fde047'; }
     } else {
-        if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
+        sunoAudio.pause();
         if (topBtn) { topBtn.innerText = '🔇'; topBtn.classList.remove('bgm-on'); }
         if (drwSt) { drwSt.innerText = '已關閉'; drwSt.style.color = '#94a3b8'; }
     }
+}
+
 }
 
 function playChipSound() {
