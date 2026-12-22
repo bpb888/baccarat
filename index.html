@@ -1,11 +1,5 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
-    <script>
-window.onerror = function(msg, url, line, col) {
-    alert('JS Error (Line ' + line + '): ' + msg);
-};
-</script>
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -369,15 +363,49 @@ window.onerror = function(msg, url, line, col) {
 </head>
 <body>
     <!-- 1. 專屬奢華登入畫面（霸氣帝王雙龍雙峰皇冠流光徽章 + 純VIP後台開戶登入 + @bang0_816 獨家認證） -->
-    <div id="login-screen" style="position:fixed;inset:0;z-index:9999;background:#070a12 url('./Logo.jpg') center center / 100% 100% no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 24px calc(56px + env(safe-area-inset-bottom));">
-    <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:13px;align-items:center;">
-                        <input id="login-user" class="login-input" type="text" placeholder="&#x8ACB;&#x8F38;&#x5165;&#x5C0A;&#x7235;&#x6703;&#x54E1;&#x66B1;&#x7A31;" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid rgba(234,179,8,0.65);background:rgba(255,255,255,0.95);color:#0f172a;font-size:0.95rem;font-weight:900;outline:none;">
-        <input id="login-pass" class="login-input" type="password" placeholder="&#x8ACB;&#x8F38;&#x5165;&#x5C08;&#x5C6C;&#x5BC6;&#x78BC;" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid rgba(234,179,8,0.65);background:rgba(255,255,255,0.95);color:#0f172a;font-size:0.95rem;font-weight:900;outline:none;">
-        <button class="gold-btn" onclick="handleLogin()" style="width:100%;padding:12px;border-radius:10px;font-size:1rem;font-weight:900;letter-spacing:2px;box-shadow:0 4px 18px rgba(234,179,8,0.45);">&#x5C0A;&#x7235;&#x6703;&#x54E1;&#x767B;&#x5165;</button>
-
-        <div class="ig-badge-link" style="padding:7px 14px;border-radius:8px;background:rgba(7,10,18,0.82);border:1px solid rgba(234,179,8,0.55);color:#fde047;font-size:0.74rem;font-weight:900;text-align:center;white-space:nowrap;">&#x9ED1;&#x5CF0;&#x6BBF;&#x5802;&#x767E;&#x5BB6;&#x6A02; &#x5C08;&#x5C6C; VIP &#x7CFB;&#x7D71; &#x00B7; &#x5B98;&#x65B9; IG @bang0_816</div>
+    <div id="login-screen">
+        <div class="gold-particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="login-box">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+                <div class="logo-shine-wrap">
+                    <svg width="110" height="110" viewBox="0 0 120 120" style="filter:drop-shadow(0 8px 22px rgba(234,179,8,0.8));">
+                        <defs>
+                            <linearGradient id="imperialGold" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fef9c3"/>
+                                <stop offset="35%" stop-color="#fde047"/>
+                                <stop offset="70%" stop-color="#d97706"/>
+                                <stop offset="100%" stop-color="#78350f"/>
+                            </linearGradient>
+                            <radialGradient id="coreGlow" cx="50%" cy="45%" r="50%">
+                                <stop offset="0%" stop-color="rgba(250,204,21,0.38)"/>
+                                <stop offset="100%" stop-color="rgba(9,13,22,0.95)"/>
+                            </radialGradient>
+                        </defs>
+                        <polygon points="60,3 98,19 115,60 98,101 60,117 22,101 5,60 22,19" fill="url(#coreGlow)" stroke="url(#imperialGold)" stroke-width="3.8"/>
+                        <polygon points="60,10 93,24 108,60 93,96 60,110 27,96 12,60 27,24" fill="none" stroke="rgba(253,224,71,0.45)" stroke-width="1.2" stroke-dasharray="6 3"/>
+                        <polygon points="44,32 50,20 60,29 70,20 76,32" fill="url(#imperialGold)" stroke="#fef08a" stroke-width="1"/>
+                        <circle cx="60" cy="15" r="2.6" fill="#fef08a"/>
+                        <path d="M18,54 L32,44 L27,62 L36,68 L22,74 Z" fill="url(#imperialGold)" opacity="0.92"/>
+                        <path d="M102,54 L88,44 L93,62 L84,68 L98,74 Z" fill="url(#imperialGold)" opacity="0.92"/>
+                        <polygon points="30,84 52,38 74,84" fill="#0f172a" stroke="url(#imperialGold)" stroke-width="3.2" stroke-linejoin="round"/>
+                        <polygon points="52,38 52,84 74,84" fill="rgba(234,179,8,0.28)"/>
+                        <polygon points="50,84 68,46 88,84" fill="#090d16" stroke="url(#imperialGold)" stroke-width="3.2" stroke-linejoin="round"/>
+                        <polygon points="68,46 68,84 88,84" fill="rgba(253,224,71,0.36)"/>
+                        <polygon points="24,88 96,88 90,93 30,93" fill="url(#imperialGold)"/>
+                    </svg>
+                </div>
+                <div class="brand-title-luxury">黑峰殿堂</div>
+                <div style="font-family:'Cinzel',serif;font-size:0.68rem;color:#e2e8f0;letter-spacing:2.8px;text-align:center;line-height:1.4;">BLACK PEAK BACCARAT<br>PALACE</div>
+            </div>
+            <input id="login-user" class="login-input" type="text" placeholder="請輸入尊爵會員暱稱">
+            <input id="login-pass" class="login-input" type="password" placeholder="請輸入專屬密碼">
+            <button class="gold-btn" style="width:100%;margin-top:2px;" onclick="handleLogin()">尊爵會員登入</button>
+                        <a class="ig-badge-link" href="https://instagram.com/bang0_816/" target="_blank">
+                <span>黑峰殿堂百家樂 專屬 VIP 系統 · 官方 IG @bang0_816</span>
+            </a>
+        </div>
     </div>
-</div>
+
     <!-- 2. 頂部尊爵導覽列 -->
     <div class="top-nav">
         <button class="circle-btn" onclick="openLobby('classic')">↩</button>
@@ -520,6 +548,10 @@ window.onerror = function(msg, url, line, col) {
     <!-- 11. 三條線側邊功能選單（純文字高質感 + 獨立背景/遊戲音樂開關 + 下方流光Logo與贏錢賀詞） -->
     <div id="drawer-mask" class="drawer-mask" onclick="toggleDrawer(false)">
         <div class="drawer-panel" onclick="event.stopPropagation()">
+            <div style="text-align:center;padding-bottom:8px;border-bottom:1px solid rgba(234,179,8,0.35);">
+                <div style="font-family:'Noto Serif TC',serif;font-size:1.12rem;font-weight:900;color:#fde047;letter-spacing:4px;">黑峰殿堂</div>
+                <div style="font-family:'Cinzel',serif;font-size:0.52rem;letter-spacing:2px;color:#94a3b8;">BLACK PEAK BACCARAT</div>
+            </div>
             <button class="drawer-item" onclick="toggleDrawer(false);openLobby('classic');"><span>經典百家大廳</span><span>›</span></button>
             <button class="drawer-item" onclick="toggleDrawer(false);openLobby('multi');"><span>多桌廳同時下注</span><span>›</span></button>
             <button class="drawer-item" onclick="toggleDrawer(false);openReport();"><span>投注帳務報表</span><span>›</span></button>
@@ -530,6 +562,21 @@ window.onerror = function(msg, url, line, col) {
             <button class="drawer-item" onclick="toggleSFX()"><span>遊戲音樂</span><span id="drawer-sfx-lbl" style="color:#4ade80;">開</span></button>
 
             <!-- 下方空白區：流光帝王徽章 Logo + 祝各位老闆贏錢賀詞 -->
+            <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;background:radial-gradient(circle,rgba(234,179,8,0.14),transparent);border:1px solid rgba(234,179,8,0.28);border-radius:12px;">
+                <div class="logo-shine-wrap" style="padding:2px;">
+                    <svg width="54" height="54" viewBox="0 0 120 120" style="filter:drop-shadow(0 4px 12px rgba(234,179,8,0.75));">
+                        <polygon points="60,3 98,19 115,60 98,101 60,117 22,101 5,60 22,19" fill="#090d16" stroke="#fde047" stroke-width="4.5"/>
+                        <polygon points="44,32 50,20 60,29 70,20 76,32" fill="#fde047"/>
+                        <path d="M18,54 L32,44 L27,62 L36,68 L22,74 Z" fill="#eab308"/>
+                        <path d="M102,54 L88,44 L93,62 L84,68 L98,74 Z" fill="#eab308"/>
+                        <polygon points="30,84 52,38 74,84" fill="#1e293b" stroke="#fde047" stroke-width="4"/>
+                        <polygon points="50,84 68,46 88,84" fill="rgba(234,179,8,0.35)" stroke="#fde047" stroke-width="4"/>
+                        <polygon points="24,88 96,88 90,93 30,93" fill="#fde047"/>
+                    </svg>
+                </div>
+                <div class="brand-title-luxury" style="font-size:0.86rem;letter-spacing:2px;padding-left:2px;text-align:center;line-height:1.4;">祝各位老闆<br>場場長紅 贏得滿堂彩</div>
+            </div>
+
             <a class="ig-badge-link" href="https://instagram.com/bang0_816/" target="_blank">官方認證 IG @bang0_816</a>
             <button class="drawer-item" style="border-color:#f87171;color:#fca5a5;" onclick="toggleDrawer(false);logoutUser();"><span>安全登出帳號</span><span>›</span></button>
         </div>
@@ -561,7 +608,7 @@ window.onerror = function(msg, url, line, col) {
             <button class="fa-ok" onclick="confirmGoodRoadBets()">✓</button>
             <button class="fa-no" onclick="cancelGoodRoadBets()">✕</button>
         </div>
-        <div id="lobby-chip-bar" class="chip-bar">
+        <div class="chip-bar">
             <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
             <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
             <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
@@ -571,9 +618,6 @@ window.onerror = function(msg, url, line, col) {
             <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
             <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
         </div>
-        <div id="lobby-rainbow-footer" style="padding:10px 6px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,11,19,0.96),#04060b);border-top:1.5px solid rgba(234,179,8,0.48);text-align:center;">
-    <div class="bp-rainbow-txt" style="font-size:0.86rem;letter-spacing:1.2px;white-space:nowrap;">&#x795D;&#x8001;&#x95C6;&#x9D3B;&#x904B;&#x7576;&#x982D; &#x00B7; &#x65D7;&#x958B;&#x5F97;&#x52DD; &#x00B7; &#x8CA1;&#x6E90;&#x5EE3;&#x9032; &#x00B7; &#x6EFF;&#x8F09;&#x800C;&#x6B78;</div>
-</div>
     </div>
 
     <!-- 13. 最新好路彈窗 -->
@@ -1413,10 +1457,16 @@ function cancelBets() {
 }
 
 function getMiniLogoSvg(size = 20) {
-function getMiniLogoSvg(size = 20) {
-    return '<img src="./Logo2.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:4px;display:block;">';
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 120 120" style="filter:drop-shadow(0 1px 3px rgba(234,179,8,0.65));flex-shrink:0;">' +
+        '<polygon points="60,4 98,19 115,60 98,101 60,116 22,101 5,60 22,19" fill="#090d16" stroke="#fde047" stroke-width="5.5"/>' +
+        '<polygon points="44,33 50,21 60,30 70,21 76,33" fill="#fde047"/>' +
+        '<path d="M18,54 L32,44 L27,62 L36,68 L22,74 Z" fill="#eab308"/>' +
+        '<path d="M102,54 L88,44 L93,62 L84,68 L98,74 Z" fill="#eab308"/>' +
+        '<polygon points="30,84 52,38 74,84" fill="#1e293b" stroke="#fde047" stroke-width="4.5" stroke-linejoin="round"/>' +
+        '<polygon points="50,84 68,46 88,84" fill="rgba(234,179,8,0.35)" stroke="#fde047" stroke-width="4.5" stroke-linejoin="round"/>' +
+        '<line x1="24" y1="89" x2="96" y2="89" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>' +
+    '</svg>';
 }
-
 
 function renderBackCardHtml(seq, delayMs = 0) {
     return '<div class="arena-card-back card-fly-in" style="animation-delay:' + delayMs + 'ms;">' +
@@ -1750,7 +1800,7 @@ function openFullShoe() {
         }
         return '<div style="aspect-ratio:0.72;background:repeating-linear-gradient(45deg,#161d2e,#161d2e 3px,#0b0f19 3px,#0b0f19 6px);border:1px solid #ca8a04;border-radius:4px;padding:2px 2px 4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">' +
             '<span style="align-self:flex-start;background:#15803d;color:#fff;font-size:0.44rem;font-weight:900;padding:0 2px;border-radius:2px;line-height:1.1;">' + c.seq + '</span>' +
-                            '<img src="./Logo2.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:3px;">' +
+            getMiniLogoSvg(18) +
         '</div>';
     }).join('');
 
@@ -2147,10 +2197,6 @@ function getPlacedChipHtml(tot, isPend) {
 
 function updateUI() {
     if (!curUser || !db[curUser]) return;
-        var lChip = document.getElementById('lobby-chip-bar');
-    var lRb = document.getElementById('lobby-rainbow-footer');
-    if (lChip) lChip.style.display = (typeof lobbyTab !== 'undefined' && lobbyTab === 'multi') ? 'flex' : 'none';
-    if (lRb) lRb.style.display = (typeof lobbyTab !== 'undefined' && lobbyTab === 'multi') ? 'none' : 'block';
     const bal = Number(db[curUser].balance || 0).toFixed(2);
     document.getElementById('ui-username').innerText = curUser;
     document.getElementById('ui-balance').innerText = bal;
@@ -2467,186 +2513,6 @@ setInterval(() => {
     const gr = document.getElementById('goodroad-modal');
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
 }, 800);
-(function() {
-    var st = document.createElement('style');
-    st.textContent = [
-        '@keyframes bpAskBlink{0%,100%{opacity:1;transform:scale(1.25);}50%{opacity:0.1;transform:scale(0.8);}}',
-        '.bp-ask-blink{animation:bpAskBlink 0.25s ease-in-out infinite !important;z-index:20;}',
-        '@keyframes bpRainbowFlow{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}',
-        '.bp-rainbow-txt{background:linear-gradient(90deg,#fde047,#fb7185,#38bdf8,#4ade80,#c084fc,#fde047);background-size:200% auto;color:transparent;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:bpRainbowFlow 2.6s linear infinite;font-weight:900;display:inline-block;}',
-        '@keyframes bpGoldPulse{0%,100%{box-shadow:0 0 8px rgba(234,179,8,0.45);border-color:#eab308;}50%{box-shadow:0 0 18px rgba(254,240,138,0.9);border-color:#fef08a;}}',
-        '.bp-gold-pill{background:linear-gradient(180deg,#261d09,#0d0a04) !important;border:1.5px solid #eab308 !important;border-radius:999px !important;padding:4px 13px !important;animation:bpGoldPulse 2.2s ease-in-out infinite !important;display:inline-flex !important;align-items:center !important;gap:5px !important;}',
-        '.hub-card > div:nth-child(2) > div:first-child{background:#0c0a07 url("./Logo2.jpg") center center / cover no-repeat !important;}',
-        '.hub-card > div:nth-child(2) > div:first-child > *{opacity:0 !important;}'
-    ].join('\n');
-    document.head.appendChild(st);
-    var loginBtn = document.querySelector('#login-screen button.gold-btn');
-    if (loginBtn) {
-        loginBtn.onclick = function(e) {
-            if (e) e.preventDefault();
-            var uEl = document.getElementById('auth-user') || document.getElementById('login-user');
-            var pEl = document.getElementById('auth-pass') || document.getElementById('login-pass');
-            var u = uEl ? uEl.value.trim() : '';
-            var p = pEl ? pEl.value.trim() : '';
-            if (!u || !p) { alert('\u8ACB\u8F38\u5165\u5E33\u865F\u8207\u5BC6\u78BC'); return; }
-            if (typeof db !== 'undefined' && db[u] && db[u].pass === p) {
-                curUser = u;
-                localStorage.setItem('bac_cur_user', u);
-                var s1 = document.getElementById('login-screen');
-                var s2 = document.getElementById('auth-screen');
-                if (s1) s1.style.display = 'none';
-                if (s2) s2.style.display = 'none';
-                if (typeof openLobby === 'function') openLobby('classic');
-                if (typeof updateUI === 'function') updateUI();
-            } else if (typeof db === 'undefined') {
-                alert('JS_ERR_CHECK_ABOVE');
-            } else {
-                alert('\u5E33\u865F\u6216\u5BC6\u78BC\u932F\u8AA4');
-            }
-        };
-    }
-
-    function polishUI() {
-        document.querySelectorAll('div, span, button').forEach(function(el) {
-            if (el.dataset.bpNick === '1') return;
-            var txt = (el.textContent || '').trim();
-            if (txt.indexOf('\uD83D\uDC64') === 0 && txt.length <= 18 && el.children.length <= 2) {
-                el.dataset.bpNick = '1';
-                var nameOnly = txt.replace('\uD83D\uDC64', '').trim();
-                el.classList.add('bp-gold-pill');
-                el.innerHTML = '<span style="-webkit-text-fill-color:#fde047;">\uD83D\uDC51</span><b class="bp-rainbow-txt">' + nameOnly + '</b>';
-            }
-        });
-    }
-    setTimeout(polishUI, 200);
-
-    var askTimer = null;
-    function triggerAskOnce(side) {
-        var bodyTxt = document.body.textContent || '';
-        if (bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) return;
-        if (askTimer) clearTimeout(askTimer);
-        document.querySelectorAll('.bp-ask-blink').forEach(function(el) { el.remove(); });
-        var color = (side === 'B') ? '#dc2626' : '#2563eb';
-        new Array('road-big', 'road-eye', 'road-small', 'road-roach').forEach(function(id) {
-            var box = document.getElementById(id) || document.querySelector('.' + id);
-            if (!box) return;
-            var cells = box.children;
-            var lastIdx = -1;
-            for (var i = 0; i < cells.length; i++) { if (cells[i].firstChild) lastIdx = i; }
-            var nextCell = cells[lastIdx + 1] || cells[0];
-            if (nextCell && !nextCell.firstChild) {
-                var shape = document.createElement('div');
-                shape.className = 'bp-ask-blink';
-                if (id === 'road-small') shape.style.cssText = 'width:6px;height:6px;border-radius:50%;background:' + color + ';margin:auto;pointer-events:none;';
-                else if (id === 'road-roach') shape.style.cssText = 'width:8px;height:2px;background:' + color + ';transform:rotate(-45deg);margin:auto;pointer-events:none;';
-                else if (id === 'road-eye') shape.style.cssText = 'width:6px;height:6px;border-radius:50%;border:1.6px solid ' + color + ';background:transparent;margin:auto;pointer-events:none;';
-                else shape.style.cssText = 'width:10px;height:10px;border-radius:50%;border:2px solid ' + color + ';background:transparent;margin:auto;pointer-events:none;';
-                nextCell.appendChild(shape);
-            }
-        });
-        askTimer = setTimeout(function() { document.querySelectorAll('.bp-ask-blink').forEach(function(el) { el.remove(); }); }, 500);
-    }
-
-    document.addEventListener('click', function(e) {
-        var btn = e.target.closest('button, div, span');
-        if (btn) {
-            var txt = btn.textContent || '';
-            if (txt.indexOf('\u838A\u554F\u8DEF') !== -1) triggerAskOnce('B');
-            else if (txt.indexOf('\u9592\u554F\u8DEF') !== -1) triggerAskOnce('P');
-        }
-        setTimeout(polishUI, 80);
-    });
-    window.doLogin = function() { if (loginBtn) loginBtn.onclick(); };
-
-})();
-}
-
 </script>
-<script>
-window.doLogin = function() {
-    var uEl = document.getElementById('auth-user') || document.getElementById('login-user');
-    var pEl = document.getElementById('auth-pass') || document.getElementById('login-pass');
-    var u = uEl ? uEl.value.trim() : '';
-    var p = pEl ? pEl.value.trim() : '';
-    if (!u || !p) { alert('\u8ACB\u8F38\u5165\u5E33\u865F\u8207\u5BC6\u78BC'); return; }
-    if (typeof handleLogin === 'function') {
-        handleLogin();
-    } else if (typeof db !== 'undefined' && db[u] && db[u].pass === p) {
-        curUser = u;
-        localStorage.setItem('bac_cur_user', u);
-        var s1 = document.getElementById('login-screen');
-        if (s1) s1.style.display = 'none';
-        if (typeof openLobby === 'function') openLobby('classic');
-        if (typeof updateUI === 'function') updateUI();
-    } else {
-        alert('\u5E33\u865F\u6216\u5BC6\u78BC\u932F\u8AA4');
-    }
-};
-    function buildBigRoadMatrix(history, rows, cols) {
-    rows = rows || 6;
-    cols = cols || 14;
-    var grid = [];
-    for (var r = 0; r < rows; r++) {
-        grid[r] = [];
-        for (var c = 0; c < cols; c++) grid[r][c] = null;
-    }
-    if (!history || !history.length) return grid;
-    var col = -1, row = 0, lastRes = '';
-    for (var i = 0; i < history.length; i++) {
-        var h = history[i];
-        var res = (typeof h === 'string') ? h : (h.res || h.winner || '');
-        if (!res) continue;
-        if (res === 'T') {
-            if (col >= 0 && grid[row] && grid[row][col]) {
-                grid[row][col].ties = (grid[row][col].ties || 0) + 1;
-            }
-            continue;
-        }
-        if (res !== lastRes) {
-            col++;
-            row = 0;
-            lastRes = res;
-        } else {
-            if (row + 1 < rows && grid[row + 1][col] === null) {
-                row++;
-            } else {
-                col++;
-            }
-        }
-        if (col >= cols) {
-            for (var r2 = 0; r2 < rows; r2++) {
-                grid[r2].shift();
-                grid[r2].push(null);
-            }
-            col = cols - 1;
-        }
-        grid[row][col] = {
-            res: res,
-            ties: 0,
-            bPair: Boolean(h.bPair),
-            pPair: Boolean(h.pPair),
-            pts: (h.res === 'B') ? h.bSum : h.pSum
-        };
-    }
-    return grid;
-}
-(function() {
-    function wakeUpTables() {
-        if (typeof syncAllTablesHistory === 'function') syncAllTablesHistory();
-        if (typeof renderAllRoads === 'function') renderAllRoads();
-        if (typeof updateUI === 'function') updateUI();
-    }
-    setTimeout(wakeUpTables, 120);
-    setTimeout(wakeUpTables, 600);
-    setInterval(function() {
-        if (typeof curUser !== 'undefined' && curUser) {
-            if (typeof syncAllTablesHistory === 'function') syncAllTablesHistory();
-            if (typeof updateUI === 'function') updateUI();
-        }
-    }, 500);
-})();
-
-</script>
-
 </body>
 </html>
