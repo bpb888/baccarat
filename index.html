@@ -2699,29 +2699,15 @@ setInterval(() => {
             }
         });
     }
-    var confirmedMark = {};
+        var confirmedMark = {};
     var draftMark = {};
     var floatBox = document.createElement('div');
     floatBox.id = 'bp-universal-float';
     floatBox.style.cssText = 'position:fixed;bottom:145px;left:50%;transform:translateX(-50%);z-index:9999;display:none;gap:18px;align-items:center;';
-    floatBox.innerHTML = '<button id="bp-u-ok" style="width:46px;height:46px;border-radius:50%;background:#16a34a;border:2px solid #fff;color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.7);">\u2713</button>' +
-        '<button id="bp-u-no" style="width:46px;height:46px;border-radius:50%;background:#dc2626;border:2px solid #fff;color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.7);">\u2715</button>';
+    floatBox.innerHTML = '<button id="bp-u-ok" type="button" style="width:46px;height:46px;border-radius:50%;background:#16a34a;border:2px solid #fff;color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.7);">\u2713</button>' +
+        '<button id="bp-u-no" type="button" style="width:46px;height:46px;border-radius:50%;background:#dc2626;border:2px solid #fff;color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.7);">\u2715</button>';
     document.body.appendChild(floatBox);
 
-    function hideFloatBtns() {
-        floatBox.style.display = 'none';
-        document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'none'; });
-    }
-    function showFloatBtns() {
-        var isLobby = document.getElementById('lobby-modal') && getComputedStyle(document.getElementById('lobby-modal')).display !== 'none';
-        var isGoodRoad = document.getElementById('goodroad-modal') && getComputedStyle(document.getElementById('goodroad-modal')).display !== 'none';
-        if (isLobby || isGoodRoad) {
-            floatBox.style.display = 'none';
-            document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'flex'; });
-        } else {
-            floatBox.style.display = 'flex';
-        }
-    }
     function getChipColor(v) {
         if (v >= 5000) return '#dc2626';
         if (v >= 1000) return '#d97706';
@@ -2733,112 +2719,123 @@ setInterval(() => {
         return '#475569';
     }
     function getSelectedChip() {
-        var active = document.querySelector('.chip.active, .chip-btn.active, [class*="chip"][style*="scale"], [class*="chip"][style*="250, 204, 21"]');
+        var active = document.querySelector('.chip-active');
         if (active) {
             var n = parseInt((active.textContent || '').replace(/[^0-9]/g, ''), 10);
             if (n > 0) return n;
         }
         return (typeof curChip !== 'undefined' && curChip > 0) ? curChip : 500;
     }
-    function detectZoneKey(el) {
-        var fn = el.getAttribute('onclick') || '';
-        var m = fn.match(/['"]([A-Za-z0-9_]+)['"]/);
-        if (m) return 'main_' + m[1];
-        var t = (el.textContent || '').trim();
-        if (t.indexOf('\u9592\u5C0D') === 0) return 'main_PP';
-        if (t.indexOf('\u838A\u5C0D') === 0) return 'main_BP';
-        if (t.indexOf('\u5E78\u904B') === 0) return 'main_L6';
-        if (t.indexOf('\u9592') === 0 && t.indexOf('1:1') !== -1) return 'main_P';
-        if (t.indexOf('\u838A') === 0 && t.indexOf('1:') !== -1) return 'main_B';
-        if (t.indexOf('\u548C') === 0 && t.indexOf('1:8') !== -1) return 'main_T';
-        return '';
-    }
-    function renderBetBadges() {
+
+    var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
+
+    function syncMainAndMultiUI() {
         var bodyTxt = document.body.textContent || '';
         var isDealing = bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1;
+
         if (isDealing) {
             draftMark = {};
             if (typeof pendingBets !== 'undefined') pendingBets = {};
             if (typeof mainDraft !== 'undefined') mainDraft = {};
-            hideFloatBtns();
+            if (typeof multiDraft !== 'undefined') multiDraft = {};
+            floatBox.style.display = 'none';
+            document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'none'; });
             if (bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) confirmedMark = {};
         }
-        var hasAnyDraft = Object.keys(draftMark).some(function(k) { return draftMark[k] > 0; });
-        if (hasAnyDraft && !isDealing) showFloatBtns();
 
-        document.querySelectorAll('div, button').forEach(function(zone) {
-            if (zone.offsetHeight < 55 || zone.offsetHeight > 140 || zone.offsetWidth < 70 || zone.offsetWidth > 180) return;
-            var key = detectZoneKey(zone);
-            if (!key) return;
-            var pend = draftMark[key] || 0;
-            var conf = confirmedMark[key] || 0;
+        var hasMainDraft = zoneMap.some(function(k) { return (draftMark[k] || 0) > 0; });
+        var lobbyModal = document.getElementById('lobby-modal');
+        var goodRoadModal = document.getElementById('goodroad-modal');
+        var isLobbyOpen = lobbyModal && getComputedStyle(lobbyModal).display !== 'none';
+        var isGoodOpen = goodRoadModal && getComputedStyle(goodRoadModal).display !== 'none';
+
+        if (!isDealing && !isLobbyOpen && !isGoodOpen && hasMainDraft) {
+            floatBox.style.display = 'flex';
+        } else {
+            floatBox.style.display = 'none';
+        }
+
+        zoneMap.forEach(function(k) {
+            var pend = draftMark[k] || 0;
+            var conf = confirmedMark[k] || 0;
             var total = pend + conf;
-            var old = zone.querySelector('.bp-chip-badge');
-            if (total <= 0) { if (old) old.remove(); return; }
-            if (!old) {
-                zone.style.position = 'relative';
-                old = document.createElement('div');
-                old.className = 'bp-chip-badge';
-                zone.appendChild(old);
+            var chipBox = document.getElementById('chip-on-' + k);
+            var badgeBox = document.getElementById('badge-' + k);
+            if (chipBox) {
+                if (total > 0) {
+                    var bg = getChipColor(total);
+                    chipBox.innerHTML = '<div style="display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;padding:0 6px;border-radius:999px;background:' + bg + ';border:2.5px dashed #fef08a;box-shadow:0 3px 10px rgba(0,0,0,0.75);color:#fff;font-size:0.82rem;font-weight:900;margin-top:2px;">' + total + '</div>';
+                } else {
+                    chipBox.innerHTML = '';
+                }
             }
-            var bg = getChipColor(total);
-            var tickHtml = (conf > 0 && pend === 0) ? '<span style="position:absolute;top:-5px;right:-6px;width:16px;height:16px;border-radius:50%;background:#16a34a;border:1.5px solid #fff;color:#fff;font-size:10px;line-height:13px;text-align:center;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,0.6);">\u2713</span>' : '';
-            old.innerHTML = '<div style="position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 6px;border-radius:999px;background:' + bg + ';border:2.5px dashed #fef08a;box-shadow:0 3px 10px rgba(0,0,0,0.65);color:#fff;font-size:0.82rem;font-weight:900;">' + total + tickHtml + '</div>';
-            old.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:15;';
+            if (badgeBox) {
+                if (conf > 0 && pend === 0) {
+                    badgeBox.style.display = 'inline-flex';
+                    badgeBox.style.cssText = 'position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#16a34a;border:1.5px solid #fff;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;display:inline-flex;box-shadow:0 1px 4px rgba(0,0,0,0.7);';
+                    badgeBox.textContent = '\u2713';
+                } else {
+                    badgeBox.style.display = 'none';
+                }
+            }
         });
     }
 
     document.addEventListener('click', function(e) {
-        if (e.target.closest('#bp-u-ok, .fa-ok')) {
+        if (e.target.closest('#bp-u-ok')) {
             e.preventDefault();
             e.stopPropagation();
-            Object.keys(draftMark).forEach(function(k) {
-                if (draftMark[k] > 0) confirmedMark[k] = (confirmedMark[k] || 0) + draftMark[k];
+            zoneMap.forEach(function(k) {
+                if ((draftMark[k] || 0) > 0) confirmedMark[k] = (confirmedMark[k] || 0) + draftMark[k];
             });
             draftMark = {};
-            if (typeof handleFloatConfirm === 'function') handleFloatConfirm();
-            else if (typeof confirmPendingBets === 'function') confirmPendingBets();
+            if (typeof confirmMainBets === 'function') confirmMainBets();
             else if (typeof confirmBets === 'function') confirmBets();
-            hideFloatBtns();
+            else if (typeof handleFloatConfirm === 'function') handleFloatConfirm();
+            floatBox.style.display = 'none';
             if (typeof saveDB === 'function') saveDB();
             if (typeof updateUI === 'function') updateUI();
-            setTimeout(renderBetBadges, 40);
+            setTimeout(syncMainAndMultiUI, 30);
             return;
         }
-        if (e.target.closest('#bp-u-no, .fa-no')) {
+        if (e.target.closest('#bp-u-no')) {
             e.preventDefault();
             e.stopPropagation();
             draftMark = {};
-            if (typeof handleFloatCancel === 'function') handleFloatCancel();
-            else if (typeof cancelPendingBets === 'function') cancelPendingBets();
+            if (typeof cancelMainBets === 'function') cancelMainBets();
             else if (typeof clearPendingBets === 'function') clearPendingBets();
-            hideFloatBtns();
+            else if (typeof handleFloatCancel === 'function') handleFloatCancel();
+            floatBox.style.display = 'none';
             if (typeof updateUI === 'function') updateUI();
-            setTimeout(renderBetBadges, 40);
+            setTimeout(syncMainAndMultiUI, 30);
             return;
         }
-        var z = e.target.closest('div, button');
-        while (z && z !== document.body) {
-            if (z.offsetHeight >= 55 && z.offsetHeight <= 140 && z.offsetWidth >= 70 && z.offsetWidth <= 180) {
-                var k = detectZoneKey(z);
-                if (k) {
-                    var bodyTxt = document.body.textContent || '';
-                    if (bodyTxt.indexOf('\u958B\u724C\u4E2D') === -1 && bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') === -1) {
-                        var addV = getSelectedChip();
-                        var curSum = (draftMark[k] || 0) + (confirmedMark[k] || 0);
-                        if (curSum + addV <= 5000) {
-                            draftMark[k] = (draftMark[k] || 0) + addV;
-                        }
-                        setTimeout(function() { showFloatBtns(); renderBetBadges(); }, 30);
-                    }
-                    break;
+        var faOk = e.target.closest('.fa-ok');
+        var faNo = e.target.closest('.fa-no');
+        if (faOk || faNo) {
+            setTimeout(function() {
+                document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'none'; });
+                if (typeof saveDB === 'function') saveDB();
+            }, 60);
+            return;
+        }
+        var zoneEl = e.target.closest('[id^="zone-"]');
+        if (zoneEl) {
+            var bodyTxt = document.body.textContent || '';
+            if (bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) return;
+            var k = zoneEl.id.replace('zone-', '');
+            if (zoneMap.indexOf(k) !== -1) {
+                var addV = getSelectedChip();
+                var curSum = (draftMark[k] || 0) + (confirmedMark[k] || 0);
+                if (curSum + addV <= 5000) {
+                    draftMark[k] = (draftMark[k] || 0) + addV;
                 }
+                setTimeout(syncMainAndMultiUI, 20);
             }
-            z = z.parentElement;
         }
     }, true);
 
-    setInterval(renderBetBadges, 350);
+    setInterval(syncMainAndMultiUI, 300);
     setTimeout(applyVisuals, 150);
     setTimeout(applyVisuals, 700);
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
