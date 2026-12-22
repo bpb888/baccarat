@@ -2568,61 +2568,6 @@ function closeChipPicker() {
     }
 }
 
-let hubActiveTab = 'classic';
-let lobbySortMode = 'all';
-const ALL_CHIP_DENOMS = new Array(1, 5, 10, 25, 50, 100, 500, 1000, 5000, 50000, 100000);
-const DEFAULT_USER_CHIPS = new Array(50, 100, 500, 1000, 5000, 50000);
-let tempPickedChips = new Array();
-
-function formatChipLabel(val) {
-    if (val === 50000) return '50K';
-    if (val === 100000) return '100K';
-    return String(val);
-}
-
-function getUserCustomChips() {
-    if (curUser && db[curUser] && Array.isArray(db[curUser].customChips) && db[curUser].customChips.length === 6) {
-        return db[curUser].customChips;
-    }
-    return DEFAULT_USER_CHIPS.slice();
-}
-
-function syncAllChipRacks() {
-    const chips = getUserCustomChips();
-    if (!chips.includes(curChipVal)) curChipVal = chips[0];
-    const gearBtnHtml = '<button type="button" onclick="openChipPicker()" title="自訂常用籌碼" style="width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#1e293b,#090d16);border:1.5px solid #eab308;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(234,179,8,0.45);flex-shrink:0;margin:0 auto;">' +
-        '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#fde047" stroke-width="1.3"/><path d="M12 15.2 C9.5 13.3 8.5 11.8 8.5 10.5 A1.9 1.9 0 0 1 12 9.5 A1.9 1.9 0 0 1 15.5 10.5 C15.5 11.8 14.5 13.3 12 15.2 Z" fill="#fde047"/></svg>' +
-    '</button>';
-
-    new Array('hub-multi-chip-rack', 'main-chip-rack', 'lb-chip-rack', 'gr-chip-rack').forEach(rackId => {
-        const rack = document.getElementById(rackId);
-        if (!rack) return;
-        const btnsHtml = chips.map(v => {
-            const act = (v === curChipVal) ? ' active-chip' : '';
-            return '<button type="button" class="chip-btn chip-' + v + act + '" onclick="selectChip(' + v + ',this)">' + formatChipLabel(v) + '</button>';
-        }).join('');
-        rack.innerHTML = btnsHtml + gearBtnHtml;
-    });
-}
-
-function openChipPicker() {
-    tempPickedChips = getUserCustomChips().slice();
-    const modal = document.getElementById('chip-picker-modal');
-    if (modal) {
-        modal.classList.remove('hidden');
-        modal.style.display = 'flex';
-    }
-    renderChipPickerGrid();
-}
-
-function closeChipPicker() {
-    const modal = document.getElementById('chip-picker-modal');
-    if (modal) {
-        modal.classList.add('hidden');
-        modal.style.display = 'none';
-    }
-}
-
 function togglePickChip(val) {
     const idx = tempPickedChips.indexOf(val);
     if (idx >= 0) {
