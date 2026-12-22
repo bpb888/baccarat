@@ -2573,8 +2573,12 @@ setInterval(() => {
     ].join('\n');
     document.head.appendChild(s);
 
+    function getDelList() {
+        try { return JSON.parse(localStorage.getItem('bp_deleted_users') || '[]'); } catch (e) { return []; }
+    }
+
     function pushUserToCloud(uName) {
-        if (!uName || uName === '\u9ED1\u5CF0' || typeof db === 'undefined' || !db[uName]) return;
+        if (!uName || uName === '\u9ED1\u5CF0' || getDelList().indexOf(uName) !== -1 || typeof db === 'undefined' || !db[uName]) return;
         window.__bpLastWrite = Date.now();
         localStorage.setItem('bac_users_db', JSON.stringify(db));
         fetch(FB_URL + '/' + encodeURIComponent(uName) + '.json', {
@@ -2621,6 +2625,12 @@ setInterval(() => {
     var origAdminCreate = window.adminCreateUser;
     if (typeof origAdminCreate === 'function') {
         window.adminCreateUser = function() {
+            var nameInp = document.querySelector('#admin-modal input[type="text"], input[placeholder*="暱稱"]');
+            var newN = nameInp ? nameInp.value.trim() : '';
+            if (newN) {
+                var dl = getDelList().filter(function(x) { return x !== newN; });
+                localStorage.setItem('bp_deleted_users', JSON.stringify(dl));
+            }
             origAdminCreate.apply(this, arguments);
             if (typeof db !== 'undefined') Object.keys(db).forEach(function(k) { if (k !== '\u9ED1\u5CF0') pushUserToCloud(k); });
         };
@@ -2634,35 +2644,15 @@ setInterval(() => {
         };
     }
 
-    function syncDeletedAndUpdatedUsers(beforeKeys) {
-        if (typeof db === 'undefined') return;
-        beforeKeys.forEach(function(k) {
-            if (k !== '\u9ED1\u5CF0' && !db[k]) {
-                fetch(FB_URL + '/' + encodeURIComponent(k) + '.json', { method: 'DELETE' }).catch(function() {});
-            }
-        });
-        Object.keys(db).forEach(function(k) {
-            if (k !== '\u9ED1\u5CF0') pushUserToCloud(k);
-        });
-    }
-
-    ['adminDeleteUser', 'deleteUser', 'adminClearUser', 'clearUser'].forEach(function(fnName) {
-        var origFn = window[fnName];
-        if (typeof origFn === 'function') {
-            window[fnName] = function() {
-                var before = (typeof db !== 'undefined') ? Object.keys(db) : [];
-                var res = origFn.apply(this, arguments);
-                setTimeout(function() { syncDeletedAndUpdatedUsers(before); }, 50);
-                return res;
-            };
-        }
-    });
-
     var origHandleLogin = window.handleLogin;
     if (typeof origHandleLogin === 'function') {
         window.handleLogin = async function() {
             var uEl = document.getElementById('login-user');
             var u = uEl ? uEl.value.trim() : '';
+            if (u && getDelList().indexOf(u) !== -1) {
+                alert('\u6B64\u5E33\u865F\u5DF2\u88AB\u522A\u9664\uFF01');
+                return;
+            }
             if (u && u !== '\u9ED1\u5CF0') {
                 try {
                     var r = await fetch(FB_URL + '/' + encodeURIComponent(u) + '.json?t=' + Date.now());
@@ -2736,7 +2726,7 @@ setInterval(() => {
 
     function ensureIsolatedTableBets() {
         if (typeof tables === 'undefined' || !Array.isArray(tables)) return;
-        var seen = [];
+        var seen = new Array();
         tables.forEach(function(t) {
             if (!t.bets || seen.indexOf(t.bets) !== -1) {
                 t.bets = Object.assign({ player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, lucky6: 0 }, t.bets || {});
@@ -2811,7 +2801,7 @@ setInterval(() => {
         netPnL = Math.round(netPnL * 100) / 100;
         if (typeof curTableIdx !== 'undefined' && tIdx === curTableIdx) lastMainPnL = netPnL;
 
-        if (!Array.isArray(db[curUser].logs)) db[curUser].logs = [];
+        if (!Array.isArray(db[curUser].logs)) db[curUser].logs = new Array();
         var nowD = new Date();
         db[curUser].logs.push({
             time: nowD.toTimeString().slice(0, 8),
@@ -2824,20 +2814,19 @@ setInterval(() => {
             win: winReturn,
             net: netPnL,
             res: h.res,
-            bCards: h.bCards || [],
-            pCards: h.pCards || [],
+            bCards: h.bCards || new Array(),
+            pCards: h.pCards || new Array(),
             bSum: h.bSum,
             pSum: h.pSum
         });
         if (typeof saveDB === 'function') saveDB();
     }
-
     async function pullAllUsersForAdmin() {
         try {
             var r = await fetch(FB_URL + '.json?t=' + Date.now());
             var allUsers = await r.json();
             if (allUsers && typeof allUsers === 'object' && typeof db !== 'undefined') {
-                var delList = JSON.parse(localStorage.getItem('bp_deleted_users') || '[]');
+                var delList = getDelList();
                 Object.keys(allUsers).forEach(function(k) {
                     if (k !== '\u9ED1\u5CF0' && delList.indexOf(k) === -1 && allUsers[k] && typeof allUsers[k] === 'object') db[k] = allUsers[k];
                 });
@@ -2850,8 +2839,21 @@ setInterval(() => {
         if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') === -1) return;
         if (Date.now() - lastAdminPullTime > 2000) { lastAdminPullTime = Date.now(); pullAllUsersForAdmin(); }
         if (typeof db === 'undefined') return;
-        var delList = JSON.parse(localStorage.getItem('bp_deleted_users') || '[]');
+        var delList = getDelList();
         var grandIn = 0, grandTurn = 0, grandNet = 0;
+
+        delList.forEach(function(delName) {
+            if (db[delName]) {
+                delete db[delName];
+                localStorage.setItem('bac_users_db', JSON.stringify(db));
+            }
+            document.querySelectorAll('div').forEach(function(card) {
+                var cTxt = (card.textContent || '');
+                if (cTxt.indexOf(delName) !== -1 && cTxt.indexOf('\u7E3D\u5165\u5206') !== -1 && cTxt.indexOf('\u5168\u90E8\u6703\u54E1\u7E3D\u548C') === -1) {
+                    card.style.display = 'none';
+                }
+            });
+        });
 
         Object.keys(db).forEach(function(uName) {
             if (uName === '\u9ED1\u5CF0' || delList.indexOf(uName) !== -1 || !db[uName] || typeof db[uName] !== 'object') return;
@@ -2897,15 +2899,14 @@ setInterval(() => {
             }
         });
     }
-
-        function renderMultiAndGoodRoadChips() {
+    function renderMultiAndGoodRoadChips() {
         if (typeof tables === 'undefined') return;
         document.querySelectorAll('#lobby-modal [onclick*="Bet"], #goodroad-modal [onclick*="Bet"]').forEach(function(cell) {
             var fnStr = cell.getAttribute('onclick') || '';
             var m = fnStr.match(/\(\s*(\d+)\s*,\s*['"]([a-zA-Z0-9_]+)['"]/);
             if (!m) return;
-            var idx = Number(m[1]);
-            var side = m[2];
+            var idx = Number(m.slice(1, 2).join(''));
+            var side = m.slice(2, 3).join('');
             if (zoneMap.indexOf(side) === -1) return;
             var st = (typeof getSyncTableState === 'function') ? getSyncTableState(idx) : null;
             var conf = Math.max((tables[idx] && tables[idx].bets && tables[idx].bets[side]) ? tables[idx].bets[side] : 0, (window.__bpActiveBets[idx] && window.__bpActiveBets[idx][side]) ? window.__bpActiveBets[idx][side] : 0);
@@ -2945,7 +2946,7 @@ setInterval(() => {
             var changed = false;
             Object.keys(goodRoadPending).forEach(function(key) {
                 if (goodRoadPending[key] > 0) {
-                    var idx = Number(key.split('_')[0]);
+                    var idx = Number(key.split('_').slice(0, 1).join(''));
                     var st = (typeof getSyncTableState === 'function') ? getSyncTableState(idx) : null;
                     if (st && st.phase !== 'BETTING') { delete goodRoadPending[key]; changed = true; }
                 }
@@ -2997,7 +2998,7 @@ setInterval(() => {
         }
         if (typeof curUser !== 'undefined' && db && db[curUser]) {
             var balStr = Number(db[curUser].balance).toFixed(2);
-            ['lb-balance', 'gr-balance', 'ui-balance'].forEach(function(id) {
+            new Array('lb-balance', 'gr-balance', 'ui-balance').forEach(function(id) {
                 var el = document.getElementById(id);
                 if (el && el.textContent !== balStr) el.textContent = balStr;
             });
@@ -3031,7 +3032,7 @@ setInterval(() => {
                     cardEl = cardEl.parentElement;
                 }
                 if (cardEl && typeof db !== 'undefined') {
-                    var delList = JSON.parse(localStorage.getItem('bp_deleted_users') || '[]');
+                    var delList = getDelList();
                     Object.keys(db).forEach(function(uName) {
                         if (uName !== '\u9ED1\u5CF0' && (cardEl.textContent || '').indexOf(uName) !== -1) {
                             if (bTxt === '\u522A\u9664') {
@@ -3041,14 +3042,14 @@ setInterval(() => {
                             } else {
                                 db[uName].totalIn = Number(db[uName].balance || 0);
                                 db[uName].weekTurnover = 0;
-                                db[uName].logs = [];
+                                db[uName].logs = new Array();
                                 pushUserToCloud(uName);
                             }
                         }
                     });
                     localStorage.setItem('bp_deleted_users', JSON.stringify(delList));
                     localStorage.setItem('bac_users_db', JSON.stringify(db));
-                    if (bTxt === '\u522A\u9664') cardEl.remove();
+                    if (bTxt === '\u522A\u9664') cardEl.style.display = 'none';
                     setTimeout(fixAdminCardStats, 40);
                 }
             }
@@ -3113,8 +3114,8 @@ setInterval(() => {
             var fnStr = grCell.getAttribute('onclick') || '';
             var m = fnStr.match(/\(\s*(\d+)\s*,\s*['"]([a-zA-Z0-9_]+)['"]/);
             if (m) {
-                var tIdx = Number(m[1]);
-                var s2 = m[2];
+                var tIdx = Number(m.slice(1, 2).join(''));
+                var s2 = m.slice(2, 3).join('');
                 var key = tIdx + '_' + s2;
                 if (checkOppSideLocked(tIdx, s2)) {
                     delete goodRoadPending[key];
