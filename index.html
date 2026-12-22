@@ -1554,20 +1554,22 @@ function triggerProbe(side) {
         renderFiveRoads(tables[curTableIdx]);
     }, 2400);
 }
-function renderFiveRoads(t) {
+    function renderFiveRoads(t) {
     if (!t) return;
-    const hist = probePreview ? t.history.concat({ res: 'P', pSum: 0, bSum: 0 }) : t.history;
     const beadEl = document.getElementById('road-bead');
     if (beadEl) {
         const start = Math.max(0, t.history.length - 36);
         let bh = '';
-        for (let i = 0; i < 36; i++) {
-            const item = t.history[start + i];
-            if (item) {
-                const lbl = item.res === 'B' ? '\u838A' : (item.res === 'P' ? '\u9592' : '\u548C');
-                bh += '<div class="rc"><div class="bead-dot c-' + item.res + '">' + lbl + '</div></div>';
-            } else {
-                bh += '<div class="rc"></div>';
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 6; c++) {
+                const idx = start + c * 6 + r;
+                const item = t.history[idx];
+                if (item) {
+                    const lbl = item.isSuper6 ? '6' : (item.res === 'B' ? '\u838A' : (item.res === 'P' ? '\u9592' : '\u548C'));
+                    bh += '<div class="rc"><div class="bead-dot c-' + item.res + '">' + lbl + '</div></div>';
+                } else {
+                    bh += '<div class="rc"></div>';
+                }
             }
         }
         beadEl.innerHTML = bh;
@@ -1596,22 +1598,33 @@ function renderFiveRoads(t) {
     const small = buildDerivedRoad(big.logicalCols, 2, 8);
     const roach = buildDerivedRoad(big.logicalCols, 3, 8);
 
-    function fillDerived(elId, g, cls, pKey) {
+    function fillDerived2x2(elId, g, cls, pKey) {
         const el = document.getElementById(elId);
         if (!el) return;
         let s = '';
-        for (let r = 0; r < 6; r++) {
-            for (let c = 0; c < 8; c++) {
-                const v = g[r][c];
-                const blk = probePreview && probePreview[pKey] && probePreview[pKey].r === r && probePreview[pKey].c === c;
-                s += v ? ('<div class="rc"><div class="' + cls + ' c-' + v + (blk ? ' probe-blink' : '') + '"></div></div>') : '<div class="rc"></div>';
+        for (let br = 0; br < 3; br++) {
+            for (let bc = 0; bc < 4; bc++) {
+                let sub = '';
+                for (let sr = 0; sr < 2; sr++) {
+                    for (let sc = 0; sc < 2; sc++) {
+                        const r = br * 2 + sr;
+                        const c = bc * 2 + sc;
+                        const v = g[r][c];
+                        const blk = probePreview && probePreview[pKey] && probePreview[pKey].r === r && probePreview[pKey].c === c;
+                        const tf = (cls === 'slash-roach') ? 'rotate(-45deg) scale(0.68)' : 'scale(0.68)';
+                        sub += '<div style="display:flex;align-items:center;justify-content:center;">' +
+                            (v ? ('<div class="' + cls + ' c-' + v + (blk ? ' probe-blink' : '') + '" style="transform:' + tf + ';"></div>') : '') +
+                        '</div>';
+                    }
+                }
+                s += '<div class="rc" style="display:grid;grid-template-rows:1fr 1fr;grid-template-columns:1fr 1fr;padding:0.5px;">' + sub + '</div>';
             }
         }
         el.innerHTML = s;
     }
-    fillDerived('road-eye', eye, 'ring-eye', 'eye');
-    fillDerived('road-small', small, 'dot-small', 'small');
-    fillDerived('road-roach', roach, 'slash-roach', 'roach');
+    fillDerived2x2('road-eye', eye, 'ring-eye', 'eye');
+    fillDerived2x2('road-small', small, 'dot-small', 'small');
+    fillDerived2x2('road-roach', roach, 'slash-roach', 'roach');
 }
 /* === VVIP Hub, Classic 2-Col Grid & In-Place Multi-Table (3~4 Tables Per Screen) === */
 function openVvipHub() {
@@ -1685,13 +1698,13 @@ function renderVvipHubGrid() {
                     '<div style="display:grid;grid-template-columns:25% 75%;height:100%;position:relative;overflow:hidden;background:#ffffff;">' +
                         '<div class="hc-bead" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(3,1fr);"></div>' +
                         '<div style="display:grid;grid-template-rows:66.66% 33.34%;overflow:hidden;position:relative;">' +
-                            '<div class="hc-big" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(10,1fr);"></div>' +
+                            '<div class="hc-big" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(9,1fr);"></div>' +
                             '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;overflow:hidden;">' +
-                                '<div class="hc-eye" style="display:grid;grid-template-rows:repeat(4,1fr);grid-template-columns:repeat(5,1fr);"></div>' +
-                                '<div class="hc-small" style="display:grid;grid-template-rows:repeat(4,1fr);grid-template-columns:repeat(5,1fr);"></div>' +
-                                '<div class="hc-roach" style="display:grid;grid-template-rows:repeat(4,1fr);grid-template-columns:repeat(5,1fr);"></div>' +
+                                '<div class="hc-eye" style="display:grid;grid-template-rows:repeat(2,1fr);grid-template-columns:repeat(3,1fr);"></div>' +
+                                '<div class="hc-small" style="display:grid;grid-template-rows:repeat(2,1fr);grid-template-columns:repeat(3,1fr);"></div>' +
+                                '<div class="hc-roach" style="display:grid;grid-template-rows:repeat(2,1fr);grid-template-columns:repeat(3,1fr);"></div>' +
                             '</div>' +
-                            '<div class="hc-good" style="display:none;position:absolute;left:0;right:0;bottom:0;height:33.34%;background:linear-gradient(90deg,rgba(20,83,45,0.88),rgba(22,101,52,0.78));border-top:1px solid rgba(74,222,128,0.55);color:#ffffff;font-size:0.68rem;font-weight:900;padding:0 6px;align-items:center;gap:4px;text-shadow:0 1px 3px rgba(0,0,0,0.9);white-space:nowrap;"></div>' +
+                            '<div class="hc-good" style="display:none;position:absolute;left:0;right:0;bottom:0;height:33.34%;background:linear-gradient(90deg,rgba(20,83,45,0.86),rgba(22,101,52,0.74));border-top:1px solid rgba(74,222,128,0.55);color:#ffffff;font-size:0.68rem;font-weight:900;padding:0 6px;align-items:center;gap:4px;text-shadow:0 1px 3px rgba(0,0,0,0.9);white-space:nowrap;"></div>' +
                         '</div>' +
                     '</div>' +
                 '</div>' +
@@ -1744,36 +1757,51 @@ function renderVvipHubGrid() {
                 beadEl.innerHTML = bh;
             }
 
-            const mini = buildBigRoadMatrix(t.history, 10);
+            const mini = buildBigRoadMatrix(t.history, 9);
             let h = '';
             for (let r = 0; r < 6; r++) {
-                for (let c = 0; c < 10; c++) {
+                for (let c = 0; c < 9; c++) {
                     const cell = mini.grid[r][c];
-                    h += cell ? ('<div class="rc"><div class="ring-big c-' + cell.res + '" style="width:7.5px;height:7.5px;border-width:1.6px;"></div></div>') : '<div class="rc"></div>';
+                    if (cell) {
+                        const tieHtml = cell.ties > 0 ? '<div class="tie-slash" style="width:7.5px;height:1.4px;"></div>' : '';
+                        h += '<div class="rc"><div class="ring-big c-' + cell.res + '" style="width:7.5px;height:7.5px;border-width:1.6px;"></div>' + tieHtml + '</div>';
+                    } else {
+                        h += '<div class="rc"></div>';
+                    }
                 }
             }
             bigEl.innerHTML = h;
 
-            const eye = buildDerivedRoad(mini.logicalCols, 1, 5);
-            const small = buildDerivedRoad(mini.logicalCols, 2, 5);
-            const roach = buildDerivedRoad(mini.logicalCols, 3, 5);
-            function fillMiniSub(el, g, cls) {
+            const eye = buildDerivedRoad(mini.logicalCols, 1, 6);
+            const small = buildDerivedRoad(mini.logicalCols, 2, 6);
+            const roach = buildDerivedRoad(mini.logicalCols, 3, 6);
+            function fillMini2x2(el, g, cls) {
                 if (!el) return;
                 let s = '';
-                for (let r = 0; r < 4; r++) {
-                    for (let c = 0; c < 5; c++) {
-                        const v = g[r][c];
-                        s += v ? ('<div class="rc"><div class="' + cls + ' c-' + v + '" style="transform:' + (cls === 'slash-roach' ? 'rotate(-45deg) scale(0.72)' : 'scale(0.72)') + ';"></div></div>') : '<div class="rc"></div>';
+                for (let br = 0; br < 2; br++) {
+                    for (let bc = 0; bc < 3; bc++) {
+                        let sub = '';
+                        for (let sr = 0; sr < 2; sr++) {
+                            for (let sc = 0; sc < 2; sc++) {
+                                const v = g[br * 2 + sr][bc * 2 + sc];
+                                const tf = (cls === 'slash-roach') ? 'rotate(-45deg) scale(0.55)' : 'scale(0.55)';
+                                sub += '<div style="display:flex;align-items:center;justify-content:center;">' +
+                                    (v ? ('<div class="' + cls + ' c-' + v + '" style="transform:' + tf + ';"></div>') : '') +
+                                '</div>';
+                            }
+                        }
+                        s += '<div class="rc" style="display:grid;grid-template-rows:1fr 1fr;grid-template-columns:1fr 1fr;">' + sub + '</div>';
                     }
                 }
                 el.innerHTML = s;
             }
-            fillMiniSub(card.querySelector('.hc-eye'), eye, 'ring-eye');
-            fillMiniSub(card.querySelector('.hc-small'), small, 'dot-small');
-            fillMiniSub(card.querySelector('.hc-roach'), roach, 'slash-roach');
+            fillMini2x2(card.querySelector('.hc-eye'), eye, 'ring-eye');
+            fillMini2x2(card.querySelector('.hc-small'), small, 'dot-small');
+            fillMini2x2(card.querySelector('.hc-roach'), roach, 'slash-roach');
         }
     });
 }
+
 /* === Multi-Table Card Renderer (3-4 Tables Per Screen + Stop Bet Score Mask) === */
 function renderMultiCards(containerId, onlyGoodOrSort) {
     const box = document.getElementById(containerId);
