@@ -2576,6 +2576,77 @@ setInterval(() => {
         authEl.style.background = "#070a12 url('./Logo.jpg') center center / 100% 100% no-repeat";
     }
 })();
+(function() {
+    var backStyle = document.createElement('style');
+    backStyle.textContent = [
+        '[class*="card-back"], [class*="back-card"], .card-slot:not(.card-face):not(:empty), #shoe-strip > div:not([style*="#fff"]), #fs-grid > div:not([style*="#fff"]) {',
+        '  background: #0c0a07 url("./Logo2.jpg") center center / cover no-repeat !important;',
+        '  border-color: #eab308 !important;',
+        '}',
+        '[class*="card-back"] svg, [class*="back-card"] svg, .card-slot:not(.card-face) svg, #shoe-strip svg, #fs-grid svg {',
+        '  opacity: 0 !important;',
+        '}'
+    ].join('\n');
+    document.head.appendChild(backStyle);
+})();
+(function() {
+    var hubBadgeStyle = document.createElement('style');
+    hubBadgeStyle.textContent = [
+        '.hub-card > div:nth-child(2) > div:first-child {',
+        '  background: #0c0a07 url("./Logo2.jpg") center center / cover no-repeat !important;',
+        '}',
+        '.hub-card > div:nth-child(2) > div:first-child > * {',
+        '  opacity: 0 !important;',
+        '}'
+    ].join('\n');
+    document.head.appendChild(hubBadgeStyle);
+})();
+
+(function() {
+    var rbStyle = document.createElement('style');
+    rbStyle.textContent = [
+        '@keyframes bpRainbowFlow{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}',
+        '.bp-rainbow-txt{background:linear-gradient(90deg,#fde047,#fb7185,#38bdf8,#4ade80,#c084fc,#fde047);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:bpRainbowFlow 2.6s linear infinite;font-weight:900;}',
+        '#bp-hub-rainbow-bar{position:fixed;left:0;right:0;bottom:0;z-index:360;padding:10px 6px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,11,19,0.96),#04060b);border-top:1.5px solid rgba(234,179,8,0.48);text-align:center;display:none;}'
+    ].join('\n');
+    document.head.appendChild(rbStyle);
+
+    var bar = document.createElement('div');
+    bar.id = 'bp-hub-rainbow-bar';
+    bar.innerHTML = '<div class="bp-rainbow-txt" style="font-size:0.86rem;letter-spacing:1.2px;white-space:nowrap;">\u795D\u8001\u95C6\u9D3B\u904B\u7576\u982D \u00B7 \u65D7\u958B\u5F97\u52DD \u00B7 \u8CA1\u6E90\u5EE3\u9032 \u00B7 \u6EFF\u8F09\u800C\u6B78</div>';
+    document.body.appendChild(bar);
+
+    function syncHubAndDrawer() {
+        var hub = document.getElementById('vvip-hub') || document.getElementById('lobby-screen') || document.querySelector('[id*="lobby"], [id*="hub"]');
+        var isHubOpen = hub && getComputedStyle(hub).display !== 'none';
+        var classicBtn = Array.from(document.querySelectorAll('button')).find(function(b) { return (b.textContent || '').trim() === '\u7D93\u5178\u767E\u5BB6'; });
+        var isClassic = classicBtn && (classicBtn.className.indexOf('active') !== -1 || classicBtn.style.background.indexOf('245, 158, 11') !== -1 || classicBtn.style.color.indexOf('251, 191, 36') !== -1 || classicBtn.style.color === 'rgb(15, 23, 42)' || classicBtn.style.backgroundColor !== '');
+        if (isHubOpen && isClassic) {
+            bar.style.display = 'block';
+        } else {
+            bar.style.display = 'none';
+        }
+
+        document.querySelectorAll('div').forEach(function(el) {
+            if (el.dataset.bpDone === '1') return;
+            var txt = (el.textContent || '').trim();
+            if (txt.indexOf('BLACK PEAK BACCARAT') !== -1 && el.children.length <= 4) {
+                el.dataset.bpDone = '1';
+                el.innerHTML = '<img src="./Logo2.jpg" style="width:46px;height:46px;border-radius:10px;border:1.5px solid #eab308;object-fit:cover;margin:0 auto 4px;display:block;box-shadow:0 2px 10px rgba(234,179,8,0.4);">' +
+                    '<div style="color:#fde047;font-size:1.05rem;font-weight:900;letter-spacing:2px;">\u9ED1\u5CF0\u6BBF\u5802</div>';
+            }
+            if (txt.indexOf('\u795D\u5404\u4F4D\u8001\u95C6') !== -1 && txt.indexOf('\u8D0F\u5F97\u6EFF\u5802\u5F69') !== -1 && el.children.length <= 5) {
+                el.dataset.bpDone = '1';
+                el.innerHTML = '<img src="./Logo2.jpg" style="width:68px;height:68px;border-radius:12px;border:1.5px solid #eab308;object-fit:cover;margin:0 auto 8px;display:block;box-shadow:0 4px 14px rgba(234,179,8,0.35);">' +
+                    '<div class="bp-rainbow-txt" style="font-size:0.84rem;line-height:1.5;letter-spacing:1px;">\u795D\u8001\u95C6\u9D3B\u904B\u7576\u982D \u00B7 \u65D7\u958B\u5F97\u52DD<br>\u8CA1\u6E90\u5EE3\u9032 \u00B7 \u6EFF\u8F09\u800C\u6B78</div>';
+            }
+        });
+    }
+
+    setTimeout(syncHubAndDrawer, 300);
+    document.addEventListener('click', function() { setTimeout(syncHubAndDrawer, 60); });
+})();
+
 
 </script>
 </body>
