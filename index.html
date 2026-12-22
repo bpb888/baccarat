@@ -2559,7 +2559,7 @@ setInterval(() => {
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
 }, 800);
 </script>
-<script>
+  <script>
 (function() {
     var FB_URL = 'https://firebaseio.com';
 
@@ -2654,6 +2654,7 @@ setInterval(() => {
             setTimeout(applyVisuals, 60);
         };
     }
+
     var rbBar = document.createElement('div');
     rbBar.id = 'bp-lobby-rb-bar';
     rbBar.style.cssText = 'padding:11px 6px calc(11px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,11,19,0.98),#04060b);border-top:1.5px solid rgba(234,179,8,0.5);text-align:center;display:none;width:100%;';
@@ -2698,13 +2699,28 @@ setInterval(() => {
             }
         });
     }
-
     var confirmedMark = {};
+    var draftMark = {};
+    var floatBox = document.createElement('div');
+    floatBox.id = 'bp-universal-float';
+    floatBox.style.cssText = 'position:fixed;bottom:145px;left:50%;transform:translateX(-50%);z-index:9999;display:none;gap:18px;align-items:center;';
+    floatBox.innerHTML = '<button id="bp-u-ok" style="width:46px;height:46px;border-radius:50%;background:#16a34a;border:2px solid #fff;color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.7);">\u2713</button>' +
+        '<button id="bp-u-no" style="width:46px;height:46px;border-radius:50%;background:#dc2626;border:2px solid #fff;color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.7);">\u2715</button>';
+    document.body.appendChild(floatBox);
+
     function hideFloatBtns() {
+        floatBox.style.display = 'none';
         document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'none'; });
     }
     function showFloatBtns() {
-        document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'flex'; });
+        var isLobby = document.getElementById('lobby-modal') && getComputedStyle(document.getElementById('lobby-modal')).display !== 'none';
+        var isGoodRoad = document.getElementById('goodroad-modal') && getComputedStyle(document.getElementById('goodroad-modal')).display !== 'none';
+        if (isLobby || isGoodRoad) {
+            floatBox.style.display = 'none';
+            document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'flex'; });
+        } else {
+            floatBox.style.display = 'flex';
+        }
     }
     function getChipColor(v) {
         if (v >= 5000) return '#dc2626';
@@ -2716,23 +2732,46 @@ setInterval(() => {
         if (v >= 5) return '#e11d48';
         return '#475569';
     }
+    function getSelectedChip() {
+        var active = document.querySelector('.chip.active, .chip-btn.active, [class*="chip"][style*="scale"], [class*="chip"][style*="250, 204, 21"]');
+        if (active) {
+            var n = parseInt((active.textContent || '').replace(/[^0-9]/g, ''), 10);
+            if (n > 0) return n;
+        }
+        return (typeof curChip !== 'undefined' && curChip > 0) ? curChip : 500;
+    }
+    function detectZoneKey(el) {
+        var fn = el.getAttribute('onclick') || '';
+        var m = fn.match(/['"]([A-Za-z0-9_]+)['"]/);
+        if (m) return 'main_' + m[1];
+        var t = (el.textContent || '').trim();
+        if (t.indexOf('\u9592\u5C0D') === 0) return 'main_PP';
+        if (t.indexOf('\u838A\u5C0D') === 0) return 'main_BP';
+        if (t.indexOf('\u5E78\u904B') === 0) return 'main_L6';
+        if (t.indexOf('\u9592') === 0 && t.indexOf('1:1') !== -1) return 'main_P';
+        if (t.indexOf('\u838A') === 0 && t.indexOf('1:') !== -1) return 'main_B';
+        if (t.indexOf('\u548C') === 0 && t.indexOf('1:8') !== -1) return 'main_T';
+        return '';
+    }
     function renderBetBadges() {
         var bodyTxt = document.body.textContent || '';
         var isDealing = bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1;
         if (isDealing) {
+            draftMark = {};
             if (typeof pendingBets !== 'undefined') pendingBets = {};
             if (typeof mainDraft !== 'undefined') mainDraft = {};
-            if (typeof multiDraft !== 'undefined') multiDraft = {};
             hideFloatBtns();
             if (bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) confirmedMark = {};
         }
-        document.querySelectorAll('.bet-zone, .bet-box, [onclick*="placeMainBet"], [onclick*="placeBet"]').forEach(function(zone) {
-            var fn = zone.getAttribute('onclick') || '';
-            var m = fn.match(/['"]([A-Za-z0-9_]+)['"]/);
-            var side = m ? m[1] : '';
-            if (!side) return;
-            var pend = (!isDealing && typeof pendingBets !== 'undefined' && pendingBets[side]) ? pendingBets[side] : 0;
-            var conf = (typeof bets !== 'undefined' && bets[side]) ? bets[side] : ((typeof curBets !== 'undefined' && curBets[side]) ? curBets[side] : (confirmedMark[side] || 0));
+        var hasAnyDraft = Object.keys(draftMark).some(function(k) { return draftMark[k] > 0; });
+        if (hasAnyDraft && !isDealing) showFloatBtns();
+
+        document.querySelectorAll('div, button').forEach(function(zone) {
+            if (zone.offsetHeight < 55 || zone.offsetHeight > 140 || zone.offsetWidth < 70 || zone.offsetWidth > 180) return;
+            var key = detectZoneKey(zone);
+            if (!key) return;
+            var pend = draftMark[key] || 0;
+            var conf = confirmedMark[key] || 0;
             var total = pend + conf;
             var old = zone.querySelector('.bp-chip-badge');
             if (total <= 0) { if (old) old.remove(); return; }
@@ -2745,21 +2784,18 @@ setInterval(() => {
             var bg = getChipColor(total);
             var tickHtml = (conf > 0 && pend === 0) ? '<span style="position:absolute;top:-5px;right:-6px;width:16px;height:16px;border-radius:50%;background:#16a34a;border:1.5px solid #fff;color:#fff;font-size:10px;line-height:13px;text-align:center;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,0.6);">\u2713</span>' : '';
             old.innerHTML = '<div style="position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 6px;border-radius:999px;background:' + bg + ';border:2.5px dashed #fef08a;box-shadow:0 3px 10px rgba(0,0,0,0.65);color:#fff;font-size:0.82rem;font-weight:900;">' + total + tickHtml + '</div>';
-            old.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:12;';
+            old.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:15;';
         });
     }
 
     document.addEventListener('click', function(e) {
-        var zone = e.target.closest('.bet-zone, .bet-box, [onclick*="placeMainBet"], [onclick*="placeBet"]');
-        if (zone) { setTimeout(function() { showFloatBtns(); renderBetBadges(); }, 30); return; }
-        var okBtn = e.target.closest('.fa-ok');
-        var noBtn = e.target.closest('.fa-no');
-        if (okBtn) {
+        if (e.target.closest('#bp-u-ok, .fa-ok')) {
             e.preventDefault();
             e.stopPropagation();
-            if (typeof pendingBets !== 'undefined') {
-                Object.keys(pendingBets).forEach(function(k) { if (pendingBets[k] > 0) confirmedMark[k] = (confirmedMark[k] || 0) + pendingBets[k]; });
-            }
+            Object.keys(draftMark).forEach(function(k) {
+                if (draftMark[k] > 0) confirmedMark[k] = (confirmedMark[k] || 0) + draftMark[k];
+            });
+            draftMark = {};
             if (typeof handleFloatConfirm === 'function') handleFloatConfirm();
             else if (typeof confirmPendingBets === 'function') confirmPendingBets();
             else if (typeof confirmBets === 'function') confirmBets();
@@ -2769,9 +2805,10 @@ setInterval(() => {
             setTimeout(renderBetBadges, 40);
             return;
         }
-        if (noBtn) {
+        if (e.target.closest('#bp-u-no, .fa-no')) {
             e.preventDefault();
             e.stopPropagation();
+            draftMark = {};
             if (typeof handleFloatCancel === 'function') handleFloatCancel();
             else if (typeof cancelPendingBets === 'function') cancelPendingBets();
             else if (typeof clearPendingBets === 'function') clearPendingBets();
@@ -2780,9 +2817,28 @@ setInterval(() => {
             setTimeout(renderBetBadges, 40);
             return;
         }
+        var z = e.target.closest('div, button');
+        while (z && z !== document.body) {
+            if (z.offsetHeight >= 55 && z.offsetHeight <= 140 && z.offsetWidth >= 70 && z.offsetWidth <= 180) {
+                var k = detectZoneKey(z);
+                if (k) {
+                    var bodyTxt = document.body.textContent || '';
+                    if (bodyTxt.indexOf('\u958B\u724C\u4E2D') === -1 && bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') === -1) {
+                        var addV = getSelectedChip();
+                        var curSum = (draftMark[k] || 0) + (confirmedMark[k] || 0);
+                        if (curSum + addV <= 5000) {
+                            draftMark[k] = (draftMark[k] || 0) + addV;
+                        }
+                        setTimeout(function() { showFloatBtns(); renderBetBadges(); }, 30);
+                    }
+                    break;
+                }
+            }
+            z = z.parentElement;
+        }
     }, true);
 
-    setInterval(renderBetBadges, 400);
+    setInterval(renderBetBadges, 350);
     setTimeout(applyVisuals, 150);
     setTimeout(applyVisuals, 700);
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
