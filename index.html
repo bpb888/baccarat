@@ -360,6 +360,51 @@
         @keyframes pulseGold { 0%,100% { box-shadow: 0 0 0 1px rgba(234,179,8,0.45); } 50% { box-shadow: 0 0 12px rgba(250,204,21,0.95); } }
         .flash-good { animation: pulseGold 1.2s infinite; border-color: #facc15 !important; }
     </style>
+    <style>
+#login-screen {
+    background: #070a12 url('./Logo.jpg') center center / 100% 100% no-repeat !important;
+    justify-content: flex-end !important;
+    padding-bottom: calc(54px + env(safe-area-inset-bottom)) !important;
+}
+#login-screen > div {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 13px !important;
+}
+#login-screen > div > *:not(input):not(button):not(.ig-badge-link) {
+    display: none !important;
+}
+.card-back, [class*="card-back"], .lobby-num {
+    background: #0c0a07 url('./Logo2.jpg') center center / cover no-repeat !important;
+}
+.card-back svg, [class*="card-back"] svg, .lobby-num > * {
+    opacity: 0 !important;
+}
+.lobby-num {
+    color: transparent !important;
+}
+@keyframes bpRainbowFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes bpGoldPulse { 0%,100% { box-shadow: 0 0 8px rgba(234,179,8,0.45); border-color: #eab308; } 50% { box-shadow: 0 0 18px rgba(254,240,138,0.9); border-color: #fef08a; } }
+.hall-pill {
+    background: linear-gradient(180deg,#261d09,#0d0a04) !important;
+    border: 1.5px solid #eab308 !important;
+    animation: bpGoldPulse 2.2s ease-in-out infinite !important;
+}
+.hall-pill span:last-child {
+    background: linear-gradient(90deg,#fde047,#fb7185,#38bdf8,#4ade80,#c084fc,#fde047) !important;
+    background-size: 200% auto !important;
+    color: transparent !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    animation: bpRainbowFlow 2.6s linear infinite !important;
+    font-weight: 900 !important;
+}
+</style>
+
 </head>
 <body>
     <!-- 1. 專屬奢華登入畫面（霸氣帝王雙龍雙峰皇冠流光徽章 + 純VIP後台開戶登入 + @bang0_816 獨家認證） -->
