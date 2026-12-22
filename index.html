@@ -2699,7 +2699,7 @@ setInterval(() => {
             }
         });
     }
-             var confirmedMark = {};
+          var confirmedMark = {};
     var draftMark = {};
     var floatBox = document.createElement('div');
     floatBox.id = 'bp-universal-float';
@@ -2801,7 +2801,9 @@ setInterval(() => {
             }
         });
     }
-    var lastRoundId = '';
+        var lastRoundId = '';
+    var lastMainPnL = null;
+
     function settleMainRound(h) {
         if (!h || typeof curUser === 'undefined' || !db || !db[curUser]) return;
         var hasBet = zoneMap.some(function(k) { return (confirmedMark[k] || 0) > 0; });
@@ -2809,9 +2811,13 @@ setInterval(() => {
         var isNoComm = (document.body.textContent || '').indexOf('\u514D\u50AD:\u958B') !== -1;
         var winTotal = 0;
         var netPnL = 0;
+        var betSummary = [];
+        var betTotalAmt = 0;
         zoneMap.forEach(function(k) {
             var amt = confirmedMark[k] || 0;
             if (amt <= 0) return;
+            betSummary.push(k.toUpperCase() + ':' + amt);
+            betTotalAmt += amt;
             var won = false, mult = 0;
             if (k === 'player') {
                 if (h.res === 'P') { won = true; mult = 1; }
@@ -2836,6 +2842,27 @@ setInterval(() => {
         });
         db[curUser].balance = Math.round((db[curUser].balance + winTotal) * 100) / 100;
         netPnL = Math.round(netPnL * 100) / 100;
+
+        if (!Array.isArray(db[curUser].logs)) db[curUser].logs = [];
+        var tName = (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined' && tables[curTableIdx]) ? tables[curTableIdx].name : 'MAIN';
+        var stNow = (typeof curTableIdx !== 'undefined' && typeof getSyncTableState === 'function') ? getSyncTableState(curTableIdx) : null;
+        db[curUser].logs.unshift({
+            time: new Date().toLocaleTimeString('zh-TW', { hour12: false }),
+            date: new Date().toISOString().slice(0, 10),
+            table: tName,
+            shoe: stNow ? stNow.shoeNo : 1,
+            round: stNow ? stNow.roundInShoe : 1,
+            detail: betSummary.join(' '),
+            bet: betTotalAmt,
+            win: winTotal,
+            pnl: netPnL,
+            res: h.res,
+            bCards: h.bCards || [],
+            pCards: h.pCards || [],
+            bSum: h.bSum,
+            pSum: h.pSum
+        });
+
         confirmedMark = {};
         if (typeof saveDB === 'function') saveDB();
         if (typeof updateUI === 'function') updateUI();
@@ -2843,6 +2870,8 @@ setInterval(() => {
     }
 
     function updateAllBalanceAndPnL(curBetSum, pnlVal) {
+        if (typeof curBetSum === 'number') window.__bpMainBet = curBetSum;
+        if (typeof pnlVal === 'number') lastMainPnL = pnlVal;
         if (typeof curUser !== 'undefined' && db && db[curUser]) {
             var balStr = Number(db[curUser].balance).toFixed(2);
             ['lb-balance', 'gr-balance', 'main-balance'].forEach(function(id) {
@@ -2850,12 +2879,21 @@ setInterval(() => {
                 if (el) el.textContent = balStr;
             });
             document.querySelectorAll('span, div').forEach(function(el) {
-                if (el.children.length === 0 && (el.textContent || '').indexOf('\u9918\u984D:') === 0) el.textContent = '\u9918\u984D: ' + balStr;
-                if (typeof curBetSum === 'number' && el.children.length === 0 && (el.textContent || '').indexOf('\u4E0B\u6CE8:') === 0) el.textContent = '\u4E0B\u6CE8: ' + curBetSum;
-                if (typeof pnlVal === 'number' && el.children.length === 0 && (el.textContent || '').indexOf('\u8F38\u8D0F:') === 0) {
-                    var sign = pnlVal > 0 ? '+' : '';
-                    el.textContent = '\u8F38\u8D0F: ' + sign + pnlVal;
-                    el.style.color = pnlVal > 0 ? '#4ade80' : (pnlVal < 0 ? '#f87171' : '#fff');
+                var txt = (el.textContent || '').trim();
+                if (txt.indexOf('\u9918\u984D:') === 0 && txt.length < 25) {
+                    if (el.lastElementChild) el.lastElementChild.textContent = balStr;
+                    else el.textContent = '\u9918\u984D: ' + balStr;
+                }
+                if (typeof window.__bpMainBet === 'number' && txt.indexOf('\u4E0B\u6CE8:') === 0 && txt.length < 20) {
+                    if (el.lastElementChild) el.lastElementChild.textContent = window.__bpMainBet;
+                    else el.textContent = '\u4E0B\u6CE8: ' + window.__bpMainBet;
+                }
+                if (typeof lastMainPnL === 'number' && txt.indexOf('\u8F38\u8D0F:') === 0 && txt.length < 22) {
+                    var sign = lastMainPnL > 0 ? '+' : '';
+                    var target = el.lastElementChild || el;
+                    if (el.lastElementChild) target.textContent = sign + lastMainPnL;
+                    else target.textContent = '\u8F38\u8D0F: ' + sign + lastMainPnL;
+                    target.style.color = lastMainPnL > 0 ? '#4ade80' : (lastMainPnL < 0 ? '#f87171' : '#fff');
                 }
             });
         }
@@ -2922,6 +2960,7 @@ setInterval(() => {
 
     setInterval(function() {
         syncAllBetUI();
+        updateAllBalanceAndPnL(null, null);
         var statusTxt = getMainPhaseText();
         if (statusTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1 && typeof curTableIdx !== 'undefined' && typeof getSyncTableState === 'function') {
             var st = getSyncTableState(curTableIdx);
@@ -2938,6 +2977,6 @@ setInterval(() => {
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
 })();
 </script>
-
+                       
 </body>
 </html>
