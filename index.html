@@ -2513,6 +2513,53 @@ setInterval(() => {
     const gr = document.getElementById('goodroad-modal');
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
 }, 800);
+    (function() {
+    var askStyle = document.createElement('style');
+    askStyle.textContent = '@keyframes bpAskBlink{0%,100%{opacity:1;transform:scale(1.22);filter:brightness(1.35);}50%{opacity:0.15;transform:scale(0.85);}} .bp-ask-blink{animation:bpAskBlink 0.42s ease-in-out infinite !important;z-index:5;}';
+    document.head.appendChild(askStyle);
+
+    var askTimer = null;
+    function flashNextRoadCell(side) {
+        if (askTimer) clearTimeout(askTimer);
+        document.querySelectorAll('.bp-ask-blink').forEach(function(el) { el.classList.remove('bp-ask-blink'); });
+
+        var color = (side === 'B') ? '#dc2626' : '#2563eb';
+        var roadAreas = document.querySelectorAll('[id*="big"], [id*="eye"], [id*="small"], [id*="roach"], .road-big, .road-eye, .road-small, .road-roach');
+        roadAreas.forEach(function(area) {
+            var cells = Array.from(area.children);
+            var emptyCell = cells.find(function(c) { return c.innerHTML.trim() === ''; });
+            if (emptyCell) {
+                var ghost = document.createElement('div');
+                ghost.className = 'bp-ask-blink';
+                ghost.style.cssText = 'width:9px;height:9px;border-radius:50%;border:2px solid ' + color + ';background:rgba(255,255,255,0.9);margin:auto;pointer-events:none;';
+                emptyCell.appendChild(ghost);
+            }
+        });
+
+        askTimer = setTimeout(function() {
+            document.querySelectorAll('.bp-ask-blink').forEach(function(el) {
+                if (el.classList.contains('bp-ask-blink') && el.parentElement && el.parentElement.children.length === 1) {
+                    el.remove();
+                } else {
+                    el.classList.remove('bp-ask-blink');
+                }
+            });
+        }, 2500);
+    }
+
+    document.addEventListener('click', function(e) {
+        var btn = e.target.closest('button, div, span');
+        if (!btn) return;
+        var txt = (btn.innerText || '').trim();
+        if (txt.indexOf('\u838A\u554F\u8DEF') !== -1) {
+            e.stopPropagation();
+            flashNextRoadCell('B');
+        } else if (txt.indexOf('\u9592\u554F\u8DEF') !== -1) {
+            e.stopPropagation();
+            flashNextRoadCell('P');
+        }
+    }, true);
+})();
 </script>
 </body>
 </html>
