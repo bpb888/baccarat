@@ -2654,7 +2654,6 @@ setInterval(() => {
             setTimeout(applyVisuals, 60);
         };
     }
-
     var rbBar = document.createElement('div');
     rbBar.id = 'bp-lobby-rb-bar';
     rbBar.style.cssText = 'padding:11px 6px calc(11px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,11,19,0.98),#04060b);border-top:1.5px solid rgba(234,179,8,0.5);text-align:center;display:none;width:100%;';
@@ -2674,7 +2673,6 @@ setInterval(() => {
                 rbBar.style.display = isMulti ? 'none' : 'block';
             }
         }
-
         document.querySelectorAll('div, span, button').forEach(function(el) {
             var txt = (el.textContent || '').trim();
             if (realName && (el.classList.contains('bp-pill') || (txt.indexOf('\uD83D\uDC64') === 0 && txt.length <= 18 && el.children.length <= 2))) {
@@ -2701,29 +2699,90 @@ setInterval(() => {
         });
     }
 
-    document.addEventListener('pointerdown', function(e) {
-        var btn = e.target.closest('.fa-ok, .fa-no, button');
-        if (!btn) return;
-        var isMulti = (typeof lobbyMode !== 'undefined' && lobbyMode === 'multi');
-        if (!isMulti) return;
-        if (btn.classList.contains('fa-ok') || (btn.textContent || '').trim() === '\u2713') {
+    var confirmedMark = {};
+    function hideFloatBtns() {
+        document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'none'; });
+    }
+    function showFloatBtns() {
+        document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'flex'; });
+    }
+    function getChipColor(v) {
+        if (v >= 5000) return '#dc2626';
+        if (v >= 1000) return '#d97706';
+        if (v >= 500) return '#7c3aed';
+        if (v >= 100) return '#2563eb';
+        if (v >= 50) return '#059669';
+        if (v >= 10) return '#0284c7';
+        if (v >= 5) return '#e11d48';
+        return '#475569';
+    }
+    function renderBetBadges() {
+        var bodyTxt = document.body.textContent || '';
+        var isDealing = bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1;
+        if (isDealing) {
+            if (typeof pendingBets !== 'undefined') pendingBets = {};
+            if (typeof mainDraft !== 'undefined') mainDraft = {};
+            if (typeof multiDraft !== 'undefined') multiDraft = {};
+            hideFloatBtns();
+            if (bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) confirmedMark = {};
+        }
+        document.querySelectorAll('.bet-zone, .bet-box, [onclick*="placeMainBet"], [onclick*="placeBet"]').forEach(function(zone) {
+            var fn = zone.getAttribute('onclick') || '';
+            var m = fn.match(/['"]([A-Za-z0-9_]+)['"]/);
+            var side = m ? m[1] : '';
+            if (!side) return;
+            var pend = (!isDealing && typeof pendingBets !== 'undefined' && pendingBets[side]) ? pendingBets[side] : 0;
+            var conf = (typeof bets !== 'undefined' && bets[side]) ? bets[side] : ((typeof curBets !== 'undefined' && curBets[side]) ? curBets[side] : (confirmedMark[side] || 0));
+            var total = pend + conf;
+            var old = zone.querySelector('.bp-chip-badge');
+            if (total <= 0) { if (old) old.remove(); return; }
+            if (!old) {
+                zone.style.position = 'relative';
+                old = document.createElement('div');
+                old.className = 'bp-chip-badge';
+                zone.appendChild(old);
+            }
+            var bg = getChipColor(total);
+            var tickHtml = (conf > 0 && pend === 0) ? '<span style="position:absolute;top:-5px;right:-6px;width:16px;height:16px;border-radius:50%;background:#16a34a;border:1.5px solid #fff;color:#fff;font-size:10px;line-height:13px;text-align:center;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,0.6);">\u2713</span>' : '';
+            old.innerHTML = '<div style="position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 6px;border-radius:999px;background:' + bg + ';border:2.5px dashed #fef08a;box-shadow:0 3px 10px rgba(0,0,0,0.65);color:#fff;font-size:0.82rem;font-weight:900;">' + total + tickHtml + '</div>';
+            old.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:12;';
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        var zone = e.target.closest('.bet-zone, .bet-box, [onclick*="placeMainBet"], [onclick*="placeBet"]');
+        if (zone) { setTimeout(function() { showFloatBtns(); renderBetBadges(); }, 30); return; }
+        var okBtn = e.target.closest('.fa-ok');
+        var noBtn = e.target.closest('.fa-no');
+        if (okBtn) {
             e.preventDefault();
             e.stopPropagation();
-            if (typeof confirmPendingBets === 'function') confirmPendingBets();
+            if (typeof pendingBets !== 'undefined') {
+                Object.keys(pendingBets).forEach(function(k) { if (pendingBets[k] > 0) confirmedMark[k] = (confirmedMark[k] || 0) + pendingBets[k]; });
+            }
+            if (typeof handleFloatConfirm === 'function') handleFloatConfirm();
+            else if (typeof confirmPendingBets === 'function') confirmPendingBets();
             else if (typeof confirmBets === 'function') confirmBets();
-            else btn.click();
+            hideFloatBtns();
             if (typeof saveDB === 'function') saveDB();
-            setTimeout(applyVisuals, 60);
-        } else if (btn.classList.contains('fa-no') || (btn.textContent || '').trim() === '\u2715') {
+            if (typeof updateUI === 'function') updateUI();
+            setTimeout(renderBetBadges, 40);
+            return;
+        }
+        if (noBtn) {
             e.preventDefault();
             e.stopPropagation();
-            if (typeof cancelPendingBets === 'function') cancelPendingBets();
+            if (typeof handleFloatCancel === 'function') handleFloatCancel();
+            else if (typeof cancelPendingBets === 'function') cancelPendingBets();
             else if (typeof clearPendingBets === 'function') clearPendingBets();
-            else btn.click();
-            setTimeout(applyVisuals, 60);
+            hideFloatBtns();
+            if (typeof updateUI === 'function') updateUI();
+            setTimeout(renderBetBadges, 40);
+            return;
         }
     }, true);
 
+    setInterval(renderBetBadges, 400);
     setTimeout(applyVisuals, 150);
     setTimeout(applyVisuals, 700);
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
