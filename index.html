@@ -835,8 +835,17 @@ button:active { transform: scale(0.96); }
 </head>
 <body>
 <div id="app-shell">
-                <!-- === 奢華黑金全螢幕直向封面登入介面 (100%滿版海報無裁切＋禁止縮放＋純淨邀約登入) === -->
-<div id="auth-screen" style="position:fixed;inset:0;z-index:9999;background:#070a12 url('./logo.jpg') center center / 100% 100% no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 18px calc(20px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none;">
+                <!-- === 奢華黑金全螢幕直向封面登入介面 (100%還原黃金構圖＋流金掃光動態特效＋純淨邀約登入) === -->
+<style>
+@keyframes authGoldSweep {
+    0% { transform: translateX(-120%) rotate(25deg); opacity: 0; }
+    20% { opacity: 0.55; }
+    50% { transform: translateX(140%) rotate(25deg); opacity: 0; }
+    100% { transform: translateX(140%) rotate(25deg); opacity: 0; }
+}
+</style>
+<div id="auth-screen" style="position:fixed;inset:0;z-index:9999;background:#070a12 url('./logo.jpg') center 16% / 106% auto no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 18px calc(20px + env(safe-area-inset-bottom));overflow:hidden;">
+    <div style="position:absolute;top:-30%;left:0;width:55%;height:160%;background:linear-gradient(90deg,transparent,rgba(254,240,138,0.22),transparent);pointer-events:none;animation:authGoldSweep 4.8s ease-in-out infinite;"></div>
     <div style="position:relative;z-index:2;width:100%;max-width:390px;display:flex;flex-direction:column;gap:10px;">
         <input id="auth-user" type="text" placeholder="請輸入尊爵暱稱" style="width:100%;background:rgba(10,12,18,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid rgba(234,179,8,0.68);border-radius:12px;padding:12px 15px;color:#fef9c3;font-size:0.95rem;font-weight:800;outline:none;">
         <input id="auth-pass" type="password" placeholder="請輸入登入密碼" style="width:100%;background:rgba(10,12,18,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid rgba(234,179,8,0.68);border-radius:12px;padding:12px 15px;color:#fef9c3;font-size:0.95rem;font-weight:800;outline:none;">
@@ -846,6 +855,7 @@ button:active { transform: scale(0.96); }
         </div>
     </div>
 </div>
+
         <!-- === VVIP 旗艦大廳首頁（卡夢背景牆＋橘黃圓潤膠囊雙分頁＋無底部籌碼） === -->
     <div id="vvip-hub" class="carbon-bg" style="position:absolute;inset:0;z-index:300;display:none;flex-direction:column;overflow:hidden;">
         <div style="display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;padding:8px 8px;background:linear-gradient(180deg,rgba(18,24,38,0.96) 0%,rgba(8,11,19,0.98) 100%);border-bottom:1.5px solid rgba(234,179,8,0.48);flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.85);">
