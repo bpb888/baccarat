@@ -513,10 +513,6 @@
     <!-- 11. 三條線側邊功能選單（純文字高質感 + 獨立背景/遊戲音樂開關 + 下方流光Logo與贏錢賀詞） -->
     <div id="drawer-mask" class="drawer-mask" onclick="toggleDrawer(false)">
         <div class="drawer-panel" onclick="event.stopPropagation()">
-            <div style="text-align:center;padding-bottom:8px;border-bottom:1px solid rgba(234,179,8,0.35);">
-                <div style="font-family:'Noto Serif TC',serif;font-size:1.12rem;font-weight:900;color:#fde047;letter-spacing:4px;">黑峰殿堂</div>
-                <div style="font-family:'Cinzel',serif;font-size:0.52rem;letter-spacing:2px;color:#94a3b8;">BLACK PEAK BACCARAT</div>
-            </div>
             <button class="drawer-item" onclick="toggleDrawer(false);openLobby('classic');"><span>經典百家大廳</span><span>›</span></button>
             <button class="drawer-item" onclick="toggleDrawer(false);openLobby('multi');"><span>多桌廳同時下注</span><span>›</span></button>
             <button class="drawer-item" onclick="toggleDrawer(false);openReport();"><span>投注帳務報表</span><span>›</span></button>
@@ -527,21 +523,6 @@
             <button class="drawer-item" onclick="toggleSFX()"><span>遊戲音樂</span><span id="drawer-sfx-lbl" style="color:#4ade80;">開</span></button>
 
             <!-- 下方空白區：流光帝王徽章 Logo + 祝各位老闆贏錢賀詞 -->
-            <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;background:radial-gradient(circle,rgba(234,179,8,0.14),transparent);border:1px solid rgba(234,179,8,0.28);border-radius:12px;">
-                <div class="logo-shine-wrap" style="padding:2px;">
-                    <svg width="54" height="54" viewBox="0 0 120 120" style="filter:drop-shadow(0 4px 12px rgba(234,179,8,0.75));">
-                        <polygon points="60,3 98,19 115,60 98,101 60,117 22,101 5,60 22,19" fill="#090d16" stroke="#fde047" stroke-width="4.5"/>
-                        <polygon points="44,32 50,20 60,29 70,20 76,32" fill="#fde047"/>
-                        <path d="M18,54 L32,44 L27,62 L36,68 L22,74 Z" fill="#eab308"/>
-                        <path d="M102,54 L88,44 L93,62 L84,68 L98,74 Z" fill="#eab308"/>
-                        <polygon points="30,84 52,38 74,84" fill="#1e293b" stroke="#fde047" stroke-width="4"/>
-                        <polygon points="50,84 68,46 88,84" fill="rgba(234,179,8,0.35)" stroke="#fde047" stroke-width="4"/>
-                        <polygon points="24,88 96,88 90,93 30,93" fill="#fde047"/>
-                    </svg>
-                </div>
-                <div class="brand-title-luxury" style="font-size:0.86rem;letter-spacing:2px;padding-left:2px;text-align:center;line-height:1.4;">祝各位老闆<br>場場長紅 贏得滿堂彩</div>
-            </div>
-
             <a class="ig-badge-link" href="https://instagram.com/bang0_816/" target="_blank">官方認證 IG @bang0_816</a>
             <button class="drawer-item" style="border-color:#f87171;color:#fca5a5;" onclick="toggleDrawer(false);logoutUser();"><span>安全登出帳號</span><span>›</span></button>
         </div>
@@ -573,7 +554,7 @@
             <button class="fa-ok" onclick="confirmGoodRoadBets()">✓</button>
             <button class="fa-no" onclick="cancelGoodRoadBets()">✕</button>
         </div>
-        <div class="chip-bar">
+        <div id="lobby-chip-bar" class="chip-bar">
             <button class="chip-round chip-btn chip-active" style="background:#475569;" onclick="selectChip(1,this)">1</button>
             <button class="chip-round chip-btn" style="background:#e11d48;" onclick="selectChip(5,this)">5</button>
             <button class="chip-round chip-btn" style="background:#0284c7;" onclick="selectChip(10,this)">10</button>
@@ -583,6 +564,9 @@
             <button class="chip-rect chip-btn" style="background:#d97706;" onclick="selectChip(1000,this)">1000</button>
             <button class="chip-rect chip-btn" style="background:#dc2626;" onclick="selectChip(5000,this)">5000</button>
         </div>
+        <div id="lobby-rainbow-footer" style="padding:10px 6px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,11,19,0.96),#04060b);border-top:1.5px solid rgba(234,179,8,0.48);text-align:center;">
+    <div class="bp-rainbow-txt" style="font-size:0.86rem;letter-spacing:1.2px;white-space:nowrap;">&#x795D;&#x8001;&#x95C6;&#x9D3B;&#x904B;&#x7576;&#x982D; &#x00B7; &#x65D7;&#x958B;&#x5F97;&#x52DD; &#x00B7; &#x8CA1;&#x6E90;&#x5EE3;&#x9032; &#x00B7; &#x6EFF;&#x8F09;&#x800C;&#x6B78;</div>
+</div>
     </div>
 
     <!-- 13. 最新好路彈窗 -->
@@ -1765,7 +1749,7 @@ function openFullShoe() {
         }
         return '<div style="aspect-ratio:0.72;background:repeating-linear-gradient(45deg,#161d2e,#161d2e 3px,#0b0f19 3px,#0b0f19 6px);border:1px solid #ca8a04;border-radius:4px;padding:2px 2px 4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">' +
             '<span style="align-self:flex-start;background:#15803d;color:#fff;font-size:0.44rem;font-weight:900;padding:0 2px;border-radius:2px;line-height:1.1;">' + c.seq + '</span>' +
-            getMiniLogoSvg(18) +
+                            '<img src="./Logo2.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:3px;">' +
         '</div>';
     }).join('');
 
@@ -2162,6 +2146,10 @@ function getPlacedChipHtml(tot, isPend) {
 
 function updateUI() {
     if (!curUser || !db[curUser]) return;
+        var lChip = document.getElementById('lobby-chip-bar');
+    var lRb = document.getElementById('lobby-rainbow-footer');
+    if (lChip) lChip.style.display = (typeof lobbyTab !== 'undefined' && lobbyTab === 'multi') ? 'flex' : 'none';
+    if (lRb) lRb.style.display = (typeof lobbyTab !== 'undefined' && lobbyTab === 'multi') ? 'none' : 'block';
     const bal = Number(db[curUser].balance || 0).toFixed(2);
     document.getElementById('ui-username').innerText = curUser;
     document.getElementById('ui-balance').innerText = bal;
@@ -2524,7 +2512,7 @@ setInterval(() => {
                 el.dataset.bpNick = '1';
                 var nameOnly = txt.replace('\uD83D\uDC64', '').trim();
                 el.classList.add('bp-gold-pill');
-                el.innerHTML = '<span style="-webkit-text-fill-color:#fde047;">\uD83D\uDC51</span><b>' + nameOnly + '</b>';
+                                el.innerHTML = '<span style="-webkit-text-fill-color:#fde047;">\uD83D\uDC51</span><b style="display:inline-block;background:linear-gradient(90deg,#fde047,#fb7185,#38bdf8,#4ade80,#c084fc,#fde047);background-size:200% auto;color:transparent;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:bpRainbowFlow 2.6s linear infinite;font-weight:900;">' + nameOnly + '</b>';
             }
             if (el.tagName === 'DIV' && el.dataset.bpDone !== '1' && !el.querySelector('input') && el.offsetWidth > 0 && el.offsetWidth < 330) {
                 if (txt.indexOf('BLACK PEAK BACCARAT') !== -1 && el.children.length <= 3) {
