@@ -2694,189 +2694,158 @@ setInterval(() => {
             }
         });
     }
-           var confirmedMark = {};
-    var draftMark = {};
-    var floatBox = document.createElement('div');
-    floatBox.id = 'bp-universal-float';
-    floatBox.style.cssText = 'position:fixed;bottom:145px;left:50%;transform:translateX(-50%);z-index:9999;display:none;gap:18px;align-items:center;';
-    floatBox.innerHTML = '<button id="bp-u-ok" type="button" style="width:46px;height:46px;border-radius:50%;background:#16a34a;border:2px solid #fff;color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.7);">\u2713</button>' +
-        '<button id="bp-u-no" type="button" style="width:46px;height:46px;border-radius:50%;background:#dc2626;border:2px solid #fff;color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,0.7);">\u2715</button>';
-    document.body.appendChild(floatBox);
+          var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
 
-    function getChipColor(v) {
-        if (v >= 5000) return '#dc2626';
-        if (v >= 1000) return '#d97706';
-        if (v >= 500) return '#7c3aed';
-        if (v >= 100) return '#2563eb';
-        if (v >= 50) return '#059669';
-        if (v >= 10) return '#0284c7';
-        if (v >= 5) return '#e11d48';
-        return '#475569';
-    }
-    function getNowChip() {
-        if (typeof selectedChip !== 'undefined' && selectedChip > 0) return selectedChip;
-        var active = document.querySelector('.chip-active');
-        if (active) {
-            var n = parseInt((active.textContent || '').replace(/[^0-9]/g, ''), 10);
-            if (n > 0) return n;
-        }
-        return 500;
-    }
-    function getMainPhaseText() {
-        var el = Array.from(document.querySelectorAll('div, span, button')).find(function(x) {
-            var t = (x.textContent || '').trim();
-            return x.children.length === 0 && (t.indexOf('\u4E0B\u6CE8\u5012\u6578') === 0 || t.indexOf('\u958B\u724C\u4E2D') === 0 || t.indexOf('\u958B\u724C\u7D50\u679C') === 0);
-        });
-        return el ? (el.textContent || '').trim() : '';
-    }
-
-    var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
-
-    function syncAllBetUI() {
-        var statusTxt = getMainPhaseText();
-        var isDealing = statusTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || statusTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1;
-        var lbFloat = document.getElementById('lb-float-actions');
-        var grFloat = document.getElementById('gr-float-actions');
-
-        if (isDealing) {
-            draftMark = {};
-            if (typeof pendingBets !== 'undefined') {
-                Object.keys(pendingBets).forEach(function(k) { pendingBets[k] = 0; });
+    function ensureIsolatedTableBets() {
+        if (typeof tables === 'undefined' || !Array.isArray(tables)) return;
+        var seen = [];
+        tables.forEach(function(t) {
+            if (!t.bets || seen.indexOf(t.bets) !== -1) {
+                t.bets = Object.assign({ player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, lucky6: 0 }, t.bets || {});
             }
-            floatBox.style.display = 'none';
-            if (statusTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) confirmedMark = {};
-        }
+            seen.push(t.bets);
+        });
+    }
 
-        if (typeof goodRoadPending !== 'undefined' && typeof tables !== 'undefined') {
-            var hasValidGr = false;
+    function hasOppositeBet(tIdx, side) {
+        if (side !== 'player' && side !== 'banker') return false;
+        var opp = (side === 'player') ? 'banker' : 'player';
+        var confOpp = (typeof tables !== 'undefined' && tables[tIdx] && tables[tIdx].bets && tables[tIdx].bets[opp]) ? tables[tIdx].bets[opp] : 0;
+        var mainPendOpp = (typeof curTableIdx !== 'undefined' && tIdx === curTableIdx && typeof pending !== 'undefined' && pending[opp]) ? pending[opp] : 0;
+        var grPendOpp = (typeof goodRoadPending !== 'undefined' && goodRoadPending[tIdx + '_' + opp]) ? goodRoadPending[tIdx + '_' + opp] : 0;
+        return (confOpp + mainPendOpp + grPendOpp) > 0;
+    }
+
+    function getMaxLimitForSide(side) {
+        var baseMax = 5000;
+        var limEl = Array.from(document.querySelectorAll('div, span, button')).find(function(x) {
+            return x.children.length === 0 && (x.textContent || '').trim().indexOf('\u9650\u7D05') === 0;
+        });
+        if (limEl) {
+            var m = (limEl.textContent || '').match(/-\s*(\d+)/);
+            if (m && Number(m[1]) > 0) baseMax = Number(m[1]);
+        }
+        if (side === 'lucky6') return Math.round(baseMax * 666 / 5000);
+        if (side === 'tie' || side === 'ppair' || side === 'bpair') return Math.round(baseMax * 888 / 5000);
+        return baseMax;
+    }
+
+    function checkAutoClearUnconfirmed() {
+        if (typeof tables === 'undefined') return;
+        if (typeof curTableIdx !== 'undefined' && typeof getSyncTableState === 'function' && typeof pending !== 'undefined') {
+            var mainSt = getSyncTableState(curTableIdx);
+            if (mainSt && mainSt.phase !== 'BETTING') {
+                var hadMainPend = false;
+                zoneMap.forEach(function(k) {
+                    if (pending[k] > 0) { pending[k] = 0; hadMainPend = true; }
+                });
+                if (hadMainPend && typeof updateUI === 'function') updateUI();
+            }
+        }
+        if (typeof goodRoadPending !== 'undefined') {
+            var changed = false;
             Object.keys(goodRoadPending).forEach(function(key) {
                 if (goodRoadPending[key] > 0) {
                     var idx = Number(key.split('_')[0]);
                     var st = (typeof getSyncTableState === 'function') ? getSyncTableState(idx) : null;
-                    if (st && st.phase !== 'BETTING') delete goodRoadPending[key];
-                    else hasValidGr = true;
+                    if (st && st.phase !== 'BETTING') {
+                        delete goodRoadPending[key];
+                        changed = true;
+                    }
                 }
             });
-            if (!hasValidGr) {
-                if (lbFloat) lbFloat.style.display = 'none';
-                if (grFloat) grFloat.style.display = 'none';
+            if (changed) {
+                var lbF = document.getElementById('lb-float-actions');
+                var grF = document.getElementById('gr-float-actions');
+                var anyLeft = Object.keys(goodRoadPending).some(function(k) { return goodRoadPending[k] > 0; });
+                if (!anyLeft) {
+                    if (lbF) lbF.style.display = 'none';
+                    if (grF) grF.style.display = 'none';
+                }
+                if (typeof renderLobby === 'function') renderLobby();
+                if (typeof renderGoodRoad === 'function') renderGoodRoad();
             }
         }
-
-        var hasMainDraft = zoneMap.some(function(k) { return (draftMark[k] || 0) > 0; });
-        var lobbyModal = document.getElementById('lobby-modal');
-        var goodRoadModal = document.getElementById('goodroad-modal');
-        var isLobbyOpen = lobbyModal && getComputedStyle(lobbyModal).display !== 'none';
-        var isGoodOpen = goodRoadModal && getComputedStyle(goodRoadModal).display !== 'none';
-
-        if (!isDealing && !isLobbyOpen && !isGoodOpen && hasMainDraft) floatBox.style.display = 'flex';
-        else floatBox.style.display = 'none';
-
-        zoneMap.forEach(function(k) {
-            var pend = draftMark[k] || 0;
-            var conf = confirmedMark[k] || 0;
-            var total = pend + conf;
-            var chipBox = document.getElementById('chip-on-' + k);
-            var badgeBox = document.getElementById('badge-' + k);
-            if (chipBox) {
-                if (total > 0) {
-                    var bg = getChipColor(total);
-                    chipBox.innerHTML = '<div style="display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;padding:0 6px;border-radius:999px;background:' + bg + ';border:2.5px dashed #fef08a;box-shadow:0 3px 10px rgba(0,0,0,0.75);color:#fff;font-size:0.82rem;font-weight:900;margin-top:2px;">' + total + '</div>';
-                } else {
-                    chipBox.innerHTML = '';
-                }
-            }
-            if (badgeBox) {
-                if (conf > 0 && pend === 0) {
-                    badgeBox.style.cssText = 'position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#16a34a;border:1.5px solid #fff;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;display:inline-flex;box-shadow:0 1px 4px rgba(0,0,0,0.7);';
-                    badgeBox.textContent = '\u2713';
-                } else {
-                    badgeBox.style.display = 'none';
-                }
-            }
-        });
     }
-        document.addEventListener('click', function(e) {
-        if (e.target.closest('#bp-u-ok')) {
-            e.preventDefault();
-            e.stopPropagation();
-            var addTotal = 0;
-            zoneMap.forEach(function(k) { addTotal += (draftMark[k] || 0); });
-            if (addTotal > 0 && typeof curUser !== 'undefined' && db && db[curUser] && typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined') {
-                if (db[curUser].balance < addTotal) { alert('\u9918\u984D\u4E0D\u8DB3\uFF01'); return; }
-                var tObj = tables[curTableIdx];
-                if (!tObj.bets) tObj.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, lucky6: 0 };
-                zoneMap.forEach(function(k) {
-                    if ((draftMark[k] || 0) > 0) {
-                        tObj.bets[k] = (tObj.bets[k] || 0) + draftMark[k];
-                        confirmedMark[k] = (confirmedMark[k] || 0) + draftMark[k];
-                    }
-                });
-                db[curUser].balance = Math.round((db[curUser].balance - addTotal) * 100) / 100;
-                db[curUser].weekTurnover = Math.round(((db[curUser].weekTurnover || 0) + addTotal) * 100) / 100;
+
+    document.addEventListener('click', function(e) {
+        ensureIsolatedTableBets();
+        var zoneEl = e.target.closest('[id^="zone-"]');
+        if (zoneEl && typeof curTableIdx !== 'undefined' && typeof tables !== 'undefined') {
+            var side = zoneEl.id.replace('zone-', '');
+            if (zoneMap.indexOf(side) !== -1) {
+                if (hasOppositeBet(curTableIdx, side)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert('\u70BA\u9632\u6B62\u6D17\u78BC\uFF0C\u540C\u4E00\u5C40\u4E0D\u53EF\u540C\u6642\u4E0B\u6CE8\u838A\u8207\u9592\uFF01');
+                    return;
+                }
+                var maxL = getMaxLimitForSide(side);
+                var confAmt = (tables[curTableIdx] && tables[curTableIdx].bets && tables[curTableIdx].bets[side]) ? tables[curTableIdx].bets[side] : 0;
+                var pendAmt = (typeof pending !== 'undefined' && pending[side]) ? pending[side] : 0;
+                var chipV = (typeof selectedChip !== 'undefined' && selectedChip > 0) ? selectedChip : 500;
+                if (confAmt + pendAmt + chipV > maxL) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert('\u8A72\u6CE8\u5340\u5DF2\u9054\u6700\u9AD8\u9650\u7D05 ' + maxL + '\uFF01');
+                    return;
+                }
             }
-            draftMark = {};
-            floatBox.style.display = 'none';
-            if (typeof saveDB === 'function') saveDB();
-            if (typeof updateUI === 'function') updateUI();
-            setTimeout(syncAllBetUI, 30);
-            return;
         }
-        if (e.target.closest('#bp-u-no')) {
-            e.preventDefault();
-            e.stopPropagation();
-            draftMark = {};
-            floatBox.style.display = 'none';
-            setTimeout(syncAllBetUI, 30);
-            return;
+        var grCell = e.target.closest('[onclick*="clickGoodRoadBet"]');
+        if (grCell && typeof goodRoadPending !== 'undefined' && typeof tables !== 'undefined') {
+            var fnStr = grCell.getAttribute('onclick') || '';
+            var m = fnStr.match(/clickGoodRoadBet\(\s*(\d+)\s*,\s*['"]([a-zA-Z0-9_]+)['"]/);
+            if (m) {
+                var tIdx = Number(m[1]);
+                var s2 = m[2];
+                var key = tIdx + '_' + s2;
+                if (hasOppositeBet(tIdx, s2)) {
+                    delete goodRoadPending[key];
+                    alert('\u70BA\u9632\u6B62\u6D17\u78BC\uFF0C\u540C\u4E00\u5C40\u4E0D\u53EF\u540C\u6642\u4E0B\u6CE8\u838A\u8207\u9592\uFF01');
+                    if (typeof renderLobby === 'function') renderLobby();
+                    if (typeof renderGoodRoad === 'function') renderGoodRoad();
+                    return;
+                }
+                var maxL2 = getMaxLimitForSide(s2);
+                var conf2 = (tables[tIdx] && tables[tIdx].bets && tables[tIdx].bets[s2]) ? tables[tIdx].bets[s2] : 0;
+                var pend2 = goodRoadPending[key] || 0;
+                if (conf2 + pend2 > maxL2) {
+                    goodRoadPending[key] = Math.max(0, maxL2 - conf2);
+                    if (goodRoadPending[key] === 0) delete goodRoadPending[key];
+                    alert('\u8A72\u6CE8\u5340\u5DF2\u9054\u6700\u9AD8\u9650\u7D05 ' + maxL2 + '\uFF01');
+                    if (typeof renderLobby === 'function') renderLobby();
+                    if (typeof renderGoodRoad === 'function') renderGoodRoad();
+                }
+            }
         }
-        var faBtn = e.target.closest('#lb-float-actions button, #gr-float-actions button');
-        if (faBtn) {
+        if (e.target.closest('#lb-float-actions button, #gr-float-actions button, .fa-ok, .fa-no')) {
             setTimeout(function() {
-                var lbFloat = document.getElementById('lb-float-actions');
-                var grFloat = document.getElementById('gr-float-actions');
-                if (lbFloat) lbFloat.style.display = 'none';
-                if (grFloat) grFloat.style.display = 'none';
                 if (typeof saveDB === 'function') saveDB();
                 if (typeof updateUI === 'function') updateUI();
+                if (typeof renderLobby === 'function') renderLobby();
+                if (typeof renderGoodRoad === 'function') renderGoodRoad();
             }, 80);
-            return;
-        }
-        var zoneEl = e.target.closest('[id^="zone-"]');
-        if (zoneEl) {
-            var statusTxt = getMainPhaseText();
-            if (statusTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || statusTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) return;
-            var k = zoneEl.id.replace('zone-', '');
-            if (zoneMap.indexOf(k) !== -1) {
-                var addV = getNowChip();
-                var tObj2 = (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined') ? tables[curTableIdx] : null;
-                var alreadyConf = (tObj2 && tObj2.bets && tObj2.bets[k]) ? tObj2.bets[k] : 0;
-                var curSum = (draftMark[k] || 0) + alreadyConf;
-                var maxL = (k === 'lucky6') ? 666 : ((k === 'tie' || k === 'ppair' || k === 'bpair') ? 888 : 5000);
-                if (curSum + addV <= maxL) draftMark[k] = (draftMark[k] || 0) + addV;
-                setTimeout(syncAllBetUI, 20);
-            }
         }
     }, true);
 
     setInterval(function() {
-        if (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined' && tables[curTableIdx] && tables[curTableIdx].bets) {
-            zoneMap.forEach(function(k) { confirmedMark[k] = tables[curTableIdx].bets[k] || 0; });
-        }
-        syncAllBetUI();
+        ensureIsolatedTableBets();
+        checkAutoClearUnconfirmed();
         window.__bpMultiTick = ((window.__bpMultiTick || 0) + 1) % 4;
         if (window.__bpMultiTick === 0 && typeof lobbyMode !== 'undefined' && lobbyMode === 'multi') {
             var lModal = document.getElementById('lobby-modal');
             if (lModal && getComputedStyle(lModal).display !== 'none') {
-                if (typeof renderLobbyMulti === 'function') renderLobbyMulti();
-                else if (typeof renderLobby === 'function') renderLobby();
+                if (typeof renderLobby === 'function') renderLobby();
             }
         }
     }, 250);
+    setTimeout(ensureIsolatedTableBets, 100);
     setTimeout(applyVisuals, 150);
     setTimeout(applyVisuals, 700);
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
 })();
-</script>                                  
+</script>
+                           
 </body>
 </html>
