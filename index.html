@@ -2630,6 +2630,21 @@ window.doLogin = function() {
     }
     return grid;
 }
+(function() {
+    function wakeUpTables() {
+        if (typeof syncAllTablesHistory === 'function') syncAllTablesHistory();
+        if (typeof renderAllRoads === 'function') renderAllRoads();
+        if (typeof updateUI === 'function') updateUI();
+    }
+    setTimeout(wakeUpTables, 120);
+    setTimeout(wakeUpTables, 600);
+    setInterval(function() {
+        if (typeof curUser !== 'undefined' && curUser) {
+            if (typeof syncAllTablesHistory === 'function') syncAllTablesHistory();
+            if (typeof updateUI === 'function') updateUI();
+        }
+    }, 500);
+})();
 
 </script>
 
