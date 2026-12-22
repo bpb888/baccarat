@@ -2577,6 +2577,18 @@ setInterval(() => {
         setTimeout(syncAllDecor, 60);
     });
 })();
+(function() {
+    var btn = document.querySelector('#login-screen button.gold-btn');
+    if (btn) {
+        btn.onclick = function() {
+            if (typeof handleLogin === 'function') return handleLogin();
+            if (typeof login === 'function') return login();
+            if (typeof checkLogin === 'function') return checkLogin();
+            if (typeof submitLogin === 'function') return submitLogin();
+            if (typeof doLogin === 'function') return doLogin();
+        };
+    }
+})();
 
 </script>
 </body>
