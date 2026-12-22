@@ -2473,22 +2473,26 @@ setInterval(() => {
         '.hub-card > div:nth-child(2) > div:first-child > *{opacity:0 !important;}'
     ].join('\n');
     document.head.appendChild(st);
-
     var loginBtn = document.querySelector('#login-screen button.gold-btn');
     if (loginBtn) {
-        loginBtn.onclick = function() {
-            var uEl = document.getElementById('auth-user');
-            var pEl = document.getElementById('auth-pass');
+        loginBtn.onclick = function(e) {
+            if (e) e.preventDefault();
+            var uEl = document.getElementById('auth-user') || document.getElementById('login-user');
+            var pEl = document.getElementById('auth-pass') || document.getElementById('login-pass');
             var u = uEl ? uEl.value.trim() : '';
             var p = pEl ? pEl.value.trim() : '';
             if (!u || !p) { alert('\u8ACB\u8F38\u5165\u5E33\u865F\u8207\u5BC6\u78BC'); return; }
             if (typeof db !== 'undefined' && db[u] && db[u].pass === p) {
                 curUser = u;
                 localStorage.setItem('bac_cur_user', u);
-                var scr = document.getElementById('login-screen');
-                if (scr) scr.style.display = 'none';
+                var s1 = document.getElementById('login-screen');
+                var s2 = document.getElementById('auth-screen');
+                if (s1) s1.style.display = 'none';
+                if (s2) s2.style.display = 'none';
                 if (typeof openLobby === 'function') openLobby('classic');
                 if (typeof updateUI === 'function') updateUI();
+            } else if (typeof db === 'undefined') {
+                alert('JS_ERR_CHECK_ABOVE');
             } else {
                 alert('\u5E33\u865F\u6216\u5BC6\u78BC\u932F\u8AA4');
             }
