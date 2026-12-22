@@ -2559,7 +2559,7 @@ setInterval(() => {
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
 }, 800);
 </script>
- <script>
+<script>
 (function() {
     var FB_URL = 'https://my-boss-d0c42-default-rtdb.' + 'firebaseio' + '.com/users';
 
@@ -2633,6 +2633,7 @@ setInterval(() => {
             if (typeof db !== 'undefined') Object.keys(db).forEach(function(k) { if (k !== '\u9ED1\u5CF0') pushUserToCloud(k); });
         };
     }
+
     function syncDeletedAndUpdatedUsers(beforeKeys) {
         if (typeof db === 'undefined') return;
         beforeKeys.forEach(function(k) {
@@ -2848,39 +2849,50 @@ setInterval(() => {
         if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') === -1) return;
         if (Date.now() - lastAdminPullTime > 2000) { lastAdminPullTime = Date.now(); pullAllUsersForAdmin(); }
         if (typeof db === 'undefined') return;
-        var grandTurn = 0, grandNet = 0;
+        var grandIn = 0, grandTurn = 0, grandNet = 0;
+
         Object.keys(db).forEach(function(uName) {
             if (uName === '\u9ED1\u5CF0' || !db[uName] || typeof db[uName] !== 'object') return;
             var uObj = db[uName];
             var realBal = Number(uObj.balance || 0);
-            var realIn = Number(uObj.totalIn || uObj.initBal || 0);
             var realTurn = Number(uObj.weekTurnover || 0);
             var logsNet = Array.isArray(uObj.logs) ? uObj.logs.reduce(function(s, l) { return s + Number(l.net || 0); }, 0) : 0;
+            var realIn = Number(uObj.totalIn || uObj.initBal || 0);
             var realNet = Math.round(((realIn > 0) ? (realBal - realIn) : logsNet) * 100) / 100;
-            grandTurn += realTurn; grandNet += realNet;
+            if (realIn === 0 && logsNet !== 0) realIn = Math.round((realBal - logsNet) * 100) / 100;
+
+            grandIn += realIn;
+            grandTurn += realTurn;
+            grandNet += realNet;
+
             document.querySelectorAll('div').forEach(function(card) {
                 var cTxt = (card.textContent || '');
                 if (cTxt.indexOf(uName) !== -1 && cTxt.indexOf('\u7E3D\u5165\u5206') !== -1 && cTxt.indexOf('\u5168\u90E8\u6703\u54E1\u7E3D\u548C') === -1) {
                     card.querySelectorAll('div, span').forEach(function(el) {
                         var t = (el.textContent || '').trim();
                         if (t.indexOf('\u9918\u984D:') === 0 && t.length < 30 && el.querySelectorAll('div').length === 0) el.textContent = '\u9918\u984D: ' + realBal.toFixed(2);
+                        if (el.children.length === 0 && t === '\u7E3D\u5165\u5206' && el.nextElementSibling) el.nextElementSibling.textContent = realIn.toFixed(2);
+                        if (el.children.length === 0 && t === '\u7E3D\u6D41\u6C34' && el.nextElementSibling) el.nextElementSibling.textContent = realTurn.toFixed(2);
                         if (el.children.length === 0 && t === '\u7E3D\u8F38\u8D0F' && el.nextElementSibling) {
                             var sg = realNet > 0 ? '+' : '';
                             el.nextElementSibling.textContent = sg + realNet.toFixed(2);
                             el.nextElementSibling.style.color = realNet > 0 ? '#4ade80' : (realNet < 0 ? '#f87171' : '#fff');
                         }
-                        if (el.children.length === 0 && t === '\u7E3D\u6D41\u6C34' && el.nextElementSibling) el.nextElementSibling.textContent = realTurn.toFixed(2);
                     });
                 }
             });
         });
+
         document.querySelectorAll('div, span').forEach(function(el) {
-            if (el.children.length === 0 && (el.textContent || '').trim() === '\u5168\u7AD9\u7E3D\u8F38\u8D0F' && el.nextElementSibling) {
+            if (el.children.length !== 0 || !el.nextElementSibling) return;
+            var t = (el.textContent || '').trim();
+            if (t === '\u5168\u7AD9\u7E3D\u5165\u5206') el.nextElementSibling.textContent = grandIn.toFixed(2);
+            else if (t === '\u5168\u7AD9\u7E3D\u6D41\u6C34') el.nextElementSibling.textContent = grandTurn.toFixed(2);
+            else if (t === '\u5168\u7AD9\u7E3D\u8F38\u8D0F') {
                 var sgAll = grandNet > 0 ? '+' : '';
                 el.nextElementSibling.textContent = sgAll + grandNet.toFixed(2);
                 el.nextElementSibling.style.color = grandNet > 0 ? '#4ade80' : (grandNet < 0 ? '#f87171' : '#fff');
             }
-            if (el.children.length === 0 && (el.textContent || '').trim() === '\u5168\u7AD9\u7E3D\u6D41\u6C34' && el.nextElementSibling) el.nextElementSibling.textContent = grandTurn.toFixed(2);
         });
     }
     function renderMultiAndGoodRoadChips() {
@@ -3007,6 +3019,22 @@ setInterval(() => {
     document.addEventListener('click', function(e) {
         ensureIsolatedTableBets();
         if (e.target.closest('[onclick*="openAdmin"]')) setTimeout(pullAllUsersForAdmin, 120);
+        var delBtn = e.target.closest('button');
+        if (delBtn && (delBtn.textContent || '').trim() === '\u522A\u9664') {
+            var cardEl = delBtn.closest('div');
+            while (cardEl && cardEl !== document.body && (cardEl.textContent || '').indexOf('\u7E3D\u5165\u5206') === -1) {
+                cardEl = cardEl.parentElement;
+            }
+            if (cardEl && typeof db !== 'undefined') {
+                Object.keys(db).forEach(function(uName) {
+                    if (uName !== '\u9ED1\u5CF0' && (cardEl.textContent || '').indexOf(uName) !== -1) {
+                        delete db[uName];
+                        localStorage.setItem('bac_users_db', JSON.stringify(db));
+                        fetch(FB_URL + '/' + encodeURIComponent(uName) + '.json', { method: 'DELETE' }).catch(function() {});
+                    }
+                });
+            }
+        }
         if (e.target.closest('#bp-m-ok')) {
             var addSum = zoneMap.reduce(function(s, k) { return s + (mainDraft[k] || 0); }, 0);
             if (addSum > 0 && typeof curUser !== 'undefined' && db && db[curUser] && typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined') {
