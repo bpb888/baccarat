@@ -260,7 +260,10 @@ html, body { width: 100%; height: 100%; background: #050811; color: #f8fafc; fon
     background: #16a34a;
     transform: rotate(-45deg);
 }
-
+.ring-big.c-B, .ring-eye.c-B { border-color: #dc2626 !important; background: transparent !important; }
+.ring-big.c-P, .ring-eye.c-P { border-color: #2563eb !important; background: transparent !important; }
+.dot-small.c-B, .slash-roach.c-B { background: #dc2626 !important; }
+.dot-small.c-P, .slash-roach.c-P { background: #2563eb !important; }
 /* === Modals, Drawers & Multi-Table Cards CSS === */
 .modal-mask {
     position: fixed;
@@ -1672,16 +1675,32 @@ function renderVvipHubGrid() {
     if (grid.children.length !== tables.length) {
         grid.innerHTML = tables.map(t => {
             const cleanName = t.name.replace(/\s*\([^)]*\)/g, '');
-            return '<div class="hub-card" data-idx="' + t.id + '" onclick="enterClassicTable(' + t.id + ')" style="background:rgba(12,16,26,0.94);border:1.5px solid rgba(234,179,8,0.52);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,0.85);">' +
-                '<div style="padding:4px 7px;background:linear-gradient(180deg,#1a2236,#0e1320);display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;font-weight:900;border-bottom:1px solid rgba(234,179,8,0.22);">' +
-                    '<span style="color:#fde047;">' + cleanName + '</span>' +
-                    '<span class="hc-time" style="color:#4ade80;">15s</span>' +
-                '</div>' +
-                '<div style="display:grid;grid-template-columns:34% 66%;height:78px;background:#ffffff;">' +
-                    '<div style="background:linear-gradient(180deg,#151c2e,#090d16);display:flex;align-items:center;justify-content:center;padding:4px;">' +
-                        '<div style="background:linear-gradient(180deg,#5c4814,#2b2108);border:1px solid #eab308;color:#fef08a;font-weight:900;font-size:0.72rem;padding:4px 7px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.8);white-space:nowrap;">' + cleanName + '</div>' +
+            const onlineCnt = 110 + ((t.id * 37 + 19) % 195);
+            return '<div class="hub-card" data-idx="' + t.id + '" onclick="enterClassicTable(' + t.id + ')" style="background:rgba(12,16,26,0.96);border:1.5px solid rgba(234,179,8,0.55);border-radius:9px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,0.88);">' +
+                '<div style="padding:3px 6px;background:linear-gradient(180deg,#1c2438,#0d121d);display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;font-weight:900;border-bottom:1px solid rgba(234,179,8,0.25);">' +
+                    '<span style="color:#fde047;letter-spacing:0.5px;">' + cleanName + '</span>' +
+                    '<div style="display:flex;align-items:center;gap:5px;">' +
+                        '<span class="hc-online" style="color:#cbd5e1;font-size:0.65rem;">&#x1F464;' + onlineCnt + '</span>' +
+                        '<span class="hc-time" style="background:#050811;border:1px solid rgba(255,255,255,0.18);border-radius:4px;padding:0 5px;min-width:24px;text-align:center;color:#4ade80;font-size:0.7rem;">15</span>' +
                     '</div>' +
-                    '<div class="hc-road" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(10,1fr);overflow:hidden;"></div>' +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:29% 71%;height:86px;background:#ffffff;position:relative;">' +
+                    '<div style="background:radial-gradient(circle at 50% 42%,#3a2c0c 0%,#17130a 65%,#090b10 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;border-right:1px solid #94a3b8;position:relative;overflow:hidden;">' +
+                        '<div style="width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fef08a,#d97706 55%,#78350f 100%);border:2px solid #fde047;box-shadow:0 0 12px rgba(234,179,8,0.65),inset 0 0 6px rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.78rem;color:#1c1104;text-shadow:0 1px 0 rgba(255,255,255,0.6);">' + cleanName.slice(0, 2) + '</div>' +
+                        '<div style="margin-top:4px;font-size:0.6rem;font-weight:900;color:#fde047;letter-spacing:0.5px;white-space:nowrap;">' + cleanName + '</div>' +
+                    '</div>' +
+                    '<div style="display:grid;grid-template-columns:27% 73%;height:100%;position:relative;overflow:hidden;background:#ffffff;">' +
+                        '<div class="hc-bead" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(3,1fr);border-right:1px solid #94a3b8;"></div>' +
+                        '<div style="display:grid;grid-template-rows:62% 38%;overflow:hidden;">' +
+                            '<div class="hc-big" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(10,1fr);border-bottom:1px solid #94a3b8;"></div>' +
+                            '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;overflow:hidden;">' +
+                                '<div class="hc-eye" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(5,1fr);border-right:1px solid #cbd5e1;"></div>' +
+                                '<div class="hc-small" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(5,1fr);border-right:1px solid #cbd5e1;"></div>' +
+                                '<div class="hc-roach" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(5,1fr);"></div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="hc-good" style="display:none;position:absolute;bottom:2px;left:2px;background:linear-gradient(180deg,rgba(6,95,70,0.95),rgba(4,47,36,0.96));border:1px solid #34d399;color:#fef08a;font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.75);white-space:nowrap;"></div>' +
+                    '</div>' +
                 '</div>' +
             '</div>';
         }).join('');
@@ -1694,24 +1713,71 @@ function renderVvipHubGrid() {
         const st = getTableSyncState(idx);
         const timeEl = card.querySelector('.hc-time');
         if (st.phase === 'BETTING') {
-            timeEl.innerText = st.remainSec + 's';
+            timeEl.innerText = st.remainSec;
             timeEl.style.color = st.remainSec <= 5 ? '#fbbf24' : '#4ade80';
         } else {
-            timeEl.innerText = '\u958B\u724C\u4E2D';
+            timeEl.innerText = st.remainSec;
             timeEl.style.color = '#f87171';
         }
-        const roadEl = card.querySelector('.hc-road');
-        if (roadEl && roadEl.dataset.len !== String(t.history.length)) {
-            roadEl.dataset.len = String(t.history.length);
+        const goodEl = card.querySelector('.hc-good');
+        const gTxt = detectGoodRoad(t.history);
+        if (goodEl) {
+            if (gTxt) {
+                goodEl.style.display = 'block';
+                goodEl.innerText = '\uD83D\uDC4D ' + gTxt;
+            } else {
+                goodEl.style.display = 'none';
+            }
+        }
+        const bigEl = card.querySelector('.hc-big');
+        if (bigEl && bigEl.dataset.len !== String(t.history.length)) {
+            bigEl.dataset.len = String(t.history.length);
+
+            const beadEl = card.querySelector('.hc-bead');
+            if (beadEl) {
+                const start = Math.max(0, t.history.length - 18);
+                let bh = '';
+                for (let r = 0; r < 6; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        const item = t.history[start + c * 6 + r];
+                        if (item) {
+                            const lbl = item.isSuper6 ? '6' : (item.res === 'B' ? '\u838A' : (item.res === 'P' ? '\u9592' : '\u548C'));
+                            bh += '<div class="rc"><div class="bead-dot c-' + item.res + '" style="width:9px;height:9px;font-size:0.42rem;">' + lbl + '</div></div>';
+                        } else {
+                            bh += '<div class="rc"></div>';
+                        }
+                    }
+                }
+                beadEl.innerHTML = bh;
+            }
+
             const mini = buildBigRoadMatrix(t.history, 10);
             let h = '';
             for (let r = 0; r < 6; r++) {
                 for (let c = 0; c < 10; c++) {
                     const cell = mini.grid[r][c];
-                    h += cell ? ('<div class="rc"><div class="ring-big c-' + cell.res + '" style="width:8px;height:8px;border-width:1.4px;"></div></div>') : '<div class="rc"></div>';
+                    h += cell ? ('<div class="rc"><div class="ring-big c-' + cell.res + '" style="width:7px;height:7px;border-width:1.5px;"></div></div>') : '<div class="rc"></div>';
                 }
             }
-            roadEl.innerHTML = h;
+            bigEl.innerHTML = h;
+
+            const eye = buildDerivedRoad(mini.logicalCols, 1, 5);
+            const small = buildDerivedRoad(mini.logicalCols, 2, 5);
+            const roach = buildDerivedRoad(mini.logicalCols, 3, 5);
+            function fillMiniSub(el, g, cls) {
+                if (!el) return;
+                let s = '';
+                for (let r = 0; r < 6; r++) {
+                    for (let c = 0; c < 5; c++) {
+                        const v = g[r][c];
+                        s += v ? ('<div class="rc"><div class="' + cls + ' c-' + v + '" style="transform:' + (cls === 'slash-roach' ? 'rotate(-45deg) scale(0.75)' : 'scale(0.75)') + ';"></div></div>') : '<div class="rc"></div>';
+                    }
+                }
+                el.innerHTML = s;
+            }
+            fillMiniSub(card.querySelector('.hc-eye'), eye, 'ring-eye');
+            fillMiniSub(card.querySelector('.hc-small'), small, 'dot-small');
+            fillMiniSub(card.querySelector('.hc-roach'), roach, 'slash-roach');
         }
     });
 }
