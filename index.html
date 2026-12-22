@@ -2647,6 +2647,32 @@ setInterval(() => {
     document.addEventListener('click', function() { setTimeout(syncHubAndDrawer, 60); });
 })();
 
+(function() {
+    var nickStyle = document.createElement('style');
+    nickStyle.textContent = [
+        '@keyframes bpGoldPulse{0%,100%{box-shadow:0 0 8px rgba(234,179,8,0.45),inset 0 0 6px rgba(234,179,8,0.22);border-color:#eab308;}50%{box-shadow:0 0 18px rgba(254,240,138,0.9),inset 0 0 10px rgba(234,179,8,0.45);border-color:#fef08a;}}',
+        '.bp-gold-pill{background:linear-gradient(180deg,#261d09,#0d0a04) !important;border:1.5px solid #eab308 !important;border-radius:999px !important;padding:4px 13px !important;animation:bpGoldPulse 2.2s ease-in-out infinite !important;display:inline-flex !important;align-items:center !important;gap:5px !important;}',
+        '.bp-gold-pill span, .bp-gold-pill b{background:linear-gradient(90deg,#fde047,#fb7185,#38bdf8,#4ade80,#c084fc,#fde047) !important;background-size:200% auto !important;-webkit-background-clip:text !important;-webkit-text-fill-color:transparent !important;animation:bpRainbowFlow 2.6s linear infinite !important;font-weight:900 !important;}'
+    ].join('\n');
+    document.head.appendChild(nickStyle);
+
+    function upgradeNickPill() {
+        document.querySelectorAll('div, span, button').forEach(function(el) {
+            if (el.dataset.bpNick === '1') return;
+            var t = (el.textContent || '').trim();
+            if (t.indexOf('\uD83D\uDC64') === 0 && t.length <= 18 && el.children.length <= 2) {
+                el.dataset.bpNick = '1';
+                var nameOnly = t.replace('\uD83D\uDC64', '').trim();
+                el.classList.add('bp-gold-pill');
+                el.innerHTML = '<span style="-webkit-text-fill-color:#fde047;">\uD83D\uDC51</span><b>' + nameOnly + '</b>';
+            }
+        });
+    }
+
+    setTimeout(upgradeNickPill, 200);
+    setTimeout(upgradeNickPill, 800);
+    document.addEventListener('click', function() { setTimeout(upgradeNickPill, 80); });
+})();
 
 </script>
 </body>
