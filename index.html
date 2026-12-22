@@ -2633,6 +2633,29 @@ setInterval(() => {
             if (typeof db !== 'undefined') Object.keys(db).forEach(function(k) { if (k !== '\u9ED1\u5CF0') pushUserToCloud(k); });
         };
     }
+    function syncDeletedAndUpdatedUsers(beforeKeys) {
+        if (typeof db === 'undefined') return;
+        beforeKeys.forEach(function(k) {
+            if (k !== '\u9ED1\u5CF0' && !db[k]) {
+                fetch(FB_URL + '/' + encodeURIComponent(k) + '.json', { method: 'DELETE' }).catch(function() {});
+            }
+        });
+        Object.keys(db).forEach(function(k) {
+            if (k !== '\u9ED1\u5CF0') pushUserToCloud(k);
+        });
+    }
+
+    ['adminDeleteUser', 'deleteUser', 'adminClearUser', 'clearUser'].forEach(function(fnName) {
+        var origFn = window[fnName];
+        if (typeof origFn === 'function') {
+            window[fnName] = function() {
+                var before = (typeof db !== 'undefined') ? Object.keys(db) : [];
+                var res = origFn.apply(this, arguments);
+                setTimeout(function() { syncDeletedAndUpdatedUsers(before); }, 50);
+                return res;
+            };
+        }
+    });
 
     var origHandleLogin = window.handleLogin;
     if (typeof origHandleLogin === 'function') {
