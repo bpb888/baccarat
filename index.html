@@ -2570,6 +2570,12 @@ setInterval(() => {
         }
     });
 })();
+(function() {
+    var authEl = document.getElementById('auth-screen') || document.getElementById('login-screen');
+    if (authEl) {
+        authEl.style.background = "#070a12 url('./Logo.jpg') center center / 100% 100% no-repeat";
+    }
+})();
 
 </script>
 </body>
