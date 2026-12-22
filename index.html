@@ -2837,8 +2837,9 @@ setInterval(() => {
             var r = await fetch(FB_URL + '.json?t=' + Date.now());
             var allUsers = await r.json();
             if (allUsers && typeof allUsers === 'object' && typeof db !== 'undefined') {
+                var delList = JSON.parse(localStorage.getItem('bp_deleted_users') || '[]');
                 Object.keys(allUsers).forEach(function(k) {
-                    if (k !== '\u9ED1\u5CF0' && allUsers[k] && typeof allUsers[k] === 'object') db[k] = allUsers[k];
+                    if (k !== '\u9ED1\u5CF0' && delList.indexOf(k) === -1 && allUsers[k] && typeof allUsers[k] === 'object') db[k] = allUsers[k];
                 });
                 localStorage.setItem('bac_users_db', JSON.stringify(db));
             }
@@ -2849,17 +2850,18 @@ setInterval(() => {
         if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') === -1) return;
         if (Date.now() - lastAdminPullTime > 2000) { lastAdminPullTime = Date.now(); pullAllUsersForAdmin(); }
         if (typeof db === 'undefined') return;
+        var delList = JSON.parse(localStorage.getItem('bp_deleted_users') || '[]');
         var grandIn = 0, grandTurn = 0, grandNet = 0;
 
         Object.keys(db).forEach(function(uName) {
-            if (uName === '\u9ED1\u5CF0' || !db[uName] || typeof db[uName] !== 'object') return;
+            if (uName === '\u9ED1\u5CF0' || delList.indexOf(uName) !== -1 || !db[uName] || typeof db[uName] !== 'object') return;
             var uObj = db[uName];
             var realBal = Number(uObj.balance || 0);
             var realTurn = Number(uObj.weekTurnover || 0);
             var logsNet = Array.isArray(uObj.logs) ? uObj.logs.reduce(function(s, l) { return s + Number(l.net || 0); }, 0) : 0;
-            var realIn = Number(uObj.totalIn || uObj.initBal || 0);
-            var realNet = Math.round(((realIn > 0) ? (realBal - realIn) : logsNet) * 100) / 100;
-            if (realIn === 0 && logsNet !== 0) realIn = Math.round((realBal - logsNet) * 100) / 100;
+            var realIn = Number(uObj.totalIn || 0);
+            if (realIn === 0 && (realBal > 0 || logsNet !== 0)) realIn = Math.max(0, Math.round((realBal - logsNet) * 100) / 100);
+            var realNet = Math.round((realBal - realIn) * 100) / 100;
 
             grandIn += realIn;
             grandTurn += realTurn;
@@ -2895,7 +2897,8 @@ setInterval(() => {
             }
         });
     }
-    function renderMultiAndGoodRoadChips() {
+
+        function renderMultiAndGoodRoadChips() {
         if (typeof tables === 'undefined') return;
         document.querySelectorAll('#lobby-modal [onclick*="Bet"], #goodroad-modal [onclick*="Bet"]').forEach(function(cell) {
             var fnStr = cell.getAttribute('onclick') || '';
@@ -3019,20 +3022,35 @@ setInterval(() => {
     document.addEventListener('click', function(e) {
         ensureIsolatedTableBets();
         if (e.target.closest('[onclick*="openAdmin"]')) setTimeout(pullAllUsersForAdmin, 120);
-        var delBtn = e.target.closest('button');
-        if (delBtn && (delBtn.textContent || '').trim() === '\u522A\u9664') {
-            var cardEl = delBtn.closest('div');
-            while (cardEl && cardEl !== document.body && (cardEl.textContent || '').indexOf('\u7E3D\u5165\u5206') === -1) {
-                cardEl = cardEl.parentElement;
-            }
-            if (cardEl && typeof db !== 'undefined') {
-                Object.keys(db).forEach(function(uName) {
-                    if (uName !== '\u9ED1\u5CF0' && (cardEl.textContent || '').indexOf(uName) !== -1) {
-                        delete db[uName];
-                        localStorage.setItem('bac_users_db', JSON.stringify(db));
-                        fetch(FB_URL + '/' + encodeURIComponent(uName) + '.json', { method: 'DELETE' }).catch(function() {});
-                    }
-                });
+        var actBtn = e.target.closest('button');
+        if (actBtn) {
+            var bTxt = (actBtn.textContent || '').trim();
+            if (bTxt === '\u522A\u9664' || bTxt === '\u6E05\u5E33') {
+                var cardEl = actBtn.closest('div');
+                while (cardEl && cardEl !== document.body && (cardEl.textContent || '').indexOf('\u7E3D\u5165\u5206') === -1) {
+                    cardEl = cardEl.parentElement;
+                }
+                if (cardEl && typeof db !== 'undefined') {
+                    var delList = JSON.parse(localStorage.getItem('bp_deleted_users') || '[]');
+                    Object.keys(db).forEach(function(uName) {
+                        if (uName !== '\u9ED1\u5CF0' && (cardEl.textContent || '').indexOf(uName) !== -1) {
+                            if (bTxt === '\u522A\u9664') {
+                                if (delList.indexOf(uName) === -1) delList.push(uName);
+                                delete db[uName];
+                                fetch(FB_URL + '/' + encodeURIComponent(uName) + '.json', { method: 'DELETE' }).catch(function() {});
+                            } else {
+                                db[uName].totalIn = Number(db[uName].balance || 0);
+                                db[uName].weekTurnover = 0;
+                                db[uName].logs = [];
+                                pushUserToCloud(uName);
+                            }
+                        }
+                    });
+                    localStorage.setItem('bp_deleted_users', JSON.stringify(delList));
+                    localStorage.setItem('bac_users_db', JSON.stringify(db));
+                    if (bTxt === '\u522A\u9664') cardEl.remove();
+                    setTimeout(fixAdminCardStats, 40);
+                }
             }
         }
         if (e.target.closest('#bp-m-ok')) {
