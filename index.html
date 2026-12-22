@@ -2694,7 +2694,7 @@ setInterval(() => {
             }
         });
     }
-     var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
+          var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
     var mainDraft = {};
     var mainFloat = document.createElement('div');
     mainFloat.id = 'bp-main-float';
@@ -2739,13 +2739,40 @@ setInterval(() => {
         return baseMax;
     }
 
-    function hasOppositeBet(tIdx, side) {
+    function checkOppSideLocked(tIdx, side) {
         if (side !== 'player' && side !== 'banker') return false;
         var opp = (side === 'player') ? 'banker' : 'player';
         var confOpp = (typeof tables !== 'undefined' && tables[tIdx] && tables[tIdx].bets && tables[tIdx].bets[opp]) ? tables[tIdx].bets[opp] : 0;
         var draftOpp = (typeof curTableIdx !== 'undefined' && tIdx === curTableIdx && mainDraft[opp]) ? mainDraft[opp] : 0;
+        var origPendOpp = (typeof curTableIdx !== 'undefined' && tIdx === curTableIdx && typeof pending !== 'undefined' && pending[opp]) ? pending[opp] : 0;
         var grOpp = (typeof goodRoadPending !== 'undefined' && goodRoadPending[tIdx + '_' + opp]) ? goodRoadPending[tIdx + '_' + opp] : 0;
-        return (confOpp + draftOpp + grOpp) > 0;
+        return (confOpp + draftOpp + origPendOpp + grOpp) > 0;
+    }
+
+    var origSettle = window.settleTableRound;
+    if (typeof origSettle === 'function') {
+        window.settleTableRound = async function() {
+            var res = await origSettle.apply(this, arguments);
+            if (typeof saveDB === 'function') saveDB();
+            if (typeof updateUI === 'function') updateUI();
+            syncAllScreens();
+            return res;
+        };
+    }
+
+    async function pullAllUsersForAdmin() {
+        try {
+            var r = await fetch(FB_URL + '.json?t=' + Date.now());
+            var allUsers = await r.json();
+            if (allUsers && typeof allUsers === 'object' && typeof db !== 'undefined') {
+                Object.keys(allUsers).forEach(function(k) {
+                    if (k !== '\u9ED1\u5CF0' && allUsers[k] && typeof allUsers[k] === 'object') db[k] = allUsers[k];
+                });
+                localStorage.setItem('bac_users_db', JSON.stringify(db));
+                if (typeof renderAdminUsers === 'function') renderAdminUsers();
+                if (typeof updateUI === 'function') updateUI();
+            }
+        } catch (e) {}
     }
 
     function syncAllScreens() {
@@ -2774,7 +2801,11 @@ setInterval(() => {
         }
         if (typeof curTableIdx === 'undefined' || !tables[curTableIdx]) return;
         var mainSt = (typeof getSyncTableState === 'function') ? getSyncTableState(curTableIdx) : null;
-        if (mainSt && mainSt.phase !== 'BETTING') { mainDraft = {}; mainFloat.style.display = 'none'; }
+        if (mainSt && mainSt.phase !== 'BETTING') {
+            mainDraft = {};
+            if (typeof pending !== 'undefined') zoneMap.forEach(function(k) { pending[k] = 0; });
+            mainFloat.style.display = 'none';
+        }
         var lOpen = document.getElementById('lobby-modal') && getComputedStyle(document.getElementById('lobby-modal')).display !== 'none';
         var gOpen = document.getElementById('goodroad-modal') && getComputedStyle(document.getElementById('goodroad-modal')).display !== 'none';
         var hasDraft = zoneMap.some(function(k) { return (mainDraft[k] || 0) > 0; });
@@ -2806,16 +2837,21 @@ setInterval(() => {
             }
         });
     }
-              document.addEventListener('click', function(e) {
+     document.addEventListener('click', function(e) {
         ensureIsolatedTableBets();
+        if (e.target.closest('[onclick*="openAdmin"]')) {
+            setTimeout(pullAllUsersForAdmin, 120);
+        }
         if (e.target.closest('#bp-m-ok')) {
-            e.preventDefault(); e.stopPropagation();
             var addSum = zoneMap.reduce(function(s, k) { return s + (mainDraft[k] || 0); }, 0);
             if (addSum > 0 && typeof curUser !== 'undefined' && db && db[curUser] && typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined') {
                 if (db[curUser].balance < addSum) { alert('\u9918\u984D\u4E0D\u8DB3\uFF01'); return; }
                 var tObj = tables[curTableIdx];
                 tObj.bets = Object.assign({ player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, lucky6: 0 }, tObj.bets || {});
-                zoneMap.forEach(function(k) { if (mainDraft[k] > 0) tObj.bets[k] = (tObj.bets[k] || 0) + mainDraft[k]; });
+                zoneMap.forEach(function(k) {
+                    if (mainDraft[k] > 0) tObj.bets[k] = (tObj.bets[k] || 0) + mainDraft[k];
+                    if (typeof pending !== 'undefined') pending[k] = 0;
+                });
                 db[curUser].balance = Math.round((db[curUser].balance - addSum) * 100) / 100;
                 db[curUser].weekTurnover = Math.round(((db[curUser].weekTurnover || 0) + addSum) * 100) / 100;
             }
@@ -2828,8 +2864,9 @@ setInterval(() => {
             return;
         }
         if (e.target.closest('#bp-m-no')) {
-            e.preventDefault(); e.stopPropagation();
-            mainDraft = {}; mainFloat.style.display = 'none';
+            mainDraft = {};
+            if (typeof pending !== 'undefined') zoneMap.forEach(function(k) { pending[k] = 0; });
+            mainFloat.style.display = 'none';
             syncAllScreens();
             return;
         }
@@ -2840,7 +2877,7 @@ setInterval(() => {
                 if (typeof renderLobby === 'function') renderLobby();
                 if (typeof renderGoodRoad === 'function') renderGoodRoad();
                 syncAllScreens();
-            }, 80);
+            }, 60);
             return;
         }
         var grCell = e.target.closest('[onclick*="clickGoodRoadBet"]');
@@ -2851,7 +2888,7 @@ setInterval(() => {
                 var tIdx = Number(m[1]);
                 var s2 = m[2];
                 var key = tIdx + '_' + s2;
-                if (hasOppositeBet(tIdx, s2)) {
+                if (checkOppSideLocked(tIdx, s2)) {
                     delete goodRoadPending[key];
                     alert('\u70BA\u9632\u6B62\u6D17\u78BC\uFF0C\u540C\u4E00\u5C40\u4E0D\u53EF\u540C\u6642\u4E0B\u6CE8\u838A\u8207\u9592\uFF01');
                     if (typeof renderLobby === 'function') renderLobby();
@@ -2875,9 +2912,10 @@ setInterval(() => {
         if (z && typeof curTableIdx !== 'undefined' && typeof tables !== 'undefined') {
             var s = z.id.replace('zone-', '');
             if (zoneMap.indexOf(s) !== -1) {
+                if (typeof pending !== 'undefined') pending[s] = 0;
                 var st = (typeof getSyncTableState === 'function') ? getSyncTableState(curTableIdx) : null;
                 if (st && st.phase !== 'BETTING') return;
-                if (hasOppositeBet(curTableIdx, s)) {
+                if (checkOppSideLocked(curTableIdx, s)) {
                     alert('\u70BA\u9632\u6B62\u6D17\u78BC\uFF0C\u540C\u4E00\u5C40\u4E0D\u53EF\u540C\u6642\u4E0B\u6CE8\u838A\u8207\u9592\uFF01');
                     return;
                 }
@@ -2886,10 +2924,10 @@ setInterval(() => {
                 var cv = (typeof selectedChip !== 'undefined' && selectedChip > 0) ? selectedChip : 500;
                 if (conf + (mainDraft[s] || 0) + cv <= maxL) mainDraft[s] = (mainDraft[s] || 0) + cv;
                 else alert('\u8A72\u6CE8\u5340\u5DF2\u9054\u6700\u9AD8\u9650\u7D05 ' + maxL + '\uFF01');
-                setTimeout(syncAllScreens, 20);
+                syncAllScreens();
             }
         }
-    }, true);
+    });
 
     setInterval(function() {
         syncAllScreens();
@@ -2905,6 +2943,6 @@ setInterval(() => {
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
 })();
 </script>
-                
+
 </body>
 </html>
