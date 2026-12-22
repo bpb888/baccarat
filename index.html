@@ -372,7 +372,7 @@ html, body { width: 100%; height: 100%; background: #050811; color: #f8fafc; fon
 
 
 <!-- === Pure Invite-Only Fullscreen Cover Login (Adjustable Scale & Position + Gold Sweep) === -->
-<div id="auth-screen" style="position:fixed;inset:0;z-index:9999;background:#070a12 url('./logo.jpg') center 12% / 92% auto no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 18px calc(18px + env(safe-area-inset-bottom));overflow:hidden;">
+<div id="auth-screen" style="position:fixed;inset:0;z-index:9999;background:#070a12 url('./Logo.jpg') center center / 100% 100% no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 18px calc(18px + env(safe-area-inset-bottom));overflow:hidden;">
     <div style="position:absolute;top:-30%;left:0;width:55%;height:160%;background:linear-gradient(90deg,transparent,rgba(254,240,138,0.24),transparent);pointer-events:none;animation:authGoldSweep 4.5s ease-in-out infinite;"></div>
     <div style="position:relative;z-index:2;width:100%;max-width:390px;display:flex;flex-direction:column;gap:10px;">
         <input id="auth-user" type="text" placeholder="&#x8ACB;&#x8F38;&#x5165;&#x5C0A;&#x7235;&#x66B1;&#x7A31;" style="width:100%;background:#eef2f7;border:1.5px solid #d4af37;border-radius:12px;padding:12px 15px;color:#0f172a;font-size:0.98rem;font-weight:900;outline:none;box-shadow:0 4px 12px rgba(0,0,0,0.55);">
@@ -566,7 +566,7 @@ html, body { width: 100%; height: 100%; background: #050811; color: #f8fafc; fon
         </div>
 
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;text-align:center;">
-            <img src="./logo.jpg" alt="Logo" style="width:92px;height:92px;object-fit:contain;border-radius:14px;border:1.5px solid rgba(234,179,8,0.55);box-shadow:0 4px 16px rgba(234,179,8,0.28);margin-bottom:8px;">
+            <img src="./Logo2.jpg" alt="Logo" style="width:92px;height:92px;object-fit:contain;border-radius:14px;border:1.5px solid rgba(234,179,8,0.55);box-shadow:0 4px 16px rgba(234,179,8,0.28);margin-bottom:8px;">
             <div class="rainbow-blessing" style="font-size:0.84rem;font-weight:900;letter-spacing:1px;line-height:1.45;">
                 &#x795D;&#x8001;&#x95C6;&#x9D3B;&#x904B;&#x7576;&#x982D; &middot; &#x65D7;&#x958B;&#x5F97;&#x52DD;<br>
                 &#x8CA1;&#x6E90;&#x5EE3;&#x9032; &middot; &#x6EFF;&#x8F09;&#x800C;&#x6B78;
@@ -1675,31 +1675,24 @@ function renderVvipHubGrid() {
     if (grid.children.length !== tables.length) {
         grid.innerHTML = tables.map(t => {
             const cleanName = t.name.replace(/\s*\([^)]*\)/g, '');
-            const onlineCnt = 110 + ((t.id * 37 + 19) % 195);
             return '<div class="hub-card" data-idx="' + t.id + '" onclick="enterClassicTable(' + t.id + ')" style="background:rgba(12,16,26,0.96);border:1.5px solid rgba(234,179,8,0.55);border-radius:9px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,0.88);">' +
-                '<div style="padding:3px 6px;background:linear-gradient(180deg,#1c2438,#0d121d);display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;font-weight:900;border-bottom:1px solid rgba(234,179,8,0.25);">' +
+                '<div style="padding:3px 7px;background:linear-gradient(180deg,#1c2438,#0d121d);display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;font-weight:900;border-bottom:1px solid rgba(234,179,8,0.25);">' +
                     '<span style="color:#fde047;letter-spacing:0.5px;">' + cleanName + '</span>' +
-                    '<div style="display:flex;align-items:center;gap:5px;">' +
-                        '<span class="hc-online" style="color:#cbd5e1;font-size:0.65rem;">&#x1F464;' + onlineCnt + '</span>' +
-                        '<span class="hc-time" style="background:#050811;border:1px solid rgba(255,255,255,0.18);border-radius:4px;padding:0 5px;min-width:24px;text-align:center;color:#4ade80;font-size:0.7rem;">15</span>' +
-                    '</div>' +
+                    '<span class="hc-time" style="background:#050811;border:1px solid rgba(255,255,255,0.18);border-radius:4px;padding:0 6px;min-width:24px;text-align:center;color:#4ade80;font-size:0.72rem;">15</span>' +
                 '</div>' +
-                '<div style="display:grid;grid-template-columns:29% 71%;height:86px;background:#ffffff;position:relative;">' +
-                    '<div style="background:radial-gradient(circle at 50% 42%,#3a2c0c 0%,#17130a 65%,#090b10 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;border-right:1px solid #94a3b8;position:relative;overflow:hidden;">' +
-                        '<div style="width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fef08a,#d97706 55%,#78350f 100%);border:2px solid #fde047;box-shadow:0 0 12px rgba(234,179,8,0.65),inset 0 0 6px rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.78rem;color:#1c1104;text-shadow:0 1px 0 rgba(255,255,255,0.6);">' + cleanName.slice(0, 2) + '</div>' +
-                        '<div style="margin-top:4px;font-size:0.6rem;font-weight:900;color:#fde047;letter-spacing:0.5px;white-space:nowrap;">' + cleanName + '</div>' +
-                    '</div>' +
-                    '<div style="display:grid;grid-template-columns:27% 73%;height:100%;position:relative;overflow:hidden;background:#ffffff;">' +
-                        '<div class="hc-bead" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(3,1fr);border-right:1px solid #94a3b8;"></div>' +
-                        '<div style="display:grid;grid-template-rows:62% 38%;overflow:hidden;">' +
-                            '<div class="hc-big" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(10,1fr);border-bottom:1px solid #94a3b8;"></div>' +
+                '<div style="display:grid;grid-template-columns:30% 70%;height:86px;background:#ffffff;position:relative;">' +
+                    '<div style="background:#0c0a07 url(\'./Logo2.jpg\') center center / cover no-repeat;border-right:1px solid #cbd5e1;position:relative;overflow:hidden;"></div>' +
+                    '<div style="display:grid;grid-template-columns:25% 75%;height:100%;position:relative;overflow:hidden;background:#ffffff;">' +
+                        '<div class="hc-bead" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(3,1fr);"></div>' +
+                        '<div style="display:grid;grid-template-rows:66.66% 33.34%;overflow:hidden;position:relative;">' +
+                            '<div class="hc-big" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(10,1fr);"></div>' +
                             '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;overflow:hidden;">' +
-                                '<div class="hc-eye" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(5,1fr);border-right:1px solid #cbd5e1;"></div>' +
-                                '<div class="hc-small" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(5,1fr);border-right:1px solid #cbd5e1;"></div>' +
-                                '<div class="hc-roach" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(5,1fr);"></div>' +
+                                '<div class="hc-eye" style="display:grid;grid-template-rows:repeat(4,1fr);grid-template-columns:repeat(5,1fr);"></div>' +
+                                '<div class="hc-small" style="display:grid;grid-template-rows:repeat(4,1fr);grid-template-columns:repeat(5,1fr);"></div>' +
+                                '<div class="hc-roach" style="display:grid;grid-template-rows:repeat(4,1fr);grid-template-columns:repeat(5,1fr);"></div>' +
                             '</div>' +
+                            '<div class="hc-good" style="display:none;position:absolute;left:0;right:0;bottom:0;height:33.34%;background:linear-gradient(90deg,rgba(20,83,45,0.88),rgba(22,101,52,0.78));border-top:1px solid rgba(74,222,128,0.55);color:#ffffff;font-size:0.68rem;font-weight:900;padding:0 6px;align-items:center;gap:4px;text-shadow:0 1px 3px rgba(0,0,0,0.9);white-space:nowrap;"></div>' +
                         '</div>' +
-                        '<div class="hc-good" style="display:none;position:absolute;bottom:2px;left:2px;background:linear-gradient(180deg,rgba(6,95,70,0.95),rgba(4,47,36,0.96));border:1px solid #34d399;color:#fef08a;font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.75);white-space:nowrap;"></div>' +
                     '</div>' +
                 '</div>' +
             '</div>';
@@ -1723,7 +1716,7 @@ function renderVvipHubGrid() {
         const gTxt = detectGoodRoad(t.history);
         if (goodEl) {
             if (gTxt) {
-                goodEl.style.display = 'block';
+                goodEl.style.display = 'flex';
                 goodEl.innerText = '\uD83D\uDC4D ' + gTxt;
             } else {
                 goodEl.style.display = 'none';
@@ -1742,7 +1735,7 @@ function renderVvipHubGrid() {
                         const item = t.history[start + c * 6 + r];
                         if (item) {
                             const lbl = item.isSuper6 ? '6' : (item.res === 'B' ? '\u838A' : (item.res === 'P' ? '\u9592' : '\u548C'));
-                            bh += '<div class="rc"><div class="bead-dot c-' + item.res + '" style="width:9px;height:9px;font-size:0.42rem;">' + lbl + '</div></div>';
+                            bh += '<div class="rc"><div class="bead-dot c-' + item.res + '" style="width:9.5px;height:9.5px;font-size:0.44rem;">' + lbl + '</div></div>';
                         } else {
                             bh += '<div class="rc"></div>';
                         }
@@ -1756,7 +1749,7 @@ function renderVvipHubGrid() {
             for (let r = 0; r < 6; r++) {
                 for (let c = 0; c < 10; c++) {
                     const cell = mini.grid[r][c];
-                    h += cell ? ('<div class="rc"><div class="ring-big c-' + cell.res + '" style="width:7px;height:7px;border-width:1.5px;"></div></div>') : '<div class="rc"></div>';
+                    h += cell ? ('<div class="rc"><div class="ring-big c-' + cell.res + '" style="width:7.5px;height:7.5px;border-width:1.6px;"></div></div>') : '<div class="rc"></div>';
                 }
             }
             bigEl.innerHTML = h;
@@ -1767,10 +1760,10 @@ function renderVvipHubGrid() {
             function fillMiniSub(el, g, cls) {
                 if (!el) return;
                 let s = '';
-                for (let r = 0; r < 6; r++) {
+                for (let r = 0; r < 4; r++) {
                     for (let c = 0; c < 5; c++) {
                         const v = g[r][c];
-                        s += v ? ('<div class="rc"><div class="' + cls + ' c-' + v + '" style="transform:' + (cls === 'slash-roach' ? 'rotate(-45deg) scale(0.75)' : 'scale(0.75)') + ';"></div></div>') : '<div class="rc"></div>';
+                        s += v ? ('<div class="rc"><div class="' + cls + ' c-' + v + '" style="transform:' + (cls === 'slash-roach' ? 'rotate(-45deg) scale(0.72)' : 'scale(0.72)') + ';"></div></div>') : '<div class="rc"></div>';
                     }
                 }
                 el.innerHTML = s;
