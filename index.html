@@ -1384,7 +1384,6 @@ function switchAuthTab(mode) {
         btn.innerText = '完成註冊並進入';
     }
 }
-
 function handleAuthSubmit() {
     const u = (document.getElementById('auth-user').value || '').trim();
     const p = (document.getElementById('auth-pass').value || '').trim();
@@ -1412,17 +1411,21 @@ function handleAuthSubmit() {
 }
 
 function loginSuccess(u) {
-    curUser = u;
-    checkWeeklyAutoSettle(db[curUser]);
-    document.getElementById('auth-screen').classList.add('hidden');
-    const admBtn = document.getElementById('drawer-admin-btn');
-    if (admBtn) {
-        if (ADMIN_ACCOUNTS.includes(curUser)) admBtn.classList.remove('hidden');
-        else admBtn.classList.add('hidden');
+    try {
+        curUser = u;
+        checkWeeklyAutoSettle(db[curUser]);
+        document.getElementById('auth-screen').classList.add('hidden');
+        const admBtn = document.getElementById('drawer-admin-btn');
+        if (admBtn) {
+            if (ADMIN_ACCOUNTS.includes(curUser)) admBtn.classList.remove('hidden');
+            else admBtn.classList.add('hidden');
+        }
+        if (!bgmRunning) toggleBGM();
+        openVvipHub();
+        updateAllUI();
+    } catch (err) {
+        alert('登入執行錯誤：' + err.message);
     }
-    if (!bgmRunning) toggleBGM();
-    openVvipHub();
-    updateAllUI();
 }
 
 function logoutUser() {
@@ -1448,15 +1451,20 @@ function toggleDrawer(show) {
     if (show) {
         const hub = document.getElementById('vvip-hub');
         const inHub = hub && hub.style.display === 'flex';
+        const isAdmin = ADMIN_ACCOUNTS.includes(curUser);
         const vBtn = document.getElementById('drawer-verify-btn');
+        const aBtn = document.getElementById('drawer-admin-btn');
         if (vBtn) {
             if (inHub) vBtn.classList.add('hidden');
             else vBtn.classList.remove('hidden');
         }
+        if (aBtn) {
+            if (isAdmin) aBtn.classList.remove('hidden');
+            else aBtn.classList.add('hidden');
+        }
         updateAllUI();
     }
 }
-
 function contactService() {
     const igUrl = 'https://' + 'www.' + 'instagram' + '.com/' + 'bang0_816/';
     const win = window.open(igUrl, '_blank');
