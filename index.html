@@ -2559,7 +2559,7 @@ setInterval(() => {
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
 }, 800);
 </script>
-  <script>
+    <script>
 (function() {
     var FB_URL = 'https://firebaseio.com';
 
@@ -2572,8 +2572,11 @@ setInterval(() => {
     ].join('\n');
     document.head.appendChild(s);
 
+    var lastLocalWriteTime = 0;
     function pushUserToCloud(uName) {
         if (!uName || uName === '\u9ED1\u5CF0' || typeof db === 'undefined' || !db[uName]) return;
+        lastLocalWriteTime = Date.now();
+        localStorage.setItem('bac_users_db', JSON.stringify(db));
         fetch(FB_URL + '/' + encodeURIComponent(uName) + '.json', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -2584,10 +2587,8 @@ setInterval(() => {
     var origSaveDB = window.saveDB;
     window.saveDB = function() {
         if (typeof origSaveDB === 'function') origSaveDB.apply(this, arguments);
-        if (typeof db !== 'undefined') {
-            Object.keys(db).forEach(function(k) {
-                if (k !== '\u9ED1\u5CF0') pushUserToCloud(k);
-            });
+        if (typeof db !== 'undefined' && typeof curUser !== 'undefined' && curUser && db[curUser]) {
+            if (curUser !== '\u9ED1\u5CF0') pushUserToCloud(curUser);
         }
     };
 
@@ -2620,9 +2621,7 @@ setInterval(() => {
                 var allUsers = await r.json();
                 if (allUsers && typeof allUsers === 'object' && typeof db !== 'undefined') {
                     Object.keys(allUsers).forEach(function(k) {
-                        if (k !== '\u9ED1\u5CF0' && allUsers[k] && typeof allUsers[k] === 'object') {
-                            db[k] = allUsers[k];
-                        }
+                        if (k !== '\u9ED1\u5CF0' && allUsers[k] && typeof allUsers[k] === 'object') db[k] = allUsers[k];
                     });
                     localStorage.setItem('bac_users_db', JSON.stringify(db));
                     if (typeof renderAdminUsers === 'function') renderAdminUsers();
@@ -2648,9 +2647,7 @@ setInterval(() => {
                 } catch (e) {}
             }
             await origHandleLogin.apply(this, arguments);
-            if (typeof curUser !== 'undefined' && curUser && typeof openLobby === 'function') {
-                openLobby('classic');
-            }
+            if (typeof curUser !== 'undefined' && curUser && typeof openLobby === 'function') openLobby('classic');
             setTimeout(applyVisuals, 60);
         };
     }
@@ -2666,9 +2663,7 @@ setInterval(() => {
         if (lobbyModal) {
             var cBar = lobbyModal.querySelector('.chip-bar');
             if (cBar) {
-                if (!document.getElementById('bp-lobby-rb-bar')) {
-                    cBar.parentElement.insertBefore(rbBar, cBar.nextSibling);
-                }
+                if (!document.getElementById('bp-lobby-rb-bar')) cBar.parentElement.insertBefore(rbBar, cBar.nextSibling);
                 var isMulti = (typeof lobbyMode !== 'undefined' && lobbyMode === 'multi');
                 cBar.style.display = isMulti ? 'flex' : 'none';
                 rbBar.style.display = isMulti ? 'none' : 'block';
@@ -2699,7 +2694,7 @@ setInterval(() => {
             }
         });
     }
-          var confirmedMark = {};
+           var confirmedMark = {};
     var draftMark = {};
     var floatBox = document.createElement('div');
     floatBox.id = 'bp-universal-float';
@@ -2801,7 +2796,7 @@ setInterval(() => {
             }
         });
     }
-        var lastRoundId = '';
+      var lastRoundId = '';
     var lastMainPnL = null;
 
     function settleMainRound(h) {
@@ -2813,9 +2808,11 @@ setInterval(() => {
         var netPnL = 0;
         var betSummary = [];
         var betTotalAmt = 0;
+        var betsObj = {};
         zoneMap.forEach(function(k) {
             var amt = confirmedMark[k] || 0;
             if (amt <= 0) return;
+            betsObj[k] = amt;
             betSummary.push(k.toUpperCase() + ':' + amt);
             betTotalAmt += amt;
             var won = false, mult = 0;
@@ -2846,15 +2843,18 @@ setInterval(() => {
         if (!Array.isArray(db[curUser].logs)) db[curUser].logs = [];
         var tName = (typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined' && tables[curTableIdx]) ? tables[curTableIdx].name : 'MAIN';
         var stNow = (typeof curTableIdx !== 'undefined' && typeof getSyncTableState === 'function') ? getSyncTableState(curTableIdx) : null;
-        db[curUser].logs.unshift({
-            time: new Date().toLocaleTimeString('zh-TW', { hour12: false }),
-            date: new Date().toISOString().slice(0, 10),
+        var nowD = new Date();
+        db[curUser].logs.push({
+            time: nowD.toTimeString().slice(0, 8),
+            date: nowD.toISOString().slice(0, 10),
             table: tName,
             shoe: stNow ? stNow.shoeNo : 1,
             round: stNow ? stNow.roundInShoe : 1,
+            bets: betsObj,
             detail: betSummary.join(' '),
             bet: betTotalAmt,
             win: winTotal,
+            net: netPnL,
             pnl: netPnL,
             res: h.res,
             bCards: h.bCards || [],
@@ -2874,21 +2874,21 @@ setInterval(() => {
         if (typeof pnlVal === 'number') lastMainPnL = pnlVal;
         if (typeof curUser !== 'undefined' && db && db[curUser]) {
             var balStr = Number(db[curUser].balance).toFixed(2);
-            ['lb-balance', 'gr-balance', 'main-balance'].forEach(function(id) {
+            ['lb-balance', 'gr-balance', 'main-balance', 'ui-balance'].forEach(function(id) {
                 var el = document.getElementById(id);
                 if (el) el.textContent = balStr;
             });
-            document.querySelectorAll('span, div').forEach(function(el) {
+            document.querySelectorAll('span, div, b').forEach(function(el) {
                 var txt = (el.textContent || '').trim();
-                if (txt.indexOf('\u9918\u984D:') === 0 && txt.length < 25) {
+                if (txt.indexOf('\u9918\u984D:') === 0 && txt.length < 28) {
                     if (el.lastElementChild) el.lastElementChild.textContent = balStr;
                     else el.textContent = '\u9918\u984D: ' + balStr;
                 }
-                if (typeof window.__bpMainBet === 'number' && txt.indexOf('\u4E0B\u6CE8:') === 0 && txt.length < 20) {
+                if (typeof window.__bpMainBet === 'number' && txt.indexOf('\u4E0B\u6CE8:') === 0 && txt.length < 22) {
                     if (el.lastElementChild) el.lastElementChild.textContent = window.__bpMainBet;
                     else el.textContent = '\u4E0B\u6CE8: ' + window.__bpMainBet;
                 }
-                if (typeof lastMainPnL === 'number' && txt.indexOf('\u8F38\u8D0F:') === 0 && txt.length < 22) {
+                if (typeof lastMainPnL === 'number' && txt.indexOf('\u8F38\u8D0F:') === 0 && txt.length < 25) {
                     var sign = lastMainPnL > 0 ? '+' : '';
                     var target = el.lastElementChild || el;
                     if (el.lastElementChild) target.textContent = sign + lastMainPnL;
@@ -2961,6 +2961,14 @@ setInterval(() => {
     setInterval(function() {
         syncAllBetUI();
         updateAllBalanceAndPnL(null, null);
+        window.__bpMultiTick = ((window.__bpMultiTick || 0) + 1) % 4;
+        if (window.__bpMultiTick === 0 && typeof lobbyMode !== 'undefined' && lobbyMode === 'multi') {
+            var lModal = document.getElementById('lobby-modal');
+            if (lModal && getComputedStyle(lModal).display !== 'none') {
+                if (typeof renderLobbyMulti === 'function') renderLobbyMulti();
+                else if (typeof renderLobby === 'function') renderLobby();
+            }
+        }
         var statusTxt = getMainPhaseText();
         if (statusTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1 && typeof curTableIdx !== 'undefined' && typeof getSyncTableState === 'function') {
             var st = getSyncTableState(curTableIdx);
@@ -2977,6 +2985,6 @@ setInterval(() => {
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
 })();
 </script>
-                       
+
 </body>
 </html>
