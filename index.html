@@ -2582,6 +2582,55 @@ window.doLogin = function() {
         alert('\u5E33\u865F\u6216\u5BC6\u78BC\u932F\u8AA4');
     }
 };
+    function buildBigRoadMatrix(history, rows, cols) {
+    rows = rows || 6;
+    cols = cols || 14;
+    var grid = [];
+    for (var r = 0; r < rows; r++) {
+        grid[r] = [];
+        for (var c = 0; c < cols; c++) grid[r][c] = null;
+    }
+    if (!history || !history.length) return grid;
+    var col = -1, row = 0, lastRes = '';
+    for (var i = 0; i < history.length; i++) {
+        var h = history[i];
+        var res = (typeof h === 'string') ? h : (h.res || h.winner || '');
+        if (!res) continue;
+        if (res === 'T') {
+            if (col >= 0 && grid[row] && grid[row][col]) {
+                grid[row][col].ties = (grid[row][col].ties || 0) + 1;
+            }
+            continue;
+        }
+        if (res !== lastRes) {
+            col++;
+            row = 0;
+            lastRes = res;
+        } else {
+            if (row + 1 < rows && grid[row + 1][col] === null) {
+                row++;
+            } else {
+                col++;
+            }
+        }
+        if (col >= cols) {
+            for (var r2 = 0; r2 < rows; r2++) {
+                grid[r2].shift();
+                grid[r2].push(null);
+            }
+            col = cols - 1;
+        }
+        grid[row][col] = {
+            res: res,
+            ties: 0,
+            bPair: Boolean(h.bPair),
+            pPair: Boolean(h.pPair),
+            pts: (h.res === 'B') ? h.bSum : h.pSum
+        };
+    }
+    return grid;
+}
+
 </script>
 
 </body>
