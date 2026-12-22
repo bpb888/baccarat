@@ -835,7 +835,7 @@ button:active { transform: scale(0.96); }
 </head>
 <body>
 <div id="app-shell">
-                <!-- === 奢華黑金全螢幕直向封面登入介面 (100%全螢幕滿版無框＋流金掃光動態特效＋純淨邀約登入) === -->
+                <!-- === 奢華黑金全螢幕直向封面登入介面 (滿版無框＋Logo可自由上移＋流金掃光特效) === -->
 <style>
 @keyframes authGoldSweep {
     0% { transform: translateX(-130%) rotate(25deg); opacity: 0; }
@@ -844,13 +844,13 @@ button:active { transform: scale(0.96); }
     100% { transform: translateX(150%) rotate(25deg); opacity: 0; }
 }
 </style>
-<div id="auth-screen" style="position:fixed;inset:0;z-index:9999;background:#070a12 url('./logo.jpg') center center / 100% 100% no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 18px calc(20px + env(safe-area-inset-bottom));overflow:hidden;">
+<div id="auth-screen" style="position:fixed;inset:0;z-index:9999;background:#070a12 url('./logo.jpg') center 22% / cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 18px calc(18px + env(safe-area-inset-bottom));overflow:hidden;">
     <div style="position:absolute;top:-30%;left:0;width:55%;height:160%;background:linear-gradient(90deg,transparent,rgba(254,240,138,0.24),transparent);pointer-events:none;animation:authGoldSweep 4.5s ease-in-out infinite;"></div>
     <div style="position:relative;z-index:2;width:100%;max-width:390px;display:flex;flex-direction:column;gap:10px;">
-        <input id="auth-user" type="text" placeholder="請輸入尊爵暱稱" style="width:100%;background:rgba(10,12,18,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid rgba(234,179,8,0.68);border-radius:12px;padding:12px 15px;color:#fef9c3;font-size:0.95rem;font-weight:800;outline:none;">
-        <input id="auth-pass" type="password" placeholder="請輸入登入密碼" style="width:100%;background:rgba(10,12,18,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid rgba(234,179,8,0.68);border-radius:12px;padding:12px 15px;color:#fef9c3;font-size:0.95rem;font-weight:800;outline:none;">
-        <button id="auth-submit-btn" type="button" onclick="handleAuthSubmit()" style="width:100%;background:linear-gradient(180deg,rgba(254,240,138,0.82) 0%,rgba(234,179,8,0.76) 50%,rgba(180,83,9,0.82) 100%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#090d16;border:1.5px solid rgba(254,240,138,0.88);border-radius:12px;padding:12px;font-size:1.02rem;font-weight:900;letter-spacing:2px;box-shadow:0 6px 20px rgba(0,0,0,0.65);margin-top:2px;">尊爵會員登入</button>
-        <div onclick="contactService()" style="margin-top:2px;padding:7px 10px;background:rgba(10,12,18,0.45);backdrop-filter:blur(6px);border:1px solid rgba(234,179,8,0.45);border-radius:10px;font-size:0.72rem;color:#fde047;font-weight:900;text-align:center;cursor:pointer;">
+        <input id="auth-user" type="text" placeholder="請輸入尊爵暱稱" style="width:100%;background:#eef2f7;border:1.5px solid #d4af37;border-radius:12px;padding:12px 15px;color:#0f172a;font-size:0.98rem;font-weight:900;outline:none;box-shadow:0 4px 12px rgba(0,0,0,0.55);">
+        <input id="auth-pass" type="password" placeholder="請輸入登入密碼" style="width:100%;background:#eef2f7;border:1.5px solid #d4af37;border-radius:12px;padding:12px 15px;color:#0f172a;font-size:0.98rem;font-weight:900;outline:none;box-shadow:0 4px 12px rgba(0,0,0,0.55);">
+        <button id="auth-submit-btn" type="button" onclick="handleAuthSubmit()" style="width:100%;background:linear-gradient(180deg,#f5d061 0%,#c99626 55%,#9e6f11 100%);color:#090d16;border:1.5px solid #fef08a;border-radius:12px;padding:13px;font-size:1.05rem;font-weight:900;letter-spacing:2px;box-shadow:0 6px 20px rgba(0,0,0,0.7);margin-top:2px;">尊爵會員登入</button>
+        <div onclick="contactService()" style="margin-top:2px;padding:8px 10px;background:rgba(10,12,18,0.88);border:1px solid rgba(234,179,8,0.55);border-radius:10px;font-size:0.74rem;color:#fde047;font-weight:900;text-align:center;cursor:pointer;">
             黑峰殿堂百家樂 專屬 VIP 系統 · 官方 IG @bang0_816
         </div>
     </div>
