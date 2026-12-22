@@ -2515,51 +2515,62 @@ setInterval(() => {
 }, 800);
     (function() {
     var askStyle = document.createElement('style');
-    askStyle.textContent = '@keyframes bpAskBlink{0%,100%{opacity:1;transform:scale(1.22);filter:brightness(1.35);}50%{opacity:0.15;transform:scale(0.85);}} .bp-ask-blink{animation:bpAskBlink 0.42s ease-in-out infinite !important;z-index:5;}';
+    askStyle.textContent = '@keyframes bpAskBlink{0%,100%{opacity:1;transform:scale(1.25);}50%{opacity:0.1;transform:scale(0.8);}} .bp-ask-blink{animation:bpAskBlink 0.25s ease-in-out infinite !important;z-index:20;}';
     document.head.appendChild(askStyle);
 
-    var askTimer = null;
-    function flashNextRoadCell(side) {
-        if (askTimer) clearTimeout(askTimer);
-        document.querySelectorAll('.bp-ask-blink').forEach(function(el) { el.classList.remove('bp-ask-blink'); });
+    function isDealingNow() {
+        var bodyTxt = document.body.textContent || '';
+        return bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1;
+    }
 
+    var askTimer = null;
+    function triggerAskOnce(side) {
+        if (isDealingNow()) return;
+        if (askTimer) clearTimeout(askTimer);
+        document.querySelectorAll('.bp-ask-blink').forEach(function(el) { el.remove(); });
         var color = (side === 'B') ? '#dc2626' : '#2563eb';
-        var roadAreas = document.querySelectorAll('[id*="big"], [id*="eye"], [id*="small"], [id*="roach"], .road-big, .road-eye, .road-small, .road-roach');
-        roadAreas.forEach(function(area) {
-            var cells = Array.from(area.children);
-            var emptyCell = cells.find(function(c) { return c.innerHTML.trim() === ''; });
-            if (emptyCell) {
-                var ghost = document.createElement('div');
-                ghost.className = 'bp-ask-blink';
-                ghost.style.cssText = 'width:9px;height:9px;border-radius:50%;border:2px solid ' + color + ';background:rgba(255,255,255,0.9);margin:auto;pointer-events:none;';
-                emptyCell.appendChild(ghost);
+        var targets = new Array('road-big', 'road-eye', 'road-small', 'road-roach');
+        targets.forEach(function(id) {
+            var box = document.getElementById(id) || document.querySelector('.' + id);
+            if (!box) return;
+            var cells = box.children;
+            var lastIdx = -1;
+            for (var i = 0; i < cells.length; i++) {
+                if (cells[i].firstChild) lastIdx = i;
+            }
+            var nextCell = cells[lastIdx + 1] || cells[0];
+            if (nextCell && !nextCell.firstChild) {
+                var shape = document.createElement('div');
+                shape.className = 'bp-ask-blink';
+                if (id === 'road-small') {
+                    shape.style.cssText = 'width:6px;height:6px;border-radius:50%;background:' + color + ';margin:auto;pointer-events:none;';
+                } else if (id === 'road-roach') {
+                    shape.style.cssText = 'width:8px;height:2px;background:' + color + ';transform:rotate(-45deg);margin:auto;pointer-events:none;';
+                } else if (id === 'road-eye') {
+                    shape.style.cssText = 'width:6px;height:6px;border-radius:50%;border:1.6px solid ' + color + ';background:transparent;margin:auto;pointer-events:none;';
+                } else {
+                    shape.style.cssText = 'width:10px;height:10px;border-radius:50%;border:2px solid ' + color + ';background:transparent;margin:auto;pointer-events:none;';
+                }
+                nextCell.appendChild(shape);
             }
         });
-
         askTimer = setTimeout(function() {
-            document.querySelectorAll('.bp-ask-blink').forEach(function(el) {
-                if (el.classList.contains('bp-ask-blink') && el.parentElement && el.parentElement.children.length === 1) {
-                    el.remove();
-                } else {
-                    el.classList.remove('bp-ask-blink');
-                }
-            });
-        }, 2500);
+            document.querySelectorAll('.bp-ask-blink').forEach(function(el) { el.remove(); });
+        }, 500);
     }
 
     document.addEventListener('click', function(e) {
         var btn = e.target.closest('button, div, span');
         if (!btn) return;
-        var txt = (btn.innerText || '').trim();
+        var txt = btn.textContent || '';
         if (txt.indexOf('\u838A\u554F\u8DEF') !== -1) {
-            e.stopPropagation();
-            flashNextRoadCell('B');
+            triggerAskOnce('B');
         } else if (txt.indexOf('\u9592\u554F\u8DEF') !== -1) {
-            e.stopPropagation();
-            flashNextRoadCell('P');
+            triggerAskOnce('P');
         }
-    }, true);
+    });
 })();
+
 </script>
 </body>
 </html>
