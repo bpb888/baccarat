@@ -2694,8 +2694,10 @@ setInterval(() => {
             }
         });
     }
-          var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
+    var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
     var mainDraft = {};
+    var lastSettledRound = {};
+    var lastMainPnL = null;
     var mainFloat = document.createElement('div');
     mainFloat.id = 'bp-main-float';
     mainFloat.style.cssText = 'position:fixed;bottom:145px;left:50%;transform:translateX(-50%);z-index:9999;display:none;gap:18px;align-items:center;';
@@ -2726,17 +2728,9 @@ setInterval(() => {
     }
 
     function getMaxLimitForSide(side) {
-        var baseMax = 5000;
-        var limEl = Array.from(document.querySelectorAll('div, span, button')).find(function(x) {
-            return x.children.length === 0 && (x.textContent || '').trim().indexOf('\u9650\u7D05') === 0;
-        });
-        if (limEl) {
-            var m = (limEl.textContent || '').match(/-\s*(\d+)/);
-            if (m && Number(m[1]) > 0) baseMax = Number(m[1]);
-        }
-        if (side === 'lucky6') return Math.round(baseMax * 666 / 5000);
-        if (side === 'tie' || side === 'ppair' || side === 'bpair') return Math.round(baseMax * 888 / 5000);
-        return baseMax;
+        if (side === 'lucky6') return 666;
+        if (side === 'tie' || side === 'ppair' || side === 'bpair') return 888;
+        return 5000;
     }
 
     function checkOppSideLocked(tIdx, side) {
@@ -2749,15 +2743,69 @@ setInterval(() => {
         return (confOpp + draftOpp + origPendOpp + grOpp) > 0;
     }
 
-    var origSettle = window.settleTableRound;
-    if (typeof origSettle === 'function') {
-        window.settleTableRound = async function() {
-            var res = await origSettle.apply(this, arguments);
-            if (typeof saveDB === 'function') saveDB();
-            if (typeof updateUI === 'function') updateUI();
-            syncAllScreens();
-            return res;
-        };
+    function settleTableIfNeeded(tIdx, st) {
+        if (typeof curUser === 'undefined' || !db || !db[curUser] || typeof tables === 'undefined' || !tables[tIdx]) return;
+        var tObj = tables[tIdx];
+        var tBets = tObj.bets || {};
+        var betTotal = zoneMap.reduce(function(s, k) { return s + (tBets[k] || 0); }, 0);
+        if (betTotal <= 0) return;
+        var h = (typeof getSyncHand === 'function') ? getSyncHand(tIdx, st.totalRound) : null;
+        if (!h) return;
+        var isNoComm = (document.body.textContent || '').indexOf('\u514D\u50AD:\u958B') !== -1;
+        var winReturn = 0;
+        var netPnL = 0;
+        var betsCopy = {};
+        zoneMap.forEach(function(k) {
+            var amt = tBets[k] || 0;
+            if (amt <= 0) return;
+            betsCopy[k] = amt;
+            var won = false, mult = 0;
+            if (k === 'player') {
+                if (h.res === 'P') { won = true; mult = 1; }
+                else if (h.res === 'T') { won = true; mult = 0; }
+            } else if (k === 'banker') {
+                if (h.res === 'B') { won = true; mult = isNoComm ? (h.bSum === 6 ? 0.5 : 1) : 0.95; }
+                else if (h.res === 'T') { won = true; mult = 0; }
+            } else if (k === 'tie' && h.res === 'T') { won = true; mult = 8; }
+            else if (k === 'ppair' && h.pp) { won = true; mult = 11; }
+            else if (k === 'bpair' && h.bp) { won = true; mult = 11; }
+            else if (k === 'lucky6' && h.res === 'B' && h.bSum === 6) {
+                won = true;
+                mult = (h.bCards && h.bCards.length === 3) ? 20 : 12;
+            }
+            if (won) {
+                var profit = Math.round(amt * mult * 100) / 100;
+                winReturn += amt + profit;
+                netPnL += profit;
+            } else {
+                netPnL -= amt;
+            }
+            tBets[k] = 0;
+        });
+        db[curUser].balance = Math.round((Number(db[curUser].balance) + winReturn) * 100) / 100;
+        netPnL = Math.round(netPnL * 100) / 100;
+        if (typeof curTableIdx !== 'undefined' && tIdx === curTableIdx) lastMainPnL = netPnL;
+
+        if (!Array.isArray(db[curUser].logs)) db[curUser].logs = [];
+        var nowD = new Date();
+        db[curUser].logs.push({
+            time: nowD.toTimeString().slice(0, 8),
+            date: nowD.toISOString().slice(0, 10),
+            table: tObj.name || ('EB0' + (tIdx + 1)),
+            shoe: st.shoeNo || 1,
+            round: st.roundInShoe || 1,
+            bets: betsCopy,
+            bet: betTotal,
+            win: winReturn,
+            net: netPnL,
+            res: h.res,
+            bCards: h.bCards || [],
+            pCards: h.pCards || [],
+            bSum: h.bSum,
+            pSum: h.pSum
+        });
+        if (typeof saveDB === 'function') saveDB();
+        if (typeof updateUI === 'function') updateUI();
     }
 
     async function pullAllUsersForAdmin() {
@@ -2774,10 +2822,23 @@ setInterval(() => {
             }
         } catch (e) {}
     }
-
     function syncAllScreens() {
         ensureIsolatedTableBets();
         if (typeof tables === 'undefined') return;
+
+        if (typeof getSyncTableState === 'function') {
+            tables.forEach(function(t, idx) {
+                var st = getSyncTableState(idx);
+                if (st && st.phase === 'RESULT') {
+                    var rKey = idx + '_' + st.totalRound;
+                    if (lastSettledRound[idx] !== rKey) {
+                        lastSettledRound[idx] = rKey;
+                        settleTableIfNeeded(idx, st);
+                    }
+                }
+            });
+        }
+
         if (typeof goodRoadPending !== 'undefined') {
             var changed = false;
             Object.keys(goodRoadPending).forEach(function(key) {
@@ -2830,18 +2891,34 @@ setInterval(() => {
                 } else { bSlot.style.display = 'none'; }
             }
         });
-        document.querySelectorAll('div, span').forEach(function(el) {
-            if (el.children.length <= 1 && (el.textContent || '').trim().indexOf('\u4E0B\u6CE8:') === 0 && (el.textContent || '').trim().length < 22) {
-                if (el.firstElementChild) el.firstElementChild.textContent = totalConf;
-                else el.textContent = '\u4E0B\u6CE8: ' + totalConf;
-            }
-        });
-    }
-     document.addEventListener('click', function(e) {
-        ensureIsolatedTableBets();
-        if (e.target.closest('[onclick*="openAdmin"]')) {
-            setTimeout(pullAllUsersForAdmin, 120);
+        if (typeof curUser !== 'undefined' && db && db[curUser]) {
+            var balStr = Number(db[curUser].balance).toFixed(2);
+            ['lb-balance', 'gr-balance', 'ui-balance'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.textContent = balStr;
+            });
+            document.querySelectorAll('div, span').forEach(function(el) {
+                if (el.children.length > 1) return;
+                var txt = (el.textContent || '').trim();
+                if (txt.indexOf('\u9918\u984D:') === 0 && txt.length < 28) {
+                    if (el.firstElementChild) el.firstElementChild.textContent = balStr;
+                    else el.textContent = '\u9918\u984D: ' + balStr;
+                } else if (txt.indexOf('\u4E0B\u6CE8:') === 0 && txt.length < 22) {
+                    if (el.firstElementChild) el.firstElementChild.textContent = totalConf;
+                    else el.textContent = '\u4E0B\u6CE8: ' + totalConf;
+                } else if (typeof lastMainPnL === 'number' && txt.indexOf('\u8F38\u8D0F:') === 0 && txt.length < 24) {
+                    var sg = lastMainPnL > 0 ? '+' : '';
+                    var tNode = el.firstElementChild || el;
+                    if (el.firstElementChild) tNode.textContent = sg + lastMainPnL;
+                    else tNode.textContent = '\u8F38\u8D0F: ' + sg + lastMainPnL;
+                    tNode.style.color = lastMainPnL > 0 ? '#4ade80' : (lastMainPnL < 0 ? '#f87171' : '#fff');
+                }
+            });
         }
+    }
+    document.addEventListener('click', function(e) {
+        ensureIsolatedTableBets();
+        if (e.target.closest('[onclick*="openAdmin"]')) setTimeout(pullAllUsersForAdmin, 120);
         if (e.target.closest('#bp-m-ok')) {
             var addSum = zoneMap.reduce(function(s, k) { return s + (mainDraft[k] || 0); }, 0);
             if (addSum > 0 && typeof curUser !== 'undefined' && db && db[curUser] && typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined') {
@@ -2852,8 +2929,8 @@ setInterval(() => {
                     if (mainDraft[k] > 0) tObj.bets[k] = (tObj.bets[k] || 0) + mainDraft[k];
                     if (typeof pending !== 'undefined') pending[k] = 0;
                 });
-                db[curUser].balance = Math.round((db[curUser].balance - addSum) * 100) / 100;
-                db[curUser].weekTurnover = Math.round(((db[curUser].weekTurnover || 0) + addSum) * 100) / 100;
+                db[curUser].balance = Math.round((Number(db[curUser].balance) - addSum) * 100) / 100;
+                db[curUser].weekTurnover = Math.round(((Number(db[curUser].weekTurnover) || 0) + addSum) * 100) / 100;
             }
             mainDraft = {}; mainFloat.style.display = 'none';
             if (typeof saveDB === 'function') saveDB();
@@ -2870,14 +2947,21 @@ setInterval(() => {
             syncAllScreens();
             return;
         }
-        if (e.target.closest('#lb-float-actions button, #gr-float-actions button')) {
-            setTimeout(function() {
-                if (typeof saveDB === 'function') saveDB();
-                if (typeof updateUI === 'function') updateUI();
-                if (typeof renderLobby === 'function') renderLobby();
-                if (typeof renderGoodRoad === 'function') renderGoodRoad();
-                syncAllScreens();
-            }, 60);
+        var grAct = e.target.closest('#lb-float-actions, #gr-float-actions');
+        if (grAct) {
+            var btn = e.target.closest('button');
+            if (btn) {
+                var isOk = btn.classList.contains('fa-ok') || (btn.textContent || '').indexOf('\u2713') !== -1;
+                if (isOk && typeof confirmGoodRoadBets === 'function') confirmGoodRoadBets();
+                else if (!isOk && typeof cancelGoodRoadBets === 'function') cancelGoodRoadBets();
+                setTimeout(function() {
+                    if (typeof saveDB === 'function') saveDB();
+                    if (typeof updateUI === 'function') updateUI();
+                    if (typeof renderLobby === 'function') renderLobby();
+                    if (typeof renderGoodRoad === 'function') renderGoodRoad();
+                    syncAllScreens();
+                }, 50);
+            }
             return;
         }
         var grCell = e.target.closest('[onclick*="clickGoodRoadBet"]');
