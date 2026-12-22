@@ -2559,8 +2559,10 @@ setInterval(() => {
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
 }, 800);
 </script>
-    <script>
+<script>
 (function() {
+    var FB_URL = 'https://firebaseio.com';
+
     var s = document.createElement('style');
     s.textContent = [
         '@keyframes bpRb{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}',
@@ -2570,12 +2572,96 @@ setInterval(() => {
     ].join('\n');
     document.head.appendChild(s);
 
+    function pushUserToCloud(uName) {
+        if (!uName || uName === '\u9ED1\u5CF0' || typeof db === 'undefined' || !db[uName]) return;
+        fetch(FB_URL + '/' + encodeURIComponent(uName) + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(db[uName])
+        }).catch(function() {});
+    }
+
+    var origSaveDB = window.saveDB;
+    window.saveDB = function() {
+        if (typeof origSaveDB === 'function') origSaveDB.apply(this, arguments);
+        if (typeof db !== 'undefined') {
+            Object.keys(db).forEach(function(k) {
+                if (k !== '\u9ED1\u5CF0') pushUserToCloud(k);
+            });
+        }
+    };
+
+    var origAdminCreate = window.adminCreateUser;
+    if (typeof origAdminCreate === 'function') {
+        window.adminCreateUser = function() {
+            origAdminCreate.apply(this, arguments);
+            if (typeof db !== 'undefined') {
+                Object.keys(db).forEach(function(k) { if (k !== '\u9ED1\u5CF0') pushUserToCloud(k); });
+            }
+        };
+    }
+
+    var origAdminBal = window.adminChangeBal;
+    if (typeof origAdminBal === 'function') {
+        window.adminChangeBal = function() {
+            origAdminBal.apply(this, arguments);
+            if (typeof db !== 'undefined') {
+                Object.keys(db).forEach(function(k) { if (k !== '\u9ED1\u5CF0') pushUserToCloud(k); });
+            }
+        };
+    }
+
+    var origOpenAdmin = window.openAdmin;
+    if (typeof origOpenAdmin === 'function') {
+        window.openAdmin = async function() {
+            await origOpenAdmin.apply(this, arguments);
+            try {
+                var r = await fetch(FB_URL + '.json?t=' + Date.now());
+                var allUsers = await r.json();
+                if (allUsers && typeof allUsers === 'object' && typeof db !== 'undefined') {
+                    Object.keys(allUsers).forEach(function(k) {
+                        if (k !== '\u9ED1\u5CF0' && allUsers[k] && typeof allUsers[k] === 'object') {
+                            db[k] = allUsers[k];
+                        }
+                    });
+                    localStorage.setItem('bac_users_db', JSON.stringify(db));
+                    if (typeof renderAdminUsers === 'function') renderAdminUsers();
+                    if (typeof updateUI === 'function') updateUI();
+                }
+            } catch (e) {}
+        };
+    }
+
+    var origHandleLogin = window.handleLogin;
+    if (typeof origHandleLogin === 'function') {
+        window.handleLogin = async function() {
+            var uEl = document.getElementById('login-user');
+            var u = uEl ? uEl.value.trim() : '';
+            if (u && u !== '\u9ED1\u5CF0') {
+                try {
+                    var r = await fetch(FB_URL + '/' + encodeURIComponent(u) + '.json?t=' + Date.now());
+                    var cloudUser = await r.json();
+                    if (cloudUser && typeof cloudUser === 'object' && typeof db !== 'undefined') {
+                        db[u] = cloudUser;
+                        localStorage.setItem('bac_users_db', JSON.stringify(db));
+                    }
+                } catch (e) {}
+            }
+            await origHandleLogin.apply(this, arguments);
+            if (typeof curUser !== 'undefined' && curUser && typeof openLobby === 'function') {
+                openLobby('classic');
+            }
+            setTimeout(applyVisuals, 60);
+        };
+    }
+
     var rbBar = document.createElement('div');
     rbBar.id = 'bp-lobby-rb-bar';
     rbBar.style.cssText = 'padding:11px 6px calc(11px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,11,19,0.98),#04060b);border-top:1.5px solid rgba(234,179,8,0.5);text-align:center;display:none;width:100%;';
     rbBar.innerHTML = '<div class="bp-rb" style="font-size:0.86rem;letter-spacing:1.2px;white-space:nowrap;">\u795D\u8001\u95C6\u9D3B\u904B\u7576\u982D \u00B7 \u65D7\u958B\u5F97\u52DD \u00B7 \u8CA1\u6E90\u5EE3\u9032 \u00B7 \u6EFF\u8F09\u800C\u6B78</div>';
 
     function applyVisuals() {
+        var realName = (typeof curUser !== 'undefined' && curUser) ? curUser : '';
         var lobbyModal = document.getElementById('lobby-modal');
         if (lobbyModal) {
             var cBar = lobbyModal.querySelector('.chip-bar');
@@ -2590,14 +2676,16 @@ setInterval(() => {
         }
 
         document.querySelectorAll('div, span, button').forEach(function(el) {
-            if (el.dataset.bpDone === '1') return;
             var txt = (el.textContent || '').trim();
-            if (txt.indexOf('\uD83D\uDC64') === 0 && txt.length <= 18 && el.children.length <= 2) {
-                el.dataset.bpDone = '1';
-                var nm = txt.replace('\uD83D\uDC64', '').trim();
+            if (realName && (el.classList.contains('bp-pill') || (txt.indexOf('\uD83D\uDC64') === 0 && txt.length <= 18 && el.children.length <= 2))) {
                 el.classList.add('bp-pill');
-                el.innerHTML = '<span style="-webkit-text-fill-color:#fde047;">\uD83D\uDC51</span><b class="bp-rb">' + nm + '</b>';
+                if (el.dataset.bpName !== realName) {
+                    el.dataset.bpName = realName;
+                    el.innerHTML = '<span style="-webkit-text-fill-color:#fde047;">\uD83D\uDC51</span><b class="bp-rb">' + realName + '</b>';
+                }
+                return;
             }
+            if (el.dataset.bpDone === '1') return;
             if (el.tagName === 'DIV' && el.offsetWidth > 0 && el.offsetWidth < 330 && !el.querySelector('input')) {
                 if (txt.indexOf('BLACK PEAK BACCARAT') !== -1 && el.children.length <= 4) {
                     el.dataset.bpDone = '1';
@@ -2612,6 +2700,29 @@ setInterval(() => {
             }
         });
     }
+
+    document.addEventListener('pointerdown', function(e) {
+        var btn = e.target.closest('.fa-ok, .fa-no, button');
+        if (!btn) return;
+        var isMulti = (typeof lobbyMode !== 'undefined' && lobbyMode === 'multi');
+        if (!isMulti) return;
+        if (btn.classList.contains('fa-ok') || (btn.textContent || '').trim() === '\u2713') {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof confirmPendingBets === 'function') confirmPendingBets();
+            else if (typeof confirmBets === 'function') confirmBets();
+            else btn.click();
+            if (typeof saveDB === 'function') saveDB();
+            setTimeout(applyVisuals, 60);
+        } else if (btn.classList.contains('fa-no') || (btn.textContent || '').trim() === '\u2715') {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof cancelPendingBets === 'function') cancelPendingBets();
+            else if (typeof clearPendingBets === 'function') clearPendingBets();
+            else btn.click();
+            setTimeout(applyVisuals, 60);
+        }
+    }, true);
 
     setTimeout(applyVisuals, 150);
     setTimeout(applyVisuals, 700);
