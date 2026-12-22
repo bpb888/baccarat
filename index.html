@@ -2699,7 +2699,7 @@ setInterval(() => {
             }
         });
     }
-        var confirmedMark = {};
+         var confirmedMark = {};
     var draftMark = {};
     var floatBox = document.createElement('div');
     floatBox.id = 'bp-universal-float';
@@ -2718,29 +2718,50 @@ setInterval(() => {
         if (v >= 5) return '#e11d48';
         return '#475569';
     }
-    function getSelectedChip() {
+    function getNowChip() {
+        if (typeof selectedChip !== 'undefined' && selectedChip > 0) return selectedChip;
         var active = document.querySelector('.chip-active');
         if (active) {
             var n = parseInt((active.textContent || '').replace(/[^0-9]/g, ''), 10);
             if (n > 0) return n;
         }
-        return (typeof curChip !== 'undefined' && curChip > 0) ? curChip : 500;
+        return 500;
     }
 
     var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
 
-    function syncMainAndMultiUI() {
+    function syncAllBetUI() {
         var bodyTxt = document.body.textContent || '';
         var isDealing = bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1;
+        var lbFloat = document.getElementById('lb-float-actions');
+        var grFloat = document.getElementById('gr-float-actions');
 
         if (isDealing) {
             draftMark = {};
-            if (typeof pendingBets !== 'undefined') pendingBets = {};
-            if (typeof mainDraft !== 'undefined') mainDraft = {};
-            if (typeof multiDraft !== 'undefined') multiDraft = {};
+            if (typeof pendingBets !== 'undefined') {
+                Object.keys(pendingBets).forEach(function(k) { pendingBets[k] = 0; });
+            }
             floatBox.style.display = 'none';
-            document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'none'; });
             if (bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) confirmedMark = {};
+        }
+
+        if (typeof goodRoadPending !== 'undefined' && typeof tables !== 'undefined') {
+            var hasValidGr = false;
+            Object.keys(goodRoadPending).forEach(function(key) {
+                if (goodRoadPending[key] > 0) {
+                    var idx = Number(key.split('_')[0]);
+                    var st = (typeof getSyncTableState === 'function') ? getSyncTableState(idx) : null;
+                    if (st && st.phase !== 'BETTING') {
+                        delete goodRoadPending[key];
+                    } else {
+                        hasValidGr = true;
+                    }
+                }
+            });
+            if (!hasValidGr) {
+                if (lbFloat) lbFloat.style.display = 'none';
+                if (grFloat) grFloat.style.display = 'none';
+            }
         }
 
         var hasMainDraft = zoneMap.some(function(k) { return (draftMark[k] || 0) > 0; });
@@ -2771,7 +2792,6 @@ setInterval(() => {
             }
             if (badgeBox) {
                 if (conf > 0 && pend === 0) {
-                    badgeBox.style.display = 'inline-flex';
                     badgeBox.style.cssText = 'position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#16a34a;border:1.5px solid #fff;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;display:inline-flex;box-shadow:0 1px 4px rgba(0,0,0,0.7);';
                     badgeBox.textContent = '\u2713';
                 } else {
@@ -2795,7 +2815,7 @@ setInterval(() => {
             floatBox.style.display = 'none';
             if (typeof saveDB === 'function') saveDB();
             if (typeof updateUI === 'function') updateUI();
-            setTimeout(syncMainAndMultiUI, 30);
+            setTimeout(syncAllBetUI, 30);
             return;
         }
         if (e.target.closest('#bp-u-no')) {
@@ -2807,14 +2827,16 @@ setInterval(() => {
             else if (typeof handleFloatCancel === 'function') handleFloatCancel();
             floatBox.style.display = 'none';
             if (typeof updateUI === 'function') updateUI();
-            setTimeout(syncMainAndMultiUI, 30);
+            setTimeout(syncAllBetUI, 30);
             return;
         }
-        var faOk = e.target.closest('.fa-ok');
-        var faNo = e.target.closest('.fa-no');
-        if (faOk || faNo) {
+        var faBtn = e.target.closest('#lb-float-actions button, #gr-float-actions button');
+        if (faBtn) {
             setTimeout(function() {
-                document.querySelectorAll('.float-actions').forEach(function(el) { el.style.display = 'none'; });
+                var lbFloat = document.getElementById('lb-float-actions');
+                var grFloat = document.getElementById('gr-float-actions');
+                if (lbFloat) lbFloat.style.display = 'none';
+                if (grFloat) grFloat.style.display = 'none';
                 if (typeof saveDB === 'function') saveDB();
             }, 60);
             return;
@@ -2825,22 +2847,22 @@ setInterval(() => {
             if (bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) return;
             var k = zoneEl.id.replace('zone-', '');
             if (zoneMap.indexOf(k) !== -1) {
-                var addV = getSelectedChip();
+                var addV = getNowChip();
                 var curSum = (draftMark[k] || 0) + (confirmedMark[k] || 0);
-                if (curSum + addV <= 5000) {
+                var maxL = (k === 'lucky6') ? 666 : ((k === 'tie' || k === 'ppair' || k === 'bpair') ? 888 : 5000);
+                if (curSum + addV <= maxL) {
                     draftMark[k] = (draftMark[k] || 0) + addV;
                 }
-                setTimeout(syncMainAndMultiUI, 20);
+                setTimeout(syncAllBetUI, 20);
             }
         }
     }, true);
 
-    setInterval(syncMainAndMultiUI, 300);
+    setInterval(syncAllBetUI, 250);
     setTimeout(applyVisuals, 150);
     setTimeout(applyVisuals, 700);
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
 })();
-</script>
-
+</script>               
 </body>
 </html>
