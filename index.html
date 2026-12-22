@@ -2581,11 +2581,21 @@ setInterval(() => {
     var btn = document.querySelector('#login-screen button.gold-btn');
     if (btn) {
         btn.onclick = function() {
-            if (typeof handleLogin === 'function') return handleLogin();
-            if (typeof login === 'function') return login();
-            if (typeof checkLogin === 'function') return checkLogin();
-            if (typeof submitLogin === 'function') return submitLogin();
-            if (typeof doLogin === 'function') return doLogin();
+            var uEl = document.getElementById('auth-user') || document.getElementById('login-user');
+            var pEl = document.getElementById('auth-pass') || document.getElementById('login-pass');
+            var u = uEl ? uEl.value.trim() : '';
+            var p = pEl ? pEl.value.trim() : '';
+            if (!u || !p) { alert('\u8ACB\u8F38\u5165\u5E33\u865F\u8207\u5BC6\u78BC'); return; }
+            if (typeof db !== 'undefined' && db[u] && db[u].pass === p) {
+                curUser = u;
+                localStorage.setItem('bac_cur_user', u);
+                var scr = document.getElementById('login-screen');
+                if (scr) scr.style.display = 'none';
+                if (typeof openLobby === 'function') openLobby('classic');
+                if (typeof updateUI === 'function') updateUI();
+            } else {
+                alert('\u5E33\u865F\u6216\u5BC6\u78BC\u932F\u8AA4');
+            }
         };
     }
 })();
