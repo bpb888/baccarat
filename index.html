@@ -2699,7 +2699,7 @@ setInterval(() => {
             }
         });
     }
-         var confirmedMark = {};
+             var confirmedMark = {};
     var draftMark = {};
     var floatBox = document.createElement('div');
     floatBox.id = 'bp-universal-float';
@@ -2727,12 +2727,19 @@ setInterval(() => {
         }
         return 500;
     }
+    function getMainPhaseText() {
+        var el = Array.from(document.querySelectorAll('div, span, button')).find(function(x) {
+            var t = (x.textContent || '').trim();
+            return x.children.length === 0 && (t.indexOf('\u4E0B\u6CE8\u5012\u6578') === 0 || t.indexOf('\u958B\u724C\u4E2D') === 0 || t.indexOf('\u958B\u724C\u7D50\u679C') === 0);
+        });
+        return el ? (el.textContent || '').trim() : '';
+    }
 
     var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
 
     function syncAllBetUI() {
-        var bodyTxt = document.body.textContent || '';
-        var isDealing = bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1;
+        var statusTxt = getMainPhaseText();
+        var isDealing = statusTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || statusTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1;
         var lbFloat = document.getElementById('lb-float-actions');
         var grFloat = document.getElementById('gr-float-actions');
 
@@ -2742,7 +2749,7 @@ setInterval(() => {
                 Object.keys(pendingBets).forEach(function(k) { pendingBets[k] = 0; });
             }
             floatBox.style.display = 'none';
-            if (bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) confirmedMark = {};
+            if (statusTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) confirmedMark = {};
         }
 
         if (typeof goodRoadPending !== 'undefined' && typeof tables !== 'undefined') {
@@ -2751,11 +2758,8 @@ setInterval(() => {
                 if (goodRoadPending[key] > 0) {
                     var idx = Number(key.split('_')[0]);
                     var st = (typeof getSyncTableState === 'function') ? getSyncTableState(idx) : null;
-                    if (st && st.phase !== 'BETTING') {
-                        delete goodRoadPending[key];
-                    } else {
-                        hasValidGr = true;
-                    }
+                    if (st && st.phase !== 'BETTING') delete goodRoadPending[key];
+                    else hasValidGr = true;
                 }
             });
             if (!hasValidGr) {
@@ -2770,11 +2774,8 @@ setInterval(() => {
         var isLobbyOpen = lobbyModal && getComputedStyle(lobbyModal).display !== 'none';
         var isGoodOpen = goodRoadModal && getComputedStyle(goodRoadModal).display !== 'none';
 
-        if (!isDealing && !isLobbyOpen && !isGoodOpen && hasMainDraft) {
-            floatBox.style.display = 'flex';
-        } else {
-            floatBox.style.display = 'none';
-        }
+        if (!isDealing && !isLobbyOpen && !isGoodOpen && hasMainDraft) floatBox.style.display = 'flex';
+        else floatBox.style.display = 'none';
 
         zoneMap.forEach(function(k) {
             var pend = draftMark[k] || 0;
@@ -2800,21 +2801,87 @@ setInterval(() => {
             }
         });
     }
+    var lastRoundId = '';
+    function settleMainRound(h) {
+        if (!h || typeof curUser === 'undefined' || !db || !db[curUser]) return;
+        var hasBet = zoneMap.some(function(k) { return (confirmedMark[k] || 0) > 0; });
+        if (!hasBet) return;
+        var isNoComm = (document.body.textContent || '').indexOf('\u514D\u50AD:\u958B') !== -1;
+        var winTotal = 0;
+        var netPnL = 0;
+        zoneMap.forEach(function(k) {
+            var amt = confirmedMark[k] || 0;
+            if (amt <= 0) return;
+            var won = false, mult = 0;
+            if (k === 'player') {
+                if (h.res === 'P') { won = true; mult = 1; }
+                else if (h.res === 'T') { won = true; mult = 0; }
+            } else if (k === 'banker') {
+                if (h.res === 'B') { won = true; mult = isNoComm ? (h.bSum === 6 ? 0.5 : 1) : 0.95; }
+                else if (h.res === 'T') { won = true; mult = 0; }
+            } else if (k === 'tie' && h.res === 'T') { won = true; mult = 8; }
+            else if (k === 'ppair' && h.pp) { won = true; mult = 11; }
+            else if (k === 'bpair' && h.bp) { won = true; mult = 11; }
+            else if (k === 'lucky6' && h.res === 'B' && h.bSum === 6) {
+                won = true;
+                mult = (h.bCards && h.bCards.length === 3) ? 20 : 12;
+            }
+            if (won) {
+                var profit = Math.round(amt * mult * 100) / 100;
+                winTotal += amt + profit;
+                netPnL += profit;
+            } else {
+                netPnL -= amt;
+            }
+        });
+        db[curUser].balance = Math.round((db[curUser].balance + winTotal) * 100) / 100;
+        netPnL = Math.round(netPnL * 100) / 100;
+        confirmedMark = {};
+        if (typeof saveDB === 'function') saveDB();
+        if (typeof updateUI === 'function') updateUI();
+        updateAllBalanceAndPnL(0, netPnL);
+    }
+
+    function updateAllBalanceAndPnL(curBetSum, pnlVal) {
+        if (typeof curUser !== 'undefined' && db && db[curUser]) {
+            var balStr = Number(db[curUser].balance).toFixed(2);
+            ['lb-balance', 'gr-balance', 'main-balance'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.textContent = balStr;
+            });
+            document.querySelectorAll('span, div').forEach(function(el) {
+                if (el.children.length === 0 && (el.textContent || '').indexOf('\u9918\u984D:') === 0) el.textContent = '\u9918\u984D: ' + balStr;
+                if (typeof curBetSum === 'number' && el.children.length === 0 && (el.textContent || '').indexOf('\u4E0B\u6CE8:') === 0) el.textContent = '\u4E0B\u6CE8: ' + curBetSum;
+                if (typeof pnlVal === 'number' && el.children.length === 0 && (el.textContent || '').indexOf('\u8F38\u8D0F:') === 0) {
+                    var sign = pnlVal > 0 ? '+' : '';
+                    el.textContent = '\u8F38\u8D0F: ' + sign + pnlVal;
+                    el.style.color = pnlVal > 0 ? '#4ade80' : (pnlVal < 0 ? '#f87171' : '#fff');
+                }
+            });
+        }
+    }
 
     document.addEventListener('click', function(e) {
         if (e.target.closest('#bp-u-ok')) {
             e.preventDefault();
             e.stopPropagation();
+            var addTotal = 0;
+            zoneMap.forEach(function(k) { addTotal += (draftMark[k] || 0); });
+            if (addTotal > 0 && typeof curUser !== 'undefined' && db && db[curUser]) {
+                if (db[curUser].balance < addTotal) { alert('\u9918\u984D\u4E0D\u8DB3\uFF01'); return; }
+                db[curUser].balance = Math.round((db[curUser].balance - addTotal) * 100) / 100;
+                db[curUser].weekTurnover = Math.round(((db[curUser].weekTurnover || 0) + addTotal) * 100) / 100;
+            }
+            var totalConfirmed = 0;
             zoneMap.forEach(function(k) {
                 if ((draftMark[k] || 0) > 0) confirmedMark[k] = (confirmedMark[k] || 0) + draftMark[k];
+                totalConfirmed += (confirmedMark[k] || 0);
             });
             draftMark = {};
-            if (typeof confirmMainBets === 'function') confirmMainBets();
-            else if (typeof confirmBets === 'function') confirmBets();
-            else if (typeof handleFloatConfirm === 'function') handleFloatConfirm();
             floatBox.style.display = 'none';
             if (typeof saveDB === 'function') saveDB();
             if (typeof updateUI === 'function') updateUI();
+            updateAllBalanceAndPnL(totalConfirmed, null);
             setTimeout(syncAllBetUI, 30);
             return;
         }
@@ -2822,11 +2889,7 @@ setInterval(() => {
             e.preventDefault();
             e.stopPropagation();
             draftMark = {};
-            if (typeof cancelMainBets === 'function') cancelMainBets();
-            else if (typeof clearPendingBets === 'function') clearPendingBets();
-            else if (typeof handleFloatCancel === 'function') handleFloatCancel();
             floatBox.style.display = 'none';
-            if (typeof updateUI === 'function') updateUI();
             setTimeout(syncAllBetUI, 30);
             return;
         }
@@ -2838,31 +2901,43 @@ setInterval(() => {
                 if (lbFloat) lbFloat.style.display = 'none';
                 if (grFloat) grFloat.style.display = 'none';
                 if (typeof saveDB === 'function') saveDB();
+                updateAllBalanceAndPnL(null, null);
             }, 60);
             return;
         }
         var zoneEl = e.target.closest('[id^="zone-"]');
         if (zoneEl) {
-            var bodyTxt = document.body.textContent || '';
-            if (bodyTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || bodyTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) return;
+            var statusTxt = getMainPhaseText();
+            if (statusTxt.indexOf('\u958B\u724C\u4E2D') !== -1 || statusTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1) return;
             var k = zoneEl.id.replace('zone-', '');
             if (zoneMap.indexOf(k) !== -1) {
                 var addV = getNowChip();
                 var curSum = (draftMark[k] || 0) + (confirmedMark[k] || 0);
                 var maxL = (k === 'lucky6') ? 666 : ((k === 'tie' || k === 'ppair' || k === 'bpair') ? 888 : 5000);
-                if (curSum + addV <= maxL) {
-                    draftMark[k] = (draftMark[k] || 0) + addV;
-                }
+                if (curSum + addV <= maxL) draftMark[k] = (draftMark[k] || 0) + addV;
                 setTimeout(syncAllBetUI, 20);
             }
         }
     }, true);
 
-    setInterval(syncAllBetUI, 250);
+    setInterval(function() {
+        syncAllBetUI();
+        var statusTxt = getMainPhaseText();
+        if (statusTxt.indexOf('\u958B\u724C\u7D50\u679C') !== -1 && typeof curTableIdx !== 'undefined' && typeof getSyncTableState === 'function') {
+            var st = getSyncTableState(curTableIdx);
+            var rKey = curTableIdx + '_' + (st ? st.totalRound : '');
+            if (st && rKey !== lastRoundId && typeof getSyncHand === 'function') {
+                lastRoundId = rKey;
+                var h = getSyncHand(curTableIdx, st.totalRound);
+                settleMainRound(h);
+            }
+        }
+    }, 250);
     setTimeout(applyVisuals, 150);
     setTimeout(applyVisuals, 700);
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
 })();
-</script>               
+</script>
+
 </body>
 </html>
