@@ -2555,8 +2555,11 @@ setInterval(() => {
         }
         setTimeout(polishUI, 80);
     });
+    window.doLogin = function() { if (loginBtn) loginBtn.onclick(); };
+
 })();
 }
+
 </script>
 </body>
 </html>
