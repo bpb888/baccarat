@@ -1210,7 +1210,6 @@ button:active { transform: scale(0.96); }
         </div>
     </div>
 </div>
-    <script>window.onerror = function(msg, url, line) { alert('語法錯誤（第 ' + line + ' 行）：\n' + msg); };</script>
 <script>  
 /* === 黑峰殿堂 BLACK PEAK PALACE · 全原生純淨核心邏輯 === */
 const STORAGE_KEY = 'bp_palace_db_v1';
@@ -2572,6 +2571,61 @@ function closeChipPicker() {
     }
 }
 
+let hubActiveTab = 'classic';
+let lobbySortMode = 'all';
+const ALL_CHIP_DENOMS = new Array(1, 5, 10, 25, 50, 100, 500, 1000, 5000, 50000, 100000);
+const DEFAULT_USER_CHIPS = new Array(50, 100, 500, 1000, 5000, 50000);
+let tempPickedChips = new Array();
+
+function formatChipLabel(val) {
+    if (val === 50000) return '50K';
+    if (val === 100000) return '100K';
+    return String(val);
+}
+
+function getUserCustomChips() {
+    if (curUser && db[curUser] && Array.isArray(db[curUser].customChips) && db[curUser].customChips.length === 6) {
+        return db[curUser].customChips;
+    }
+    return DEFAULT_USER_CHIPS.slice();
+}
+
+function syncAllChipRacks() {
+    const chips = getUserCustomChips();
+    if (!chips.includes(curChipVal)) curChipVal = chips[0];
+    const gearBtnHtml = '<button type="button" onclick="openChipPicker()" title="自訂常用籌碼" style="width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#1e293b,#090d16);border:1.5px solid #eab308;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(234,179,8,0.45);flex-shrink:0;margin:0 auto;">' +
+        '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#fde047" stroke-width="1.3"/><path d="M12 15.2 C9.5 13.3 8.5 11.8 8.5 10.5 A1.9 1.9 0 0 1 12 9.5 A1.9 1.9 0 0 1 15.5 10.5 C15.5 11.8 14.5 13.3 12 15.2 Z" fill="#fde047"/></svg>' +
+    '</button>';
+
+    new Array('hub-multi-chip-rack', 'main-chip-rack', 'lb-chip-rack', 'gr-chip-rack').forEach(rackId => {
+        const rack = document.getElementById(rackId);
+        if (!rack) return;
+        const btnsHtml = chips.map(v => {
+            const act = (v === curChipVal) ? ' active-chip' : '';
+            return '<button type="button" class="chip-btn chip-' + v + act + '" onclick="selectChip(' + v + ',this)">' + formatChipLabel(v) + '</button>';
+        }).join('');
+        rack.innerHTML = btnsHtml + gearBtnHtml;
+    });
+}
+
+function openChipPicker() {
+    tempPickedChips = getUserCustomChips().slice();
+    const modal = document.getElementById('chip-picker-modal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+    }
+    renderChipPickerGrid();
+}
+
+function closeChipPicker() {
+    const modal = document.getElementById('chip-picker-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+    }
+}
+
 function togglePickChip(val) {
     const idx = tempPickedChips.indexOf(val);
     if (idx >= 0) {
@@ -2647,6 +2701,116 @@ function setHubTab(mode) {
         if (classicFoot) classicFoot.style.display = 'block';
         renderVvipHubGrid();
     }
+}
+
+function setLobbySort(mode) {
+    lobbySortMode = mode;
+    const bAll = document.getElementById('lb-filter-all');
+    const bGood = document.getElementById('lb-filter-good');
+    const act = 'background:linear-gradient(180deg,rgba(245,158,11,0.28),rgba(180,83,9,0.22));border:1.5px solid #f59e0b;color:#fbbf24;border-radius:999px;padding:3px 11px;font-size:0.76rem;font-weight:900;';
+    const nor = 'background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;border-radius:999px;padding:3px 11px;font-size:0.76rem;font-weight:900;';
+    if (bAll) bAll.style.cssText = (mode === 'all') ? act : nor;
+    if (bGood) bGood.style.cssText = (mode === 'good') ? act : nor;
+    const listEl = document.getElementById('hub-multi-list');
+    if (listEl) listEl.innerHTML = '';
+    renderHubMultiList();
+}
+
+function enterClassicTable(idx) {
+    const hub = document.getElementById('vvip-hub');
+    if (hub) hub.style.display = 'none';
+    selectTable(idx);
+}
+
+function renderVvipHubGrid() {
+    const grid = document.getElementById('hub-grid');
+    if (!grid || !tables || tables.length === 0) return;
+
+    if (grid.children.length !== tables.length) {
+        grid.innerHTML = tables.map(t => {
+            const cleanName = t.name.replace(/\s*\([^)]*\)/g, '');
+            return '<div class="hub-card" data-idx="' + t.id + '" onclick="enterClassicTable(' + t.id + ')" style="background:rgba(12,16,26,0.94);border:1.5px solid rgba(234,179,8,0.52);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,0.85);">' +
+                '<div style="padding:4px 7px;background:linear-gradient(180deg,#1a2236,#0e1320);display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;font-weight:900;border-bottom:1px solid rgba(234,179,8,0.22);">' +
+                    '<span style="color:#fde047;">' + cleanName + '</span>' +
+                    '<span class="hc-time" style="color:#4ade80;">15s</span>' +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:34% 66%;height:78px;background:#ffffff;">' +
+                    '<div style="background:linear-gradient(180deg,#151c2e,#090d16);display:flex;align-items:center;justify-content:center;padding:4px;">' +
+                        '<div style="background:linear-gradient(180deg,#5c4814,#2b2108);border:1px solid #eab308;color:#fef08a;font-weight:900;font-size:0.72rem;padding:4px 7px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,0.8);white-space:nowrap;">' + cleanName + '</div>' +
+                    '</div>' +
+                    '<div class="hc-road" style="display:grid;grid-template-rows:repeat(6,1fr);grid-template-columns:repeat(10,1fr);overflow:hidden;"></div>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    grid.querySelectorAll('.hub-card').forEach(card => {
+        const idx = Number(card.getAttribute('data-idx'));
+        const t = tables.at(idx);
+        if (!t) return;
+        const st = getTableSyncState(idx);
+        const timeEl = card.querySelector('.hc-time');
+        if (st.phase === 'BETTING') {
+            timeEl.innerText = st.remainSec + 's';
+            timeEl.style.color = st.remainSec <= 5 ? '#fbbf24' : '#4ade80';
+        } else {
+            timeEl.innerText = '開牌中';
+            timeEl.style.color = '#f87171';
+        }
+        const roadEl = card.querySelector('.hc-road');
+        if (roadEl && roadEl.dataset.len !== String(t.history.length)) {
+            roadEl.dataset.len = String(t.history.length);
+            const mini = buildBigRoadMatrix(t.history, 10);
+            let h = '';
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 10; c++) {
+                    const cell = mini.grid[r][c];
+                    h += cell ? ('<div class="rc"><div class="ring-big c-' + cell.res + '" style="width:8px;height:8px;border-width:1.4px;"></div></div>') : '<div class="rc"></div>';
+                }
+            }
+            roadEl.innerHTML = h;
+        }
+    });
+}
+
+function renderHubMultiList() {
+    const listEl = document.getElementById('hub-multi-list');
+    if (!listEl || !tables || tables.length === 0) return;
+    renderMultiCards('hub-multi-list', lobbySortMode === 'good');
+function renderHubMultiList() {
+    const listEl = document.getElementById('hub-multi-list');
+    if (!listEl || !tables || tables.length === 0) return;
+    renderMultiCards('hub-multi-list', lobbySortMode === 'good');
+    listEl.querySelectorAll('.mc-card').forEach(card => {
+        const idx = Number(card.getAttribute('data-idx'));
+        const t = tables.at(idx);
+        if (!t) return;
+        const st = getTableSyncState(idx);
+        const roadBox = card.querySelector('.mc-road');
+        if (roadBox && roadBox.parentElement) {
+            roadBox.parentElement.style.height = '106px';
+            roadBox.parentElement.style.position = 'relative';
+        }
+        let maskEl = card.querySelector('.mc-deal-mask');
+        if (!maskEl && roadBox && roadBox.parentElement) {
+            maskEl = document.createElement('div');
+            maskEl.className = 'mc-deal-mask';
+            maskEl.style.cssText = 'position:absolute;inset:0;background:rgba(5,8,17,0.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none;';
+            roadBox.parentElement.appendChild(maskEl);
+        }
+        if (maskEl) {
+            if (st.phase !== 'BETTING') {
+                const curH = t.hands.at(st.roundIdx);
+                const pPts = curH ? curH.pSum : 0;
+                const bPts = curH ? curH.bSum : 0;
+                maskEl.style.display = 'flex';
+                maskEl.innerHTML = '<div style="color:#fde047;font-size:0.86rem;font-weight:900;letter-spacing:1px;">停止下注</div>' +
+                    '<div style="font-size:0.84rem;font-weight:900;"><span style="color:#38bdf8;">閒 ' + pPts + '</span> <span style="color:#94a3b8;margin:0 4px;">VS</span> <span style="color:#f87171;">莊 ' + bPts + '</span></div>';
+            } else {
+                maskEl.style.display = 'none';
+            }
+        }
+    });
 }
 
 function setLobbySort(mode) {
