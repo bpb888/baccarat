@@ -2681,7 +2681,7 @@ setInterval(() => {
         var grOpp = (typeof goodRoadPending !== 'undefined' && goodRoadPending[tIdx + '_' + opp]) ? goodRoadPending[tIdx + '_' + opp] : 0;
         return (confOpp + actOpp + draftOpp + origPendOpp + grOpp) > 0;
     }
-        function settleTableIfNeeded(tIdx, st) {
+          function settleTableIfNeeded(tIdx, st) {
         if (typeof tables === 'undefined' || !tables[tIdx]) return;
         var tObj = tables[tIdx];
         var activeObj = window.__bpActiveBets[tIdx] || tObj.bets || {};
@@ -2753,22 +2753,29 @@ setInterval(() => {
             bCards: h.bCards || new Array(),
             pCards: h.pCards || new Array(),
             bSum: isNaN(bVal) ? h.bSum : bVal,
-            pSum: isNaN(pVal) ? h.pSum : pVal
+            pSum: isNaN(pVal) ? h.pSum : pVal,
+            __bpOwn: true
         };
 
-        window.__bpSettleLock = { user: curUser, bal: finalBal, log: newLog, until: Date.now() + 8000 };
-        var dupIdx = -1;
-        for (var li = db[curUser].logs.length - 1; li >= 0; li--) {
-            var oldL = db[curUser].logs[li];
-            if (oldL && oldL.table === tName && Number(oldL.shoe) === Number(sNo) && Number(oldL.round) === Number(rNo)) {
-                dupIdx = li;
-                break;
-            }
-        }
-        if (dupIdx !== -1) db[curUser].logs[dupIdx] = newLog;
-        else db[curUser].logs.push(newLog);
+        var keepLogs = db[curUser].logs.filter(function(item) {
+            if (!item) return false;
+            if (item.__bpOwn) return true;
+            if (item.table === tName && Math.abs(Number(item.bet) - betTotal) < 0.01 && Math.abs(Number(item.round) - Number(rNo)) <= 1) return false;
+            return true;
+        });
+        keepLogs.push(newLog);
+        db[curUser].logs = keepLogs;
+
+        window.__bpSettleLock = {
+            user: curUser,
+            bal: finalBal,
+            table: tName,
+            bet: betTotal,
+            validLogs: keepLogs.slice(),
+            until: Date.now() + 14000
+        };
         syncUserToNativeCloud();
-    }
+    }  
     function renderMultiAndGoodRoadChips() {
         if (typeof tables === 'undefined') return;
         document.querySelectorAll('#lobby-modal [onclick*="Bet"], #goodroad-modal [onclick*="Bet"]').forEach(function(cell) {
@@ -3042,32 +3049,26 @@ setInterval(() => {
         }
     });
         setInterval(function() {
-        if (window.__bpSettleLock && Date.now() < window.__bpSettleLock.until) {
+                if (window.__bpSettleLock && Date.now() < window.__bpSettleLock.until) {
             var lk = window.__bpSettleLock;
             var hasActiveBet = Object.keys(window.__bpActiveBets || {}).some(function(k) {
                 var o = window.__bpActiveBets[k];
                 return o && zoneMap.some(function(z) { return (o[z] || 0) > 0; });
             });
-            if (!hasActiveBet && typeof curUser !== 'undefined' && curUser === lk.user && db && db[curUser]) {
+            var hasDraftBet = zoneMap.some(function(z) { return (mainDraft[z] || 0) > 0; });
+            if (!hasActiveBet && !hasDraftBet && typeof curUser !== 'undefined' && curUser === lk.user && db && db[curUser]) {
                 var needFix = false;
                 if (Math.abs(Number(db[curUser].balance) - lk.bal) > 0.01) {
                     db[curUser].balance = lk.bal;
                     needFix = true;
                 }
-                if (Array.isArray(db[curUser].logs) && lk.log) {
-                    var cleaned = new Array();
-                    var replaced = false;
-                    db[curUser].logs.forEach(function(item) {
-                        if (item && item.table === lk.log.table && Number(item.shoe) === Number(lk.log.shoe) && Number(item.round) === Number(lk.log.round)) {
-                            if (!replaced) { cleaned.push(lk.log); replaced = true; }
-                            else { needFix = true; }
-                        } else {
-                            cleaned.push(item);
-                        }
-                    });
-                    if (needFix) db[curUser].logs = cleaned;
+                if (Array.isArray(db[curUser].logs) && db[curUser].logs.length !== lk.validLogs.length) {
+                    db[curUser].logs = lk.validLogs.slice();
+                    needFix = true;
                 }
                 if (needFix) syncUserToNativeCloud();
+            } else if (hasActiveBet || hasDraftBet) {
+                window.__bpSettleLock = null;
             }
         }
         syncAllScreens();
