@@ -2756,6 +2756,7 @@ setInterval(() => {
         if (!h) return;
 
         var isNoComm = (document.body.textContent || '').indexOf('\u514D\u50AD:\u958B') !== -1;
+        var isTieRes = (h.res === 'T' || h.res === 'TIE' || (typeof h.pSum === 'number' && typeof h.bSum === 'number' && h.pSum === h.bSum));
         var winReturn = 0, netPnL = 0, betsCopy = {};
         zoneMap.forEach(function(k) {
             var amt = activeObj[k] || 0;
@@ -2763,15 +2764,15 @@ setInterval(() => {
             betsCopy[k] = amt;
             var won = false, mult = 0;
             if (k === 'player') {
-                if (h.res === 'P') { won = true; mult = 1; }
-                else if (h.res === 'T') { won = true; mult = 0; }
+                if (!isTieRes && (h.res === 'P' || h.res === 'PLAYER')) { won = true; mult = 1; }
+                else if (isTieRes) { won = true; mult = 0; }
             } else if (k === 'banker') {
-                if (h.res === 'B') { won = true; mult = isNoComm ? (h.bSum === 6 ? 0.5 : 1) : 0.95; }
-                else if (h.res === 'T') { won = true; mult = 0; }
-            } else if (k === 'tie' && h.res === 'T') { won = true; mult = 8; }
+                if (!isTieRes && (h.res === 'B' || h.res === 'BANKER')) { won = true; mult = isNoComm ? (h.bSum === 6 ? 0.5 : 1) : 0.95; }
+                else if (isTieRes) { won = true; mult = 0; }
+            } else if (k === 'tie' && isTieRes) { won = true; mult = 8; }
             else if (k === 'ppair' && h.pp) { won = true; mult = 11; }
             else if (k === 'bpair' && h.bp) { won = true; mult = 11; }
-            else if (k === 'lucky6' && h.res === 'B' && h.bSum === 6) {
+            else if (k === 'lucky6' && !isTieRes && (h.res === 'B' || h.res === 'BANKER') && h.bSum === 6) {
                 won = true; mult = (h.bCards && h.bCards.length === 3) ? 20 : 12;
             }
             if (won) {
@@ -2796,7 +2797,7 @@ setInterval(() => {
             bet: betTotal,
             win: winReturn,
             net: netPnL,
-            res: h.res,
+            res: isTieRes ? 'T' : h.res,
             bCards: h.bCards || new Array(),
             pCards: h.pCards || new Array(),
             bSum: h.bSum,
@@ -2884,6 +2885,11 @@ setInterval(() => {
                 if (typeof pending !== 'undefined') zoneMap.forEach(function(k) { pending[k] = 0; });
                 mainFloat.style.display = 'none';
             }
+            if (mainSt && mainSt.phase === 'BETTING' && window.__bpMainLastPhase !== 'BETTING') {
+                lastMainPnL = 0;
+            }
+            if (mainSt) window.__bpMainLastPhase = mainSt.phase;
+
             var lOpen = document.getElementById('lobby-modal') && getComputedStyle(document.getElementById('lobby-modal')).display !== 'none';
             var gOpen = document.getElementById('goodroad-modal') && getComputedStyle(document.getElementById('goodroad-modal')).display !== 'none';
             var hasDraft = zoneMap.some(function(k) { return (mainDraft[k] || 0) > 0; });
@@ -3047,10 +3053,16 @@ setInterval(() => {
     setInterval(function() {
         syncAllScreens();
         renderMultiAndGoodRoadChips();
-        window.__bpMultiTick = ((window.__bpMultiTick || 0) + 1) % 4;
-        if (window.__bpMultiTick === 0 && typeof lobbyMode !== 'undefined' && lobbyMode === 'multi') {
+        var roundSig = (typeof tables !== 'undefined' && typeof getSyncTableState === 'function')
+            ? tables.map(function(t, i) { var st = getSyncTableState(i); return st ? (st.totalRound + '_' + st.phase) : ''; }).join('|')
+            : '';
+        if (roundSig && window.__bpLastRoundSig !== roundSig) {
+            window.__bpLastRoundSig = roundSig;
             var lModal = document.getElementById('lobby-modal');
             if (lModal && getComputedStyle(lModal).display !== 'none' && typeof renderLobby === 'function') renderLobby();
+            var gModal = document.getElementById('goodroad-modal');
+            if (gModal && getComputedStyle(gModal).display !== 'none' && typeof renderGoodRoad === 'function') renderGoodRoad();
+            setTimeout(renderMultiAndGoodRoadChips, 20);
         }
     }, 250);
     setTimeout(syncAllScreens, 120);
