@@ -2559,7 +2559,7 @@ setInterval(() => {
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
 }, 800);
 </script>
-  <script>
+<script>
 (function() {
     var s = document.createElement('style');
     s.textContent = [
@@ -2622,11 +2622,13 @@ setInterval(() => {
             }
         });
     }
-      var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
+    var zoneMap = new Array('player', 'banker', 'tie', 'ppair', 'bpair', 'lucky6');
     var mainDraft = {};
     var lastSettledRound = {};
     var lastMainPnL = null;
     window.__bpActiveBets = {};
+    window.__bpBetRound = {};
+
     var mainFloat = document.createElement('div');
     mainFloat.id = 'bp-main-float';
     mainFloat.style.cssText = 'position:fixed;bottom:145px;left:50%;transform:translateX(-50%);z-index:9999;display:none;gap:18px;align-items:center;';
@@ -2681,65 +2683,6 @@ setInterval(() => {
     }
 
     function settleTableIfNeeded(tIdx, st) {
-        if (typeof curUser === 'undefined' || !db || !db[curUser] || typeof tables === 'undefined' || !tables[tIdx]) return;
-        var tObj = tables[tIdx];
-        var activeObj = window.__bpActiveBets[tIdx] || tObj.bets || {};
-        var betTotal = zoneMap.reduce(function(s, k) { return s + (activeObj[k] || 0); }, 0);
-        if (betTotal <= 0) return;
-        var h = (typeof getSyncHand === 'function') ? getSyncHand(tIdx, st.totalRound) : null;
-        if (!h) return;
-        var isNoComm = (document.body.textContent || '').indexOf('\u514D\u50AD:\u958B') !== -1;
-        var winReturn = 0, netPnL = 0, betsCopy = {};
-        zoneMap.forEach(function(k) {
-            var amt = activeObj[k] || 0;
-            if (amt <= 0) return;
-            betsCopy[k] = amt;
-            var won = false, mult = 0;
-            if (k === 'player') {
-                if (h.res === 'P') { won = true; mult = 1; }
-                else if (h.res === 'T') { won = true; mult = 0; }
-            } else if (k === 'banker') {
-                if (h.res === 'B') { won = true; mult = isNoComm ? (h.bSum === 6 ? 0.5 : 1) : 0.95; }
-                else if (h.res === 'T') { won = true; mult = 0; }
-            } else if (k === 'tie' && h.res === 'T') { won = true; mult = 8; }
-            else if (k === 'ppair' && h.pp) { won = true; mult = 11; }
-            else if (k === 'bpair' && h.bp) { won = true; mult = 11; }
-            else if (k === 'lucky6' && h.res === 'B' && h.bSum === 6) {
-                won = true; mult = (h.bCards && h.bCards.length === 3) ? 20 : 12;
-            }
-            if (won) {
-                var profit = Math.round(amt * mult * 100) / 100;
-                winReturn += amt + profit; netPnL += profit;
-            } else { netPnL -= amt; }
-            if (tObj.bets) tObj.bets[k] = 0;
-        });
-        delete window.__bpActiveBets[tIdx];
-        db[curUser].balance = Math.round((Number(db[curUser].balance) + winReturn) * 100) / 100;
-        netPnL = Math.round(netPnL * 100) / 100;
-        if (typeof curTableIdx !== 'undefined' && tIdx === curTableIdx) lastMainPnL = netPnL;
-
-        if (!Array.isArray(db[curUser].logs)) db[curUser].logs = new Array();
-        var nowD = new Date();
-        db[curUser].logs.push({
-            time: nowD.toTimeString().slice(0, 8),
-            date: nowD.toISOString().slice(0, 10),
-            table: tObj.name || ('EB0' + (tIdx + 1)),
-            shoe: st.shoeNo || 1,
-            round: st.roundInShoe || 1,
-            bets: betsCopy,
-            bet: betTotal,
-            win: winReturn,
-            net: netPnL,
-            res: h.res,
-            bCards: h.bCards || new Array(),
-            pCards: h.pCards || new Array(),
-            bSum: h.bSum,
-            pSum: h.pSum
-        });
-        syncUserToNativeCloud();
-    }
-    window.__bpBetRound = {};
-    settleTableIfNeeded = function(tIdx, st) {
         if (typeof tables === 'undefined' || !tables[tIdx]) return;
         var tObj = tables[tIdx];
         var activeObj = window.__bpActiveBets[tIdx] || tObj.bets || {};
@@ -2761,7 +2704,8 @@ setInterval(() => {
         var isPlayerRes = (!isTieRes && (rawRes === 'P' || rawRes === 'PLAYER' || rawRes === '\u9592' || (!isNaN(pVal) && !isNaN(bVal) && pVal > bVal)));
         var isBankerRes = (!isTieRes && (rawRes === 'B' || rawRes === 'BANKER' || rawRes === '\u838A' || (!isNaN(pVal) && !isNaN(bVal) && bVal > pVal)));
 
-        var isNoComm = (document.body.textContent || '').indexOf('\u514D\u50AD:\u958B') !== -1;
+        var bodyClean = (document.body.textContent || '').replace(/\s+/g, '');
+        var isNoComm = (typeof noComm !== 'undefined' && noComm === true) || (typeof isNoCommMode !== 'undefined' && isNoCommMode === true) || (bodyClean.indexOf('\u514D\u50AD:\u958B') !== -1);
         var winReturn = 0, netPnL = 0, betsCopy = {};
         zoneMap.forEach(function(k) {
             var amt = activeObj[k] || 0;
@@ -2794,12 +2738,15 @@ setInterval(() => {
 
         if (!Array.isArray(db[curUser].logs)) db[curUser].logs = new Array();
         var nowD = new Date();
-        db[curUser].logs.push({
+        var tName = tObj.name || ('EB0' + (tIdx + 1));
+        var sNo = st ? (st.shoeNo || 1) : 1;
+        var rNo = st ? (st.roundInShoe || 1) : 1;
+        var newLog = {
             time: nowD.toTimeString().slice(0, 8),
             date: nowD.toISOString().slice(0, 10),
-            table: tObj.name || ('EB0' + (tIdx + 1)),
-            shoe: st ? (st.shoeNo || 1) : 1,
-            round: st ? (st.roundInShoe || 1) : 1,
+            table: tName,
+            shoe: sNo,
+            round: rNo,
             bets: betsCopy,
             bet: betTotal,
             win: winReturn,
@@ -2809,9 +2756,19 @@ setInterval(() => {
             pCards: h.pCards || new Array(),
             bSum: isNaN(bVal) ? h.bSum : bVal,
             pSum: isNaN(pVal) ? h.pSum : pVal
-        });
+        };
+        var dupIdx = -1;
+        for (var li = db[curUser].logs.length - 1; li >= 0; li--) {
+            var oldL = db[curUser].logs[li];
+            if (oldL && oldL.table === tName && Number(oldL.shoe) === Number(sNo) && Number(oldL.round) === Number(rNo)) {
+                dupIdx = li;
+                break;
+            }
+        }
+        if (dupIdx !== -1) db[curUser].logs[dupIdx] = newLog;
+        else db[curUser].logs.push(newLog);
         syncUserToNativeCloud();
-    };
+    }
     function renderMultiAndGoodRoadChips() {
         if (typeof tables === 'undefined') return;
         document.querySelectorAll('#lobby-modal [onclick*="Bet"], #goodroad-modal [onclick*="Bet"]').forEach(function(cell) {
@@ -2839,6 +2796,7 @@ setInterval(() => {
             old.innerHTML = '<div style="position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;padding:0 5px;border-radius:999px;background:' + chipBg(tot) + ';border:2.5px dashed #fef08a;box-shadow:0 3px 10px rgba(0,0,0,0.85);color:#fff;font-size:0.82rem;font-weight:900;">' + tot + tick + '</div>';
         });
     }
+
     function syncAllScreens() {
         ensureIsolatedTableBets();
         if (typeof tables === 'undefined') return;
@@ -2848,7 +2806,7 @@ setInterval(() => {
                 if (!st) return;
                 var betR = window.__bpBetRound[idx];
                 var roundMoved = (typeof betR === 'number' && st.totalRound !== betR);
-                if (st.phase !== 'BETTING' || roundMoved) {
+                if (st.phase === 'RESULT' || roundMoved) {
                     var settleTarget = roundMoved ? betR : st.totalRound;
                     var rKey = idx + '_' + settleTarget;
                     if (lastSettledRound[idx] !== rKey) {
@@ -2945,12 +2903,28 @@ setInterval(() => {
             });
         }
     }
-    document.addEventListener('click', function(e) {
+
+</body>    document.addEventListener('click', function(e) {
         ensureIsolatedTableBets();
         if (e.target.closest('#bp-m-ok')) {
             var addSum = zoneMap.reduce(function(s, k) { return s + (mainDraft[k] || 0); }, 0);
             if (addSum > 0 && typeof curUser !== 'undefined' && db && db[curUser] && typeof tables !== 'undefined' && typeof curTableIdx !== 'undefined') {
-                if (db[curUser].balance < addSum) { alert('\u9918\u984D\u4E0D\u8DB3\uFF01'); return; }
+                var userBal = Number(db[curUser].balance || 0);
+                if (userBal <= 0) { alert('\u9918\u984D\u4E0D\u8DB3\uFF01'); return; }
+                if (userBal < addSum) {
+                    var ratio = userBal / addSum;
+                    var rem = userBal;
+                    var lastK = null;
+                    zoneMap.forEach(function(k) {
+                        if (mainDraft[k] > 0) {
+                            lastK = k;
+                            mainDraft[k] = Math.floor(mainDraft[k] * ratio);
+                            rem = Math.round((rem - mainDraft[k]) * 100) / 100;
+                        }
+                    });
+                    if (lastK) mainDraft[lastK] = Math.round((mainDraft[lastK] + rem) * 100) / 100;
+                    addSum = userBal;
+                }
                 var tObj = tables[curTableIdx];
                 tObj.bets = Object.assign({ player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, lucky6: 0 }, tObj.bets || {});
                 if (!window.__bpActiveBets[curTableIdx]) window.__bpActiveBets[curTableIdx] = {};
@@ -2963,7 +2937,7 @@ setInterval(() => {
                     }
                     if (typeof pending !== 'undefined') pending[k] = 0;
                 });
-                db[curUser].balance = Math.round((Number(db[curUser].balance) - addSum) * 100) / 100;
+                db[curUser].balance = Math.round((userBal - addSum) * 100) / 100;
                 db[curUser].weekTurnover = Math.round(((Number(db[curUser].weekTurnover) || 0) + addSum) * 100) / 100;
                 syncUserToNativeCloud();
             }
@@ -3024,7 +2998,15 @@ setInterval(() => {
                 var maxL2 = getMaxLimitForSide(s2);
                 var conf2 = Math.max((tables[tIdx] && tables[tIdx].bets && tables[tIdx].bets[s2]) ? tables[tIdx].bets[s2] : 0, (window.__bpActiveBets[tIdx] && window.__bpActiveBets[tIdx][s2]) ? window.__bpActiveBets[tIdx][s2] : 0);
                 var pend2 = goodRoadPending[key] || 0;
-                if (conf2 + pend2 > maxL2) {
+                var uBal2 = (typeof curUser !== 'undefined' && db && db[curUser]) ? Number(db[curUser].balance || 0) : 0;
+                var totalOtherPend = Object.keys(goodRoadPending).reduce(function(sum, k2) { return k2 === key ? sum : sum + (goodRoadPending[k2] || 0); }, 0);
+                var maxCanPend = Math.max(0, Math.round((uBal2 - totalOtherPend) * 100) / 100);
+                if (pend2 > maxCanPend) {
+                    if (maxCanPend <= 0) { delete goodRoadPending[key]; alert('\u9918\u984D\u4E0D\u8DB3\uFF01'); }
+                    else { goodRoadPending[key] = maxCanPend; }
+                    if (typeof renderLobby === 'function') renderLobby();
+                    if (typeof renderGoodRoad === 'function') renderGoodRoad();
+                } else if (conf2 + pend2 > maxL2) {
                     goodRoadPending[key] = Math.max(0, maxL2 - conf2);
                     if (goodRoadPending[key] === 0) delete goodRoadPending[key];
                     alert('\u8A72\u6CE8\u5340\u5DF2\u9054\u6700\u9AD8\u9650\u7D05 ' + maxL2 + '\uFF01');
@@ -3049,54 +3031,20 @@ setInterval(() => {
                 var maxL = getMaxLimitForSide(s);
                 var conf = Math.max((tables[curTableIdx].bets && tables[curTableIdx].bets[s]) ? tables[curTableIdx].bets[s] : 0, (window.__bpActiveBets[curTableIdx] && window.__bpActiveBets[curTableIdx][s]) ? window.__bpActiveBets[curTableIdx][s] : 0);
                 var cv = (typeof selectedChip !== 'undefined' && selectedChip > 0) ? selectedChip : 500;
-                if (conf + (mainDraft[s] || 0) + cv <= maxL) mainDraft[s] = (mainDraft[s] || 0) + cv;
+                var uBal = (typeof curUser !== 'undefined' && db && db[curUser]) ? Number(db[curUser].balance || 0) : 0;
+                var otherDraft = zoneMap.reduce(function(sum, k2) { return k2 === s ? sum : sum + (mainDraft[k2] || 0); }, 0);
+                var availForThis = Math.max(0, Math.round((uBal - otherDraft - (mainDraft[s] || 0)) * 100) / 100);
+                if (availForThis <= 0) { alert('\u9918\u984D\u4E0D\u8DB3\uFF01'); return; }
+                var addAmt = Math.min(cv, availForThis);
+                if (conf + (mainDraft[s] || 0) + addAmt <= maxL) mainDraft[s] = Math.round(((mainDraft[s] || 0) + addAmt) * 100) / 100;
                 else alert('\u8A72\u6CE8\u5340\u5DF2\u9054\u6700\u9AD8\u9650\u7D05 ' + maxL + '\uFF01');
                 syncAllScreens();
             }
         }
     });
-
     setInterval(function() {
         syncAllScreens();
         renderMultiAndGoodRoadChips();
-               if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') !== -1) {
-            var sumNet = 0;
-            document.querySelectorAll('div').forEach(function(card) {
-                var txt = card.textContent || '';
-                if (txt.indexOf('\u9918\u984D:') !== -1 && txt.indexOf('\u7E3D\u5165\u5206') !== -1 && txt.indexOf('\u5168\u7AD9\u7E3D\u5165\u5206') === -1) {
-                    var balVal = null, inVal = null, pnlValEl = null;
-                    card.querySelectorAll('div, span').forEach(function(el) {
-                        var t = (el.textContent || '').trim();
-                        if (t.indexOf('\u9918\u984D:') === 0 && t.length < 30 && el.querySelectorAll('div').length === 0) {
-                            balVal = Number(t.replace(/[^\d.-]/g, ''));
-                        }
-                        if (el.children.length === 0 && t === '\u7E3D\u5165\u5206' && el.nextElementSibling) {
-                            inVal = Number((el.nextElementSibling.textContent || '').replace(/[^\d.-]/g, ''));
-                        }
-                        if (el.children.length === 0 && t === '\u7E3D\u8F38\u8D0F' && el.nextElementSibling) {
-                            pnlValEl = el.nextElementSibling;
-                        }
-                    });
-                    if (balVal !== null && inVal !== null && !isNaN(balVal) && !isNaN(inVal) && pnlValEl) {
-                        var net = Math.round((balVal - inVal) * 100) / 100;
-                        sumNet = Math.round((sumNet + net) * 100) / 100;
-                        var sg = net > 0 ? '+' : '';
-                        var targetStr = sg + net.toFixed(2);
-                        if (pnlValEl.textContent !== targetStr) pnlValEl.textContent = targetStr;
-                        pnlValEl.style.color = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#ffffff');
-                    }
-                }
-            });
-            document.querySelectorAll('div, span').forEach(function(el) {
-                if (el.children.length === 0 && (el.textContent || '').trim() === '\u5168\u7AD9\u7E3D\u8F38\u8D0F' && el.nextElementSibling) {
-                    var sgAll = sumNet > 0 ? '+' : '';
-                    var allStr = sgAll + sumNet.toFixed(2);
-                    if (el.nextElementSibling.textContent !== allStr) el.nextElementSibling.textContent = allStr;
-                    el.nextElementSibling.style.color = sumNet > 0 ? '#4ade80' : (sumNet < 0 ? '#f87171' : '#ffffff');
-                }
-            });
-        }
-
         var roundSig = (typeof tables !== 'undefined' && typeof getSyncTableState === 'function')
             ? tables.map(function(t, i) { var st = getSyncTableState(i); return st ? (st.totalRound + '_' + st.phase) : ''; }).join('|')
             : '';
@@ -3108,6 +3056,51 @@ setInterval(() => {
             if (gModal && getComputedStyle(gModal).display !== 'none' && typeof renderGoodRoad === 'function') renderGoodRoad();
             setTimeout(renderMultiAndGoodRoadChips, 20);
         }
+        if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') !== -1) {
+            var sumNet = 0;
+            document.querySelectorAll('button').forEach(function(btn) {
+                if ((btn.textContent || '').trim() !== '\u5165\u5206') return;
+                var card = btn.parentElement;
+                while (card && card !== document.body && (card.textContent || '').indexOf('\u9918\u984D:') === -1) {
+                    card = card.parentElement;
+                }
+                if (!card || (card.textContent || '').indexOf('\u5168\u7AD9\u7E3D\u5165\u5206') !== -1) return;
+                var balVal = null, inVal = null, pnlValEl = null;
+                card.querySelectorAll('div, span').forEach(function(el) {
+                    var t = (el.textContent || '').trim();
+                    if (t.indexOf('\u9918\u984D:') === 0 && t.length < 30 && el.querySelectorAll('div').length === 0) {
+                        balVal = Number(t.replace(/[^\d.-]/g, ''));
+                    }
+                    if (el.children.length === 0 && t === '\u7E3D\u5165\u5206') {
+                        var sibIn = el.nextElementSibling || (el.parentElement && el.parentElement.lastElementChild);
+                        if (sibIn && sibIn !== el) inVal = Number((sibIn.textContent || '').replace(/[^\d.-]/g, ''));
+                    }
+                    if (el.children.length === 0 && t === '\u7E3D\u8F38\u8D0F') {
+                        var sibPnl = el.nextElementSibling || (el.parentElement && el.parentElement.lastElementChild);
+                        if (sibPnl && sibPnl !== el) pnlValEl = sibPnl;
+                    }
+                });
+                if (balVal !== null && inVal !== null && !isNaN(balVal) && !isNaN(inVal) && pnlValEl) {
+                    var net = Math.round((balVal - inVal) * 100) / 100;
+                    sumNet = Math.round((sumNet + net) * 100) / 100;
+                    var sg = net > 0 ? '+' : '';
+                    var targetStr = sg + net.toFixed(2);
+                    if (pnlValEl.textContent !== targetStr) pnlValEl.textContent = targetStr;
+                    pnlValEl.style.color = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#ffffff');
+                }
+            });
+            document.querySelectorAll('div, span').forEach(function(el) {
+                if (el.children.length === 0 && (el.textContent || '').trim() === '\u5168\u7AD9\u7E3D\u8F38\u8D0F') {
+                    var sibAll = el.nextElementSibling || (el.parentElement && el.parentElement.lastElementChild);
+                    if (sibAll && sibAll !== el) {
+                        var sgAll = sumNet > 0 ? '+' : '';
+                        var allStr = sgAll + sumNet.toFixed(2);
+                        if (sibAll.textContent !== allStr) sibAll.textContent = allStr;
+                        sibAll.style.color = sumNet > 0 ? '#4ade80' : (sumNet < 0 ? '#f87171' : '#ffffff');
+                    }
+                }
+            });
+        }
     }, 250);
     setTimeout(syncAllScreens, 120);
     setTimeout(applyVisuals, 150);
@@ -3116,5 +3109,4 @@ setInterval(() => {
 })();
 </script>
 
-</body>
 </html>
