@@ -2570,7 +2570,6 @@ setInterval(() => {
     function purgeDefaultAccounts() {
         if (typeof db === 'undefined') return;
         var dl = getDelList();
-        if (dl.indexOf('\u9AD8\u98DB') === -1) dl.push('\u9AD8\u98DB');
         if (dl.indexOf('null') === -1) dl.push('null');
         if (dl.indexOf('undefined') === -1) dl.push('undefined');
         localStorage.setItem('bp_deleted_users', JSON.stringify(dl));
@@ -2639,11 +2638,11 @@ setInterval(() => {
                 }
             }).catch(function() {});
     }, 2000);
-
     var origAdminCreate = window.adminCreateUser;
     if (typeof origAdminCreate === 'function') {
         window.adminCreateUser = function() {
-            var nameInp = document.querySelector('#admin-modal input[type="text"], input[placeholder*="暱稱"]');
+            var inputs = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
+            var nameInp = inputs.find(function(el) { return el.offsetParent !== null && el.id !== 'login-user'; });
             var newN = nameInp ? nameInp.value.trim() : '';
             if (newN) {
                 var dl = getDelList().filter(function(x) { return x !== newN; });
@@ -2652,9 +2651,9 @@ setInterval(() => {
             origAdminCreate.apply(this, arguments);
             purgeDefaultAccounts();
             if (typeof db !== 'undefined') Object.keys(db).forEach(function(k) { if (k !== '\u9ED1\u5CF0') pushUserToCloud(k); });
+            if (typeof renderAdminUsers === 'function') renderAdminUsers();
         };
     }
-
     var origAdminBal = window.adminChangeBal;
     if (typeof origAdminBal === 'function') {
         window.adminChangeBal = function() {
