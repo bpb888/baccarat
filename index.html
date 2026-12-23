@@ -2876,20 +2876,24 @@ setInterval(() => {
                 var curT = (typeof curTableIdx !== 'undefined') ? curTableIdx : -1;
         var tableSwitched = (window.__bpLastCurTable !== curT);
         if (tableSwitched) window.__bpLastCurTable = curT;
-        if ((roundSig && window.__bpLastRoundSig !== roundSig) || tableSwitched) {
+                if ((roundSig && window.__bpLastRoundSig !== roundSig) || tableSwitched) {
             window.__bpLastRoundSig = roundSig;
+            if (tableSwitched && typeof curTableIdx !== 'undefined' && typeof tables !== 'undefined' && tables[curTableIdx]) {
+                if (typeof selectTable === 'function') selectTable(curTableIdx);
+                else if (typeof switchTable === 'function') switchTable(curTableIdx);
+                else if (typeof enterTable === 'function') enterTable(curTableIdx);
+            }
+            if (typeof syncAllTablesHistory === 'function') syncAllTablesHistory();
             if (typeof updateRoad === 'function') updateRoad();
             if (typeof renderRoad === 'function') renderRoad();
             if (typeof renderRoads === 'function') renderRoads();
             if (typeof drawRoads === 'function') drawRoads();
             var lModal = document.getElementById('lobby-modal');
-            if (lModal && getComputedStyle(lModal).display !== 'none' && typeof renderLobby === 'function') renderLobby();
-                       if (lModal && getComputedStyle(lModal).display !== 'none') {
-                Object.keys(window).forEach(function(fn) {
-                    if (typeof window[fn] === 'function' && (fn.indexOf('renderMulti') === 0 || fn.indexOf('updateMulti') === 0)) window[fn]();
-                });
+            if (lModal && getComputedStyle(lModal).display !== 'none' && typeof renderLobby === 'function') {
+                var lBox = document.getElementById('lobby-list');
+                if (lBox && lBox.querySelector('.multi-room-card')) lBox.innerHTML = '';
+                renderLobby();
             }
-
             var gModal = document.getElementById('goodroad-modal');
             if (gModal && getComputedStyle(gModal).display !== 'none' && typeof renderGoodRoad === 'function') renderGoodRoad();
             setTimeout(renderMultiAndGoodRoadChips, 20);
