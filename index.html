@@ -2737,19 +2737,33 @@ setInterval(() => {
         }
     }
     document.addEventListener('click', function(e) {
-        if (e.target.closest('#bp-m-ok')) {
+                if (e.target.closest('#bp-m-ok')) {
             mainFloat.style.display = 'none';
-            if (typeof confirmBet === 'function') confirmBet();
-            else if (typeof confirmMainBet === 'function') confirmMainBet();
-            syncAllScreens();
-            renderMultiAndGoodRoadChips();
+            var okEl = document.querySelector('#btn-confirm, #confirm-bet, [onclick*="confirm"], [onclick*="Confirm"]');
+            if (okEl) {
+                okEl.click();
+            } else {
+                var fns = ['confirmBet', 'confirmBets', 'placeBet', 'submitBet', 'doConfirmBet'];
+                for (var fi = 0; fi < fns.length; fi++) {
+                    if (typeof window[fns[fi]] === 'function') { window[fns[fi]](); break; }
+                }
+            }
+            setTimeout(function() { syncAllScreens(); renderMultiAndGoodRoadChips(); }, 30);
             return;
         }
         if (e.target.closest('#bp-m-no')) {
             mainFloat.style.display = 'none';
-            if (typeof cancelBet === 'function') cancelBet();
-            else if (typeof pending !== 'undefined') zoneMap.forEach(function(k) { pending[k] = 0; });
-            syncAllScreens();
+            var noEl = document.querySelector('#btn-cancel, #cancel-bet, [onclick*="cancel"], [onclick*="Cancel"], [onclick*="clearBet"]');
+            if (noEl) {
+                noEl.click();
+            } else {
+                var cfns = ['cancelBet', 'cancelBets', 'clearBet', 'clearBets', 'resetBet'];
+                for (var ci = 0; ci < cfns.length; ci++) {
+                    if (typeof window[cfns[ci]] === 'function') { window[cfns[ci]](); break; }
+                }
+                if (typeof pending !== 'undefined') zoneMap.forEach(function(k) { pending[k] = 0; });
+            }
+            setTimeout(syncAllScreens, 30);
             return;
         }
         var grCell = e.target.closest('#lobby-modal [onclick*="Bet"], #goodroad-modal [onclick*="Bet"]');
