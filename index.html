@@ -2873,8 +2873,15 @@ setInterval(() => {
         var roundSig = (typeof tables !== 'undefined' && typeof getSyncTableState === 'function')
             ? tables.map(function(t, i) { var st = getSyncTableState(i); return st ? (st.totalRound + '_' + st.phase) : ''; }).join('|')
             : '';
-        if (roundSig && window.__bpLastRoundSig !== roundSig) {
+                var curT = (typeof curTableIdx !== 'undefined') ? curTableIdx : -1;
+        var tableSwitched = (window.__bpLastCurTable !== curT);
+        if (tableSwitched) window.__bpLastCurTable = curT;
+        if ((roundSig && window.__bpLastRoundSig !== roundSig) || tableSwitched) {
             window.__bpLastRoundSig = roundSig;
+            if (typeof updateRoad === 'function') updateRoad();
+            if (typeof renderRoad === 'function') renderRoad();
+            if (typeof renderRoads === 'function') renderRoads();
+            if (typeof drawRoads === 'function') drawRoads();
             var lModal = document.getElementById('lobby-modal');
             if (lModal && getComputedStyle(lModal).display !== 'none' && typeof renderLobby === 'function') renderLobby();
             var gModal = document.getElementById('goodroad-modal');
