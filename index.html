@@ -3054,30 +3054,36 @@ setInterval(() => {
             if (gModal && getComputedStyle(gModal).display !== 'none' && typeof renderGoodRoad === 'function') renderGoodRoad();
             setTimeout(renderMultiAndGoodRoadChips, 20);
         }
-        if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') !== -1) {
+                if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') !== -1) {
             var sumNet = 0;
+            var seenCards = new Array();
             document.querySelectorAll('button').forEach(function(btn) {
                 if ((btn.textContent || '').trim() !== '\u5165\u5206') return;
                 var card = btn.parentElement;
                 while (card && card !== document.body && (card.textContent || '').indexOf('\u9918\u984D:') === -1) {
                     card = card.parentElement;
                 }
-                if (!card || (card.textContent || '').indexOf('\u5168\u7AD9\u7E3D\u5165\u5206') !== -1) return;
+                if (!card || seenCards.indexOf(card) !== -1 || (card.textContent || '').indexOf('\u5168\u7AD9\u7E3D\u5165\u5206') !== -1) return;
+                seenCards.push(card);
+
                 var balVal = null, inVal = null, pnlValEl = null;
                 card.querySelectorAll('div, span').forEach(function(el) {
+                    if (el.children.length > 0) return;
                     var t = (el.textContent || '').trim();
-                    if (t.indexOf('\u9918\u984D:') === 0 && t.length < 30 && el.querySelectorAll('div').length === 0) {
+                    if (t.indexOf('\u9918\u984D:') === 0) {
                         balVal = Number(t.replace(/[^\d.-]/g, ''));
-                    }
-                    if (el.children.length === 0 && t === '\u7E3D\u5165\u5206') {
-                        var sibIn = el.nextElementSibling || (el.parentElement && el.parentElement.lastElementChild);
-                        if (sibIn && sibIn !== el) inVal = Number((sibIn.textContent || '').replace(/[^\d.-]/g, ''));
-                    }
-                    if (el.children.length === 0 && t === '\u7E3D\u8F38\u8D0F') {
-                        var sibPnl = el.nextElementSibling || (el.parentElement && el.parentElement.lastElementChild);
-                        if (sibPnl && sibPnl !== el) pnlValEl = sibPnl;
+                    } else if (t === '\u7E3D\u5165\u5206' && el.parentElement) {
+                        var nums = Array.from(el.parentElement.querySelectorAll('div, span'));
+                        if (nums.length >= 2) {
+                            var lastInEl = nums.slice(-1).pop();
+                            inVal = Number((lastInEl.textContent || '').replace(/[^\d.-]/g, ''));
+                        }
+                    } else if (t === '\u7E3D\u8F38\u8D0F' && el.parentElement) {
+                        var pNums = Array.from(el.parentElement.querySelectorAll('div, span'));
+                        if (pNums.length >= 2) pnlValEl = pNums.slice(-1).pop();
                     }
                 });
+
                 if (balVal !== null && inVal !== null && !isNaN(balVal) && !isNaN(inVal) && pnlValEl) {
                     var net = Math.round((balVal - inVal) * 100) / 100;
                     sumNet = Math.round((sumNet + net) * 100) / 100;
@@ -3087,9 +3093,11 @@ setInterval(() => {
                     pnlValEl.style.color = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#ffffff');
                 }
             });
+
             document.querySelectorAll('div, span').forEach(function(el) {
-                if (el.children.length === 0 && (el.textContent || '').trim() === '\u5168\u7AD9\u7E3D\u8F38\u8D0F') {
-                    var sibAll = el.nextElementSibling || (el.parentElement && el.parentElement.lastElementChild);
+                if (el.children.length === 0 && (el.textContent || '').trim() === '\u5168\u7AD9\u7E3D\u8F38\u8D0F' && el.parentElement) {
+                    var allNums = Array.from(el.parentElement.querySelectorAll('div, span'));
+                    var sibAll = allNums.length >= 2 ? allNums.slice(-1).pop() : null;
                     if (sibAll && sibAll !== el) {
                         var sgAll = sumNet > 0 ? '+' : '';
                         var allStr = sgAll + sumNet.toFixed(2);
