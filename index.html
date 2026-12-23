@@ -2870,8 +2870,13 @@ setInterval(() => {
         }
         syncAllScreens();
         renderMultiAndGoodRoadChips();
-                        var roundOnlySig = (typeof tables !== 'undefined' && typeof getSyncTableState === 'function')
-            ? tables.map(function(t, i) { var st = getSyncTableState(i); return st ? String(st.totalRound) : ''; }).join('|')
+                                var roundOnlySig = (typeof tables !== 'undefined' && typeof getSyncTableState === 'function')
+            ? tables.map(function(t, i) {
+                var st = getSyncTableState(i);
+                if (!st) return '';
+                var doneFlag = (st.phase === 'RESULT') ? 'R' : 'W';
+                return st.totalRound + doneFlag;
+            }).join('|')
             : '';
         var curT = (typeof curTableIdx !== 'undefined') ? curTableIdx : -1;
         var tableSwitched = (window.__bpLastCurTable !== curT);
@@ -2879,9 +2884,9 @@ setInterval(() => {
 
         if ((roundOnlySig && window.__bpLastRoundSig !== roundOnlySig) || tableSwitched) {
             window.__bpLastRoundSig = roundOnlySig;
+            if (typeof syncAllTablesHistory === 'function') syncAllTablesHistory();
             if (typeof updateUI === 'function') updateUI();
-                       if (typeof renderAllRoads === 'function') renderAllRoads();
-
+            if (typeof renderAllRoads === 'function') renderAllRoads();
             var lModal = document.getElementById('lobby-modal');
             if (lModal && getComputedStyle(lModal).display !== 'none') {
                 if (typeof lobbyMode !== 'undefined' && lobbyMode === 'multi' && typeof switchLobbyMode === 'function') {
@@ -2891,11 +2896,11 @@ setInterval(() => {
                 }
             }
             var gModal = document.getElementById('goodroad-modal');
-                           if (typeof renderAllRoads === 'function') renderAllRoads();
-
             if (gModal && getComputedStyle(gModal).display !== 'none' && typeof renderGoodRoad === 'function') renderGoodRoad();
             setTimeout(function() {
+                if (typeof syncAllTablesHistory === 'function') syncAllTablesHistory();
                 if (typeof updateUI === 'function') updateUI();
+                if (typeof renderAllRoads === 'function') renderAllRoads();
                 renderMultiAndGoodRoadChips();
             }, 30);
         }
