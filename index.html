@@ -2563,6 +2563,26 @@ setInterval(() => {
 (function() {
     var FB_URL = 'https://my-boss-d0c42-default-rtdb.' + 'firebaseio' + '.com/users';
 
+    function getDelList() {
+        try { return JSON.parse(localStorage.getItem('bp_deleted_users') || '[]'); } catch (e) { return new Array(); }
+    }
+
+    function purgeDefaultAccounts() {
+        if (typeof db === 'undefined') return;
+        var dl = getDelList();
+        if (dl.indexOf('\u9AD8\u98DB') === -1) dl.push('\u9AD8\u98DB');
+        if (dl.indexOf('null') === -1) dl.push('null');
+        if (dl.indexOf('undefined') === -1) dl.push('undefined');
+        localStorage.setItem('bp_deleted_users', JSON.stringify(dl));
+        dl.forEach(function(k) {
+            if (db[k]) {
+                delete db[k];
+                localStorage.setItem('bac_users_db', JSON.stringify(db));
+                fetch(FB_URL + '/' + encodeURIComponent(k) + '.json', { method: 'DELETE' }).catch(function() {});
+            }
+        });
+    }
+
     var s = document.createElement('style');
     s.textContent = [
         '@keyframes bpRb{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}',
@@ -2572,10 +2592,6 @@ setInterval(() => {
         '#lobby-modal [onclick*="Bet"] > div:last-child:not(.bp-gr-chip), #goodroad-modal [onclick*="Bet"] > div:last-child:not(.bp-gr-chip) { display: none !important; }'
     ].join('\n');
     document.head.appendChild(s);
-
-    function getDelList() {
-        try { return JSON.parse(localStorage.getItem('bp_deleted_users') || '[]'); } catch (e) { return []; }
-    }
 
     function pushUserToCloud(uName) {
         if (!uName || uName === '\u9ED1\u5CF0' || getDelList().indexOf(uName) !== -1 || typeof db === 'undefined' || !db[uName]) return;
@@ -2590,6 +2606,7 @@ setInterval(() => {
 
     var origSaveDB = window.saveDB;
     window.saveDB = function() {
+        purgeDefaultAccounts();
         if (typeof origSaveDB === 'function') origSaveDB.apply(this, arguments);
         if (typeof db !== 'undefined' && typeof curUser !== 'undefined' && curUser && db[curUser]) {
             if (curUser !== '\u9ED1\u5CF0') pushUserToCloud(curUser);
@@ -2598,6 +2615,7 @@ setInterval(() => {
 
     var lastSafeBal = null;
     setInterval(function() {
+        purgeDefaultAccounts();
         if (typeof curUser === 'undefined' || !curUser || curUser === '\u9ED1\u5CF0' || typeof db === 'undefined' || !db[curUser]) return;
         var curB = Number(db[curUser].balance || 0);
         if (curB > 0) { lastSafeBal = curB; }
@@ -2632,6 +2650,7 @@ setInterval(() => {
                 localStorage.setItem('bp_deleted_users', JSON.stringify(dl));
             }
             origAdminCreate.apply(this, arguments);
+            purgeDefaultAccounts();
             if (typeof db !== 'undefined') Object.keys(db).forEach(function(k) { if (k !== '\u9ED1\u5CF0') pushUserToCloud(k); });
         };
     }
@@ -2647,6 +2666,7 @@ setInterval(() => {
     var origHandleLogin = window.handleLogin;
     if (typeof origHandleLogin === 'function') {
         window.handleLogin = async function() {
+            purgeDefaultAccounts();
             var uEl = document.getElementById('login-user');
             var u = uEl ? uEl.value.trim() : '';
             if (u && getDelList().indexOf(u) !== -1) {
@@ -2837,6 +2857,7 @@ setInterval(() => {
 
     function fixAdminCardStats() {
         if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') === -1) return;
+        purgeDefaultAccounts();
         if (Date.now() - lastAdminPullTime > 2000) { lastAdminPullTime = Date.now(); pullAllUsersForAdmin(); }
         if (typeof db === 'undefined') return;
         var delList = getDelList();
@@ -3161,6 +3182,7 @@ setInterval(() => {
     });
 
     setInterval(function() {
+        purgeDefaultAccounts();
         syncAllScreens();
         renderMultiAndGoodRoadChips();
         fixAdminCardStats();
@@ -3170,6 +3192,7 @@ setInterval(() => {
             if (lModal && getComputedStyle(lModal).display !== 'none' && typeof renderLobby === 'function') renderLobby();
         }
     }, 250);
+    setTimeout(purgeDefaultAccounts, 50);
     setTimeout(syncAllScreens, 120);
     setTimeout(applyVisuals, 150);
     setTimeout(applyVisuals, 700);
