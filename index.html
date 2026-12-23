@@ -2772,7 +2772,7 @@ setInterval(() => {
         if (typeof getSyncTableState === 'function') {
             tables.forEach(function(t, idx) {
                 var st = getSyncTableState(idx);
-                if (st && st.phase === 'RESULT') {
+                                if (st && st.phase !== 'BETTING') {
                     var rKey = idx + '_' + st.totalRound;
                     if (lastSettledRound[idx] !== rKey) {
                         lastSettledRound[idx] = rKey;
