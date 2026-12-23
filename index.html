@@ -2557,9 +2557,7 @@ setInterval(() => {
     if (lb && lb.style.display === 'flex') openLobby();
     const gr = document.getElementById('goodroad-modal');
     if (gr && gr.style.display === 'flex') renderGoodRoadList();
-}, 800);
-</script>
-<script>
+}, 800);<script>
 (function() {
     var s = document.createElement('style');
     s.textContent = [
@@ -2681,7 +2679,6 @@ setInterval(() => {
         var grOpp = (typeof goodRoadPending !== 'undefined' && goodRoadPending[tIdx + '_' + opp]) ? goodRoadPending[tIdx + '_' + opp] : 0;
         return (confOpp + actOpp + draftOpp + origPendOpp + grOpp) > 0;
     }
-
     function settleTableIfNeeded(tIdx, st) {
         if (typeof tables === 'undefined' || !tables[tIdx]) return;
         var tObj = tables[tIdx];
@@ -2903,8 +2900,7 @@ setInterval(() => {
             });
         }
     }
-
-</body>    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function(e) {
         ensureIsolatedTableBets();
         if (e.target.closest('#bp-m-ok')) {
             var addSum = zoneMap.reduce(function(s, k) { return s + (mainDraft[k] || 0); }, 0);
@@ -3108,5 +3104,5 @@ setInterval(() => {
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
 })();
 </script>
-
+</body>
 </html>
