@@ -2880,6 +2880,8 @@ setInterval(() => {
         if ((roundOnlySig && window.__bpLastRoundSig !== roundOnlySig) || tableSwitched) {
             window.__bpLastRoundSig = roundOnlySig;
             if (typeof updateUI === 'function') updateUI();
+                       if (typeof renderAllRoads === 'function') renderAllRoads();
+
             var lModal = document.getElementById('lobby-modal');
             if (lModal && getComputedStyle(lModal).display !== 'none') {
                 if (typeof lobbyMode !== 'undefined' && lobbyMode === 'multi' && typeof switchLobbyMode === 'function') {
@@ -2889,6 +2891,8 @@ setInterval(() => {
                 }
             }
             var gModal = document.getElementById('goodroad-modal');
+                           if (typeof renderAllRoads === 'function') renderAllRoads();
+
             if (gModal && getComputedStyle(gModal).display !== 'none' && typeof renderGoodRoad === 'function') renderGoodRoad();
             setTimeout(function() {
                 if (typeof updateUI === 'function') updateUI();
