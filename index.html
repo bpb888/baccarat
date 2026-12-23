@@ -2739,7 +2739,6 @@ setInterval(() => {
         syncUserToNativeCloud();
     }
     window.__bpBetRound = {};
-
     settleTableIfNeeded = function(tIdx, st) {
         if (typeof tables === 'undefined' || !tables[tIdx]) return;
         var tObj = tables[tIdx];
@@ -2755,8 +2754,14 @@ setInterval(() => {
         if (!h && typeof getSyncHand === 'function' && st) h = getSyncHand(tIdx, st.totalRound);
         if (!h) return;
 
+        var rawRes = String(h.res || h.result || h.winner || '').toUpperCase().trim();
+        var pVal = (h.pSum !== undefined) ? Number(h.pSum) : ((h.pPts !== undefined) ? Number(h.pPts) : Number(h.playerPoints));
+        var bVal = (h.bSum !== undefined) ? Number(h.bSum) : ((h.bPts !== undefined) ? Number(h.bPts) : Number(h.bankerPoints));
+        var isTieRes = (rawRes === 'T' || rawRes === 'TIE' || rawRes === 'DRAW' || rawRes === '\u548C' || (!isNaN(pVal) && !isNaN(bVal) && pVal === bVal));
+        var isPlayerRes = (!isTieRes && (rawRes === 'P' || rawRes === 'PLAYER' || rawRes === '\u9592' || (!isNaN(pVal) && !isNaN(bVal) && pVal > bVal)));
+        var isBankerRes = (!isTieRes && (rawRes === 'B' || rawRes === 'BANKER' || rawRes === '\u838A' || (!isNaN(pVal) && !isNaN(bVal) && bVal > pVal)));
+
         var isNoComm = (document.body.textContent || '').indexOf('\u514D\u50AD:\u958B') !== -1;
-        var isTieRes = (h.res === 'T' || h.res === 'TIE' || (typeof h.pSum === 'number' && typeof h.bSum === 'number' && h.pSum === h.bSum));
         var winReturn = 0, netPnL = 0, betsCopy = {};
         zoneMap.forEach(function(k) {
             var amt = activeObj[k] || 0;
@@ -2764,15 +2769,15 @@ setInterval(() => {
             betsCopy[k] = amt;
             var won = false, mult = 0;
             if (k === 'player') {
-                if (!isTieRes && (h.res === 'P' || h.res === 'PLAYER')) { won = true; mult = 1; }
+                if (isPlayerRes) { won = true; mult = 1; }
                 else if (isTieRes) { won = true; mult = 0; }
             } else if (k === 'banker') {
-                if (!isTieRes && (h.res === 'B' || h.res === 'BANKER')) { won = true; mult = isNoComm ? (h.bSum === 6 ? 0.5 : 1) : 0.95; }
+                if (isBankerRes) { won = true; mult = isNoComm ? (bVal === 6 ? 0.5 : 1) : 0.95; }
                 else if (isTieRes) { won = true; mult = 0; }
             } else if (k === 'tie' && isTieRes) { won = true; mult = 8; }
             else if (k === 'ppair' && h.pp) { won = true; mult = 11; }
             else if (k === 'bpair' && h.bp) { won = true; mult = 11; }
-            else if (k === 'lucky6' && !isTieRes && (h.res === 'B' || h.res === 'BANKER') && h.bSum === 6) {
+            else if (k === 'lucky6' && isBankerRes && bVal === 6) {
                 won = true; mult = (h.bCards && h.bCards.length === 3) ? 20 : 12;
             }
             if (won) {
@@ -2781,7 +2786,9 @@ setInterval(() => {
             } else { netPnL -= amt; }
         });
 
-        db[curUser].balance = Math.round((Number(db[curUser].balance) + winReturn) * 100) / 100;
+        var finalBal = Math.round((Number(db[curUser].balance) + winReturn) * 100) / 100;
+        db[curUser].balance = finalBal;
+        setTimeout(function() { if (db && db[curUser]) { db[curUser].balance = finalBal; syncUserToNativeCloud(); } }, 150);
         netPnL = Math.round(netPnL * 100) / 100;
         if (typeof curTableIdx !== 'undefined' && tIdx === curTableIdx) lastMainPnL = netPnL;
 
@@ -2797,15 +2804,14 @@ setInterval(() => {
             bet: betTotal,
             win: winReturn,
             net: netPnL,
-            res: isTieRes ? 'T' : h.res,
+            res: isTieRes ? 'T' : (isBankerRes ? 'B' : 'P'),
             bCards: h.bCards || new Array(),
             pCards: h.pCards || new Array(),
-            bSum: h.bSum,
-            pSum: h.pSum
+            bSum: isNaN(bVal) ? h.bSum : bVal,
+            pSum: isNaN(pVal) ? h.pSum : pVal
         });
         syncUserToNativeCloud();
     };
-
     function renderMultiAndGoodRoadChips() {
         if (typeof tables === 'undefined') return;
         document.querySelectorAll('#lobby-modal [onclick*="Bet"], #goodroad-modal [onclick*="Bet"]').forEach(function(cell) {
