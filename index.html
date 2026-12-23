@@ -2569,6 +2569,7 @@ setInterval(() => {
         '.bp-pill{background:linear-gradient(180deg,#261d09,#0d0a04) !important;border:1.5px solid #eab308 !important;border-radius:999px !important;padding:4px 13px !important;animation:bpGp 2.2s ease-in-out infinite !important;display:inline-flex !important;align-items:center !important;gap:5px !important;}',
         '#lobby-modal [onclick*="Bet"] > div:last-child:not(.bp-gr-chip), #goodroad-modal [onclick*="Bet"] > div:last-child:not(.bp-gr-chip) { display: none !important; }'
     ].join('\n');
+            ,'#lobby-modal [onclick*="Bet"] span, #goodroad-modal [onclick*="Bet"] span { opacity: 0 !important; }'
     document.head.appendChild(s);
 
     var origHandleLogin = window.handleLogin;
@@ -2686,6 +2687,25 @@ setInterval(() => {
 
     function syncAllScreens() {
         if (typeof tables === 'undefined') return;
+                var hasAnyGrPend = (typeof goodRoadPending !== 'undefined') && Object.keys(goodRoadPending).some(function(k) {
+            if ((goodRoadPending[k] || 0) <= 0) return false;
+            var tId = Number(k.split('_').slice(0, 1).join(''));
+            var stCheck = (typeof getSyncTableState === 'function') ? getSyncTableState(tId) : null;
+            if (stCheck && stCheck.phase !== 'BETTING') { delete goodRoadPending[k]; return false; }
+            return true;
+        });
+        if (!hasAnyGrPend) {
+            new Array('lb-float-actions', 'gr-float-actions').forEach(function(fid) {
+                var fEl = document.getElementById(fid);
+                if (fEl) fEl.style.display = 'none';
+            });
+            document.querySelectorAll('#lobby-modal button, #goodroad-modal button').forEach(function(b) {
+                var bt = (b.textContent || '').trim();
+                if ((bt === '\u2713' || bt === '\u2715') && b.parentElement) {
+                    b.parentElement.style.display = 'none';
+                }
+            });
+        }
         var totalConf = 0;
         if (typeof curTableIdx !== 'undefined' && tables[curTableIdx]) {
             var mainSt = (typeof getSyncTableState === 'function') ? getSyncTableState(curTableIdx) : null;
