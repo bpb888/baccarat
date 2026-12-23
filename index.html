@@ -3059,6 +3059,44 @@ setInterval(() => {
     setInterval(function() {
         syncAllScreens();
         renderMultiAndGoodRoadChips();
+               if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') !== -1) {
+            var sumNet = 0;
+            document.querySelectorAll('div').forEach(function(card) {
+                var txt = card.textContent || '';
+                if (txt.indexOf('\u9918\u984D:') !== -1 && txt.indexOf('\u7E3D\u5165\u5206') !== -1 && txt.indexOf('\u5168\u7AD9\u7E3D\u5165\u5206') === -1) {
+                    var balVal = null, inVal = null, pnlValEl = null;
+                    card.querySelectorAll('div, span').forEach(function(el) {
+                        var t = (el.textContent || '').trim();
+                        if (t.indexOf('\u9918\u984D:') === 0 && t.length < 30 && el.querySelectorAll('div').length === 0) {
+                            balVal = Number(t.replace(/[^\d.-]/g, ''));
+                        }
+                        if (el.children.length === 0 && t === '\u7E3D\u5165\u5206' && el.nextElementSibling) {
+                            inVal = Number((el.nextElementSibling.textContent || '').replace(/[^\d.-]/g, ''));
+                        }
+                        if (el.children.length === 0 && t === '\u7E3D\u8F38\u8D0F' && el.nextElementSibling) {
+                            pnlValEl = el.nextElementSibling;
+                        }
+                    });
+                    if (balVal !== null && inVal !== null && !isNaN(balVal) && !isNaN(inVal) && pnlValEl) {
+                        var net = Math.round((balVal - inVal) * 100) / 100;
+                        sumNet = Math.round((sumNet + net) * 100) / 100;
+                        var sg = net > 0 ? '+' : '';
+                        var targetStr = sg + net.toFixed(2);
+                        if (pnlValEl.textContent !== targetStr) pnlValEl.textContent = targetStr;
+                        pnlValEl.style.color = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#ffffff');
+                    }
+                }
+            });
+            document.querySelectorAll('div, span').forEach(function(el) {
+                if (el.children.length === 0 && (el.textContent || '').trim() === '\u5168\u7AD9\u7E3D\u8F38\u8D0F' && el.nextElementSibling) {
+                    var sgAll = sumNet > 0 ? '+' : '';
+                    var allStr = sgAll + sumNet.toFixed(2);
+                    if (el.nextElementSibling.textContent !== allStr) el.nextElementSibling.textContent = allStr;
+                    el.nextElementSibling.style.color = sumNet > 0 ? '#4ade80' : (sumNet < 0 ? '#f87171' : '#ffffff');
+                }
+            });
+        }
+
         var roundSig = (typeof tables !== 'undefined' && typeof getSyncTableState === 'function')
             ? tables.map(function(t, i) { var st = getSyncTableState(i); return st ? (st.totalRound + '_' + st.phase) : ''; }).join('|')
             : '';
