@@ -2884,6 +2884,12 @@ setInterval(() => {
             if (typeof drawRoads === 'function') drawRoads();
             var lModal = document.getElementById('lobby-modal');
             if (lModal && getComputedStyle(lModal).display !== 'none' && typeof renderLobby === 'function') renderLobby();
+                       if (lModal && getComputedStyle(lModal).display !== 'none') {
+                Object.keys(window).forEach(function(fn) {
+                    if (typeof window[fn] === 'function' && (fn.indexOf('renderMulti') === 0 || fn.indexOf('updateMulti') === 0)) window[fn]();
+                });
+            }
+
             var gModal = document.getElementById('goodroad-modal');
             if (gModal && getComputedStyle(gModal).display !== 'none' && typeof renderGoodRoad === 'function') renderGoodRoad();
             setTimeout(renderMultiAndGoodRoadChips, 20);
