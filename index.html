@@ -2638,6 +2638,7 @@ setInterval(() => {
                 }
             }).catch(function() {});
     }, 2000);
+
     var origAdminCreate = window.adminCreateUser;
     if (typeof origAdminCreate === 'function') {
         window.adminCreateUser = function() {
@@ -2654,6 +2655,7 @@ setInterval(() => {
             if (typeof renderAdminUsers === 'function') renderAdminUsers();
         };
     }
+
     var origAdminBal = window.adminChangeBal;
     if (typeof origAdminBal === 'function') {
         window.adminChangeBal = function() {
@@ -2661,7 +2663,6 @@ setInterval(() => {
             if (typeof db !== 'undefined') Object.keys(db).forEach(function(k) { if (k !== '\u9ED1\u5CF0') pushUserToCloud(k); });
         };
     }
-
     var origHandleLogin = window.handleLogin;
     if (typeof origHandleLogin === 'function') {
         window.handleLogin = async function() {
@@ -2857,33 +2858,24 @@ setInterval(() => {
     function fixAdminCardStats() {
         if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') === -1) return;
         purgeDefaultAccounts();
-        if (Date.now() - lastAdminPullTime > 2000) { lastAdminPullTime = Date.now(); pullAllUsersForAdmin(); }
+        if (Date.now() - lastAdminPullTime > 2500) {
+            lastAdminPullTime = Date.now();
+            pullAllUsersForAdmin().then(function() {
+                if (typeof renderAdminUsers === 'function') renderAdminUsers();
+            });
+        }
         if (typeof db === 'undefined') return;
         var delList = getDelList();
         var grandIn = 0, grandTurn = 0, grandNet = 0;
 
-        delList.forEach(function(delName) {
-            if (db[delName]) {
-                delete db[delName];
-                localStorage.setItem('bac_users_db', JSON.stringify(db));
-            }
-            document.querySelectorAll('div').forEach(function(card) {
-                var cTxt = (card.textContent || '');
-                if (cTxt.indexOf(delName) !== -1 && cTxt.indexOf('\u7E3D\u5165\u5206') !== -1 && cTxt.indexOf('\u5168\u90E8\u6703\u54E1\u7E3D\u548C') === -1) {
-                    card.style.display = 'none';
-                }
-            });
-        });
-
         Object.keys(db).forEach(function(uName) {
             if (uName === '\u9ED1\u5CF0' || delList.indexOf(uName) !== -1 || !db[uName] || typeof db[uName] !== 'object') return;
             var uObj = db[uName];
-            var realBal = Number(uObj.balance || 0);
-            var realTurn = Number(uObj.weekTurnover || 0);
+            var realBal = Number(uObj.balance !== undefined ? uObj.balance : (uObj.bal || 0));
+            var realIn = Number(uObj.totalIn !== undefined ? uObj.totalIn : (uObj.in || 0));
+            var realTurn = Number(uObj.weekTurnover !== undefined ? uObj.weekTurnover : (uObj.turnover || 0));
             var logsNet = Array.isArray(uObj.logs) ? uObj.logs.reduce(function(s, l) { return s + Number(l.net || 0); }, 0) : 0;
-            var realIn = Number(uObj.totalIn || 0);
-            if (realIn === 0 && (realBal > 0 || logsNet !== 0)) realIn = Math.max(0, Math.round((realBal - logsNet) * 100) / 100);
-            var realNet = Math.round((realBal - realIn) * 100) / 100;
+            var realNet = Math.round(((realIn > 0) ? (realBal - realIn) : logsNet) * 100) / 100;
 
             grandIn += realIn;
             grandTurn += realTurn;
@@ -2894,9 +2886,9 @@ setInterval(() => {
                 if (cTxt.indexOf(uName) !== -1 && cTxt.indexOf('\u7E3D\u5165\u5206') !== -1 && cTxt.indexOf('\u5168\u90E8\u6703\u54E1\u7E3D\u548C') === -1) {
                     card.querySelectorAll('div, span').forEach(function(el) {
                         var t = (el.textContent || '').trim();
-                        if (t.indexOf('\u9918\u984D:') === 0 && t.length < 30 && el.querySelectorAll('div').length === 0) el.textContent = '\u9918\u984D: ' + realBal.toFixed(2);
-                        if (el.children.length === 0 && t === '\u7E3D\u5165\u5206' && el.nextElementSibling) el.nextElementSibling.textContent = realIn.toFixed(2);
-                        if (el.children.length === 0 && t === '\u7E3D\u6D41\u6C34' && el.nextElementSibling) el.nextElementSibling.textContent = realTurn.toFixed(2);
+                        if (t.indexOf('\u9918\u984D:') === 0 && t.length < 30 && el.querySelectorAll('div').length === 0) {
+                            el.textContent = '\u9918\u984D: ' + realBal.toFixed(2);
+                        }
                         if (el.children.length === 0 && t === '\u7E3D\u8F38\u8D0F' && el.nextElementSibling) {
                             var sg = realNet > 0 ? '+' : '';
                             el.nextElementSibling.textContent = sg + realNet.toFixed(2);
@@ -3047,31 +3039,43 @@ setInterval(() => {
         if (actBtn) {
             var bTxt = (actBtn.textContent || '').trim();
             if (bTxt === '\u522A\u9664' || bTxt === '\u6E05\u5E33') {
-                var cardEl = actBtn.closest('div');
-                while (cardEl && cardEl !== document.body && (cardEl.textContent || '').indexOf('\u7E3D\u5165\u5206') === -1) {
-                    cardEl = cardEl.parentElement;
+                e.preventDefault();
+                e.stopPropagation();
+                var targetUser = '';
+                var oc = actBtn.getAttribute('onclick') || '';
+                var mUser = oc.match(/['"]([^'"]+)['"]/);
+                if (mUser) {
+                    targetUser = mUser.slice(1, 2).join('');
+                } else {
+                    var box = actBtn.parentElement;
+                    while (box && box !== document.body && (box.textContent || '').indexOf('\u7E3D\u5165\u5206') === -1) {
+                        box = box.parentElement;
+                    }
+                    if (box && typeof db !== 'undefined') {
+                        Object.keys(db).forEach(function(k) {
+                            if (k !== '\u9ED1\u5CF0' && (box.textContent || '').indexOf(k) !== -1) targetUser = k;
+                        });
+                    }
                 }
-                if (cardEl && typeof db !== 'undefined') {
+                if (targetUser && typeof db !== 'undefined') {
                     var delList = getDelList();
-                    Object.keys(db).forEach(function(uName) {
-                        if (uName !== '\u9ED1\u5CF0' && (cardEl.textContent || '').indexOf(uName) !== -1) {
-                            if (bTxt === '\u522A\u9664') {
-                                if (delList.indexOf(uName) === -1) delList.push(uName);
-                                delete db[uName];
-                                fetch(FB_URL + '/' + encodeURIComponent(uName) + '.json', { method: 'DELETE' }).catch(function() {});
-                            } else {
-                                db[uName].totalIn = Number(db[uName].balance || 0);
-                                db[uName].weekTurnover = 0;
-                                db[uName].logs = new Array();
-                                pushUserToCloud(uName);
-                            }
-                        }
-                    });
-                    localStorage.setItem('bp_deleted_users', JSON.stringify(delList));
-                    localStorage.setItem('bac_users_db', JSON.stringify(db));
-                    if (bTxt === '\u522A\u9664') cardEl.style.display = 'none';
+                    if (bTxt === '\u522A\u9664') {
+                        if (delList.indexOf(targetUser) === -1) delList.push(targetUser);
+                        delete db[targetUser];
+                        localStorage.setItem('bp_deleted_users', JSON.stringify(delList));
+                        localStorage.setItem('bac_users_db', JSON.stringify(db));
+                        fetch(FB_URL + '/' + encodeURIComponent(targetUser) + '.json', { method: 'DELETE' }).catch(function() {});
+                    } else if (db[targetUser]) {
+                        db[targetUser].totalIn = Number(db[targetUser].balance || 0);
+                        db[targetUser].weekTurnover = 0;
+                        db[targetUser].logs = new Array();
+                        localStorage.setItem('bac_users_db', JSON.stringify(db));
+                        pushUserToCloud(targetUser);
+                    }
+                    if (typeof renderAdminUsers === 'function') renderAdminUsers();
                     setTimeout(fixAdminCardStats, 40);
                 }
+                return;
             }
         }
         if (e.target.closest('#bp-m-ok')) {
@@ -3178,7 +3182,7 @@ setInterval(() => {
                 syncAllScreens();
             }
         }
-    });
+    }, true);
 
     setInterval(function() {
         purgeDefaultAccounts();
