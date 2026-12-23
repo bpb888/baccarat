@@ -2899,6 +2899,22 @@ setInterval(() => {
                 renderMultiAndGoodRoadChips();
             }, 30);
         }
+               if (!window.__bpHookedSelect && typeof window.selectTable === 'function') {
+            window.__bpHookedSelect = true;
+            var origSelectTable = window.selectTable;
+            window.selectTable = function(idx) {
+                var res = origSelectTable.apply(this, arguments);
+                if (typeof syncAllTablesHistory === 'function') syncAllTablesHistory();
+                if (typeof updateUI === 'function') updateUI();
+                if (typeof renderAllRoads === 'function') renderAllRoads();
+                setTimeout(function() {
+                    if (typeof updateUI === 'function') updateUI();
+                    if (typeof renderAllRoads === 'function') renderAllRoads();
+                }, 10);
+                return res;
+            };
+        }
+    
         if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') !== -1) {
             var sumNet = 0;
             var seenCards = new Array();
