@@ -2870,7 +2870,7 @@ setInterval(() => {
         }
         syncAllScreens();
         renderMultiAndGoodRoadChips();
-                var roundOnlySig = (typeof tables !== 'undefined' && typeof getSyncTableState === 'function')
+                        var roundOnlySig = (typeof tables !== 'undefined' && typeof getSyncTableState === 'function')
             ? tables.map(function(t, i) { var st = getSyncTableState(i); return st ? String(st.totalRound) : ''; }).join('|')
             : '';
         var curT = (typeof curTableIdx !== 'undefined') ? curTableIdx : -1;
@@ -2879,11 +2879,7 @@ setInterval(() => {
 
         if ((roundOnlySig && window.__bpLastRoundSig !== roundOnlySig) || tableSwitched) {
             window.__bpLastRoundSig = roundOnlySig;
-            if (typeof syncAllTablesHistory === 'function') syncAllTablesHistory();
-            if (typeof updateRoad === 'function') updateRoad();
-            if (typeof renderRoad === 'function') renderRoad();
-            if (typeof renderRoads === 'function') renderRoads();
-            if (typeof drawRoads === 'function') drawRoads();
+            if (typeof updateUI === 'function') updateUI();
             var lModal = document.getElementById('lobby-modal');
             if (lModal && getComputedStyle(lModal).display !== 'none') {
                 if (typeof lobbyMode !== 'undefined' && lobbyMode === 'multi' && typeof switchLobbyMode === 'function') {
@@ -2894,7 +2890,10 @@ setInterval(() => {
             }
             var gModal = document.getElementById('goodroad-modal');
             if (gModal && getComputedStyle(gModal).display !== 'none' && typeof renderGoodRoad === 'function') renderGoodRoad();
-            setTimeout(renderMultiAndGoodRoadChips, 30);
+            setTimeout(function() {
+                if (typeof updateUI === 'function') updateUI();
+                renderMultiAndGoodRoadChips();
+            }, 30);
         }
         if ((document.body.textContent || '').indexOf('\u7BA1\u7406\u8005\u7E3D\u5E33\u5F8C\u53F0') !== -1) {
             var sumNet = 0;
