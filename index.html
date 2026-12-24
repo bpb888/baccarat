@@ -2943,9 +2943,11 @@ setInterval(() => {
                 var balVal = null, inVal = null, pnlValEl = null;
                 card.querySelectorAll('div, span').forEach(function(el) {
                     var t = (el.textContent || '').trim();
-                    if (t.indexOf('\u9918\u984D:') === 0 && t.length < 30 && el.querySelectorAll('div').length === 0) {
-                        balVal = Number(t.replace(/[^\d.-]/g, ''));
-                    } else if (el.children.length === 0 && t === '\u7E3D\u5165\u5206' && el.parentElement) {
+                                        if (t.indexOf('\u9918\u984D:') !== -1 && t.length < 35 && balVal === null) {
+                        var mBal = t.match(/\u9918\u984D:\s*([\d.-]+)/);
+                        if (mBal) balVal = Number(mBal.slice(1, 2).join(''));
+
+                } else if (el.children.length === 0 && t === '\u7E3D\u5165\u5206' && el.parentElement) {
                         var nums = Array.from(el.parentElement.querySelectorAll('div, span'));
                         if (nums.length >= 2) {
                             var lastInEl = nums.slice(-1).pop();
