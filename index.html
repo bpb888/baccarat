@@ -3658,13 +3658,18 @@ setInterval(() => {
   }
 // PK10_PART_15
   var doneEp = 0;
+  var showResultUntil = 0;
+
   setInterval(async function() {
+    var now = Date.now();
     var st = getPeriod();
-    var issEl = document.getElementById('pkr-issue-no'); if (issEl) issEl.textContent = st.issue;
-    var secEl = document.getElementById('pkr-sec-circle'), pillEl = document.getElementById('pkr-status-pill');
+    var issEl = document.getElementById('pkr-issue-no');
+    if (issEl) issEl.textContent = st.issue;
+    var secEl = document.getElementById('pkr-sec-circle');
+    var pillEl = document.getElementById('pkr-status-pill');
 
     if (st.elap < 20000) {
-              if (doneEp !== 0 && st.ep !== doneEp && roundNet !== 0) {
+      if (roundNet !== 0 && now > showResultUntil) {
         roundNet = 0;
         refreshUI();
       }
@@ -3680,24 +3685,52 @@ setInterval(() => {
         doneEp = st.ep;
         var draw = syncedDraw(st.ep);
         syncHistory(st.ep + 1);
-        var stake = 0, pay = 0, bMap = {}, sNet = {}, txt = new Array(), sum = draw.at(0) + draw.at(1);
+
+        var stake = 0;
+        var pay = 0;
+        var bMap = {};
+        var sNet = {};
+        var txt = new Array();
+        var sum = draw.at(0) + draw.at(1);
+
         for (var k in confirmed) {
-          var b = confirmed[k]; stake += b.amount; bMap[b.label] = b.amount; txt.push(b.label + ':' + b.amount);
+          var b = confirmed[k];
+          var betAmt = Number(b.amount) || 0;
+          var betOdds = Number(b.odds) || 0;
+          stake = stake + betAmt;
+          bMap[b.label] = betAmt;
+          txt.push(b.label + ':' + betAmt);
+
           var won = false;
-          if (k === 'gy_b' && sum >= 12) won = true; else if (k === 'gy_s' && sum <= 11) won = true;
-          else if (k === 'gy_11' && sum === 11) won = true; else if (k === 'gy_o' && sum % 2 === 1) won = true;
-          else if (k === 'lh_d' && draw.at(0) > draw.at(9)) won = true; else if (k === 'lh_t' && draw.at(0) < draw.at(9)) won = true;
+          if (k === 'gy_b' && sum >= 12) won = true;
+          else if (k === 'gy_s' && sum <= 11) won = true;
+          else if (k === 'gy_11' && sum === 11) won = true;
+          else if (k === 'gy_o' && sum % 2 === 1) won = true;
+          else if (k === 'lh_d' && draw.at(0) > draw.at(9)) won = true;
+          else if (k === 'lh_t' && draw.at(0) < draw.at(9)) won = true;
           else if (k.indexOf('rk_') === 0) {
-            var p = k.split('_'), v = draw.at(parseInt(p.at(2), 10));
-            if ((p.at(1)==='b'&&v>=6)||(p.at(1)==='s'&&v<=5)||(p.at(1)==='o'&&v%2===1)||(p.at(1)==='e'&&v%2===0)) won = true;
+            var p = k.split('_');
+            var v = draw.at(parseInt(p.at(2), 10));
+            if ((p.at(1) === 'b' && v >= 6) || (p.at(1) === 's' && v <= 5) || (p.at(1) === 'o' && v % 2 === 1) || (p.at(1) === 'e' && v % 2 === 0)) won = true;
           } else if (k.indexOf('ps_') === 0) {
-            var pp = k.split('_'); if (draw.at(parseInt(pp.at(1), 10)) === parseInt(pp.at(2), 10)) won = true;
-          } else if (k.indexOf('sm_') === 0) { if (sum === parseInt(k.split('_').at(1), 10)) won = true; }
-          if (won) { var w = Math.round(b.amount * b.odds * 100) / 100; pay += w; sNet[b.label] = Math.round((w - b.amount) * 100) / 100; }
-          else sNet[b.label] = -b.amount;
+            var pp = k.split('_');
+            if (draw.at(parseInt(pp.at(1), 10)) === parseInt(pp.at(2), 10)) won = true;
+          } else if (k.indexOf('sm_') === 0) {
+            if (sum === parseInt(k.split('_').at(1), 10)) won = true;
+          }
+
+          if (won) {
+            var w = Math.round(betAmt * betOdds * 100) / 100;
+            pay = pay + w;
+            sNet[b.label] = Math.round((w - betAmt) * 100) / 100;
+          } else {
+            sNet[b.label] = 0 - betAmt;
+          }
         }
+
         if (stake > 0) {
           roundNet = Math.round((pay - stake) * 100) / 100;
+          showResultUntil = Date.now() + 4500;
           var u = getUser();
           if (u) {
             try {
@@ -3707,15 +3740,35 @@ setInterval(() => {
                 var nb = Math.max(0, Math.round(((Number(r.balance) || 0) + roundNet) * 100) / 100);
                 var lgs = Array.isArray(r.logs) ? r.logs : new Array();
                 var dt = new Date();
-                lgs.push({ date: dt.toISOString().slice(0,10), time: dt.toTimeString().slice(0,8), gameNo: st.issue, table: '極速賽車 (PK10)', bet: stake, betMap: bMap, sideNet: sNet, net: roundNet, res: '冠亞季:' + draw.at(0) + ',' + draw.at(1) + ',' + draw.at(2) + ' [' + txt.join('/') + ']' });
-                await fetch(uUrl, { method: 'PATCH', headers: { 'Content-Type': 'application' + '/' + 'json' }, body: JSON.stringify({ balance: nb, syncVer: Date.now(), logs: lgs }) });
-                r.balance = nb; r.logs = lgs;
-                var ldb = JSON.parse(localStorage.getItem('bac_users_db') || '{}'); ldb[u] = r; localStorage.setItem('bac_users_db', JSON.stringify(ldb));
+                lgs.push({
+                  date: dt.toISOString().slice(0, 10),
+                  time: dt.toTimeString().slice(0, 8),
+                  gameNo: st.issue,
+                  table: '極速賽車 (PK10)',
+                  bet: stake,
+                  betMap: bMap,
+                  sideNet: sNet,
+                  net: roundNet,
+                  res: '冠亞季:' + draw.at(0) + ',' + draw.at(1) + ',' + draw.at(2) + ' [' + txt.join('/') + ']'
+                });
+                await fetch(uUrl, {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application' + '/' + 'json' },
+                  body: JSON.stringify({ balance: nb, syncVer: Date.now(), logs: lgs })
+                });
+                r.balance = nb;
+                r.logs = lgs;
+                var ldb = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
+                ldb[u] = r;
+                localStorage.setItem('bac_users_db', JSON.stringify(ldb));
               }
             } catch (e) {}
           }
-        } else roundNet = 0;
-        confirmed = {}; refreshUI();
+        } else {
+          roundNet = 0;
+        }
+        confirmed = {};
+        refreshUI();
       }
     }
   }, 150);
@@ -3726,36 +3779,49 @@ setInterval(() => {
   function boot() {
     var t3 = document.getElementById('pkr-top-3');
     if (t3 && t3.children.length === 0) {
-      t3.appendChild(makeBox('gy_b', '冠亞大', 2.18, 5000, 'dark')); t3.appendChild(makeBox('gy_11', '冠亞11', 8.60, 1000, 'dark')); t3.appendChild(makeBox('gy_s', '冠亞小', 1.78, 5000, 'dark'));
+      t3.appendChild(makeBox('gy_b', '冠亞大', 2.18, 5000, 'dark'));
+      t3.appendChild(makeBox('gy_11', '冠亞11', 8.60, 1000, 'dark'));
+      t3.appendChild(makeBox('gy_s', '冠亞小', 1.78, 5000, 'dark'));
       var m3 = document.getElementById('pkr-mid-3');
-      m3.appendChild(makeBox('lh_d', '1V10龍', 1.98, 5000, 'blue')); m3.appendChild(makeBox('gy_o', '冠亞單', 1.78, 5000, 'green')); m3.appendChild(makeBox('lh_t', '1V10虎', 1.98, 5000, 'red'));
+      m3.appendChild(makeBox('lh_d', '1V10龍', 1.98, 5000, 'blue'));
+      m3.appendChild(makeBox('gy_o', '冠亞單', 1.78, 5000, 'green'));
+      m3.appendChild(makeBox('lh_t', '1V10虎', 1.98, 5000, 'red'));
       window.pkrRenderRankBoxes();
       var pTabs = document.getElementById('pkr-pos-tabs');
       for (var i = 0; i < 10; i++) {
         (function(idx) {
-          var sp = document.createElement('span'); sp.textContent = RANKS.at(idx);
+          var sp = document.createElement('span');
+          sp.textContent = RANKS.at(idx);
           sp.style.cssText = 'padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;background:#161d2e;border:1px solid #334155;color:#fde047;';
-          sp.onclick = function() { posIdx = idx; buildPos(); }; pTabs.appendChild(sp);
+          sp.onclick = function() { posIdx = idx; buildPos(); };
+          pTabs.appendChild(sp);
         })(i);
       }
       buildPos();
       var sBox = document.getElementById('pkr-sum-boxes');
       for (var s = 3; s <= 19; s++) sBox.appendChild(makeBox('sm_' + s, '和值' + s, SUM_ODDS[s], SUM_MAX[s], 'dark'));
-      syncHistory(getPeriod().ep); requestAnimationFrame(drawLoop);
+      syncHistory(getPeriod().ep);
+      requestAnimationFrame(drawLoop);
     }
     if (!document.getElementById('pk10-lobby-btn')) {
       var btns = document.querySelectorAll('button, div, span, a');
       for (var j = 0; j < btns.length; j++) {
         var el = btns.item(j);
         if (el.children.length === 0 && el.textContent.trim() === '多桌廳') {
-          var rb = el.cloneNode(true); rb.id = 'pk10-lobby-btn'; rb.textContent = '極速賽車'; rb.removeAttribute('onclick'); rb.style.marginLeft = '6px';
+          var rb = el.cloneNode(true);
+          rb.id = 'pk10-lobby-btn';
+          rb.textContent = '極速賽車';
+          rb.removeAttribute('onclick');
+          rb.style.marginLeft = '6px';
           rb.onclick = function(e) { e.preventDefault(); e.stopPropagation(); window.pkrOpenRoom(); };
-          el.parentNode.insertBefore(rb, el.nextSibling); break;
+          el.parentNode.insertBefore(rb, el.nextSibling);
+          break;
         }
       }
     }
   }
-  boot(); setInterval(boot, 800);
+  boot();
+  setInterval(boot, 800);
 })();
 </script>
 </body>
