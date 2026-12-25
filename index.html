@@ -2999,7 +2999,7 @@ setInterval(() => {
   color: #f3f4f6;
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   overflow-y: auto;
-  padding-bottom: 24px;
+  padding-bottom: 28px;
 }
 .pkr-header {
   display: flex;
@@ -3071,7 +3071,8 @@ setInterval(() => {
   color: #fde047;
   background: rgba(161, 98, 7, 0.35);
 }
-
+</style>
+<style>
 .pkr-last-strip {
   display: flex;
   align-items: center;
@@ -3185,7 +3186,8 @@ setInterval(() => {
   color: #fde047;
   background: rgba(234, 179, 8, 0.16);
 }
-
+</style>
+<style>
 .pkr-bet-area { padding: 0 10px; }
 .pkr-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
 .pkr-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
@@ -3221,7 +3223,7 @@ setInterval(() => {
 }
 .pkr-pending-wrap {
   position: absolute;
-  top: -14px;
+  top: -15px;
   right: -4px;
   display: flex;
   flex-direction: column;
@@ -3230,12 +3232,12 @@ setInterval(() => {
 }
 .pkr-pending-actions {
   display: flex;
-  gap: 4px;
+  gap: 5px;
   margin-bottom: 2px;
 }
 .pkr-act-ok {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
   border-radius: 50%;
   background: #16a34a;
   color: #fff;
@@ -3248,8 +3250,8 @@ setInterval(() => {
   box-shadow: 0 2px 6px rgba(0,0,0,0.85);
 }
 .pkr-act-no {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
   border-radius: 50%;
   background: #dc2626;
   color: #fff;
@@ -3364,7 +3366,6 @@ setInterval(() => {
   white-space: nowrap;
 }
 </style>
-
 <div id="pkr-toast" class="pkr-toast"></div>
 
 <div id="pk10-room-overlay">
@@ -3401,7 +3402,6 @@ setInterval(() => {
       <button class="pkr-mode-btn" onclick="pkrSwitchMode('sum', this)">冠亞和</button>
     </div>
   </div>
-
   <div class="pkr-bet-area">
     <div id="pkr-view-two">
       <div class="pkr-grid-3" id="pkr-top-3"></div>
@@ -3459,7 +3459,6 @@ setInterval(() => {
     <div class="pkr-road-grid" id="pkr-road-grid"></div>
   </div>
 </div>
-
 <div id="pkr-history-modal" class="pkr-modal">
   <div class="pkr-modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(234,179,8,0.3);padding-bottom:8px;margin-bottom:10px;">
@@ -3522,7 +3521,6 @@ setInterval(() => {
     <div id="pkr-rep-list" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
   </div>
 </div>
-
 <script>
 (function() {
   var FB_ROOT = 'https:' + '//' + 'my-boss-d0c42-default-rtdb' + '.' + 'firebaseio.com' + '/bac/users';
@@ -3546,15 +3544,43 @@ setInterval(() => {
   var curChip = 100;
   var confirmedBets = {};
   var pendingBet = null;
-  var curIssue = Number(new Date().toISOString().slice(2, 10).replace(/-/g, '') + '001');
-  var timerSec = 20;
   var racingNow = false;
   var posRankIdx = 0;
   var roundWinLoss = 0;
-  var lastDraw = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
   var drawHistoryList = new Array();
   var roadHistory = new Array();
   var brandLogoImg = null;
+  var raceCars = new Array();
+  var roadDashOffset = 0;
+
+  for (var i = 1; i <= 10; i++) {
+    raceCars.push({ num: i, color: CAR_PALETTE[i], x: 24, lane: i - 1 });
+  }
+
+  function syncedDrawByEpoch(epochNum) {
+    var arr = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+    var seed = (epochNum * 9301 + 49297) % 233280;
+    for (var i = arr.length - 1; i > 0; i--) {
+      seed = (seed * 9301 + 49297) % 233280;
+      var rnd = seed / 233280;
+      var j = Math.floor(rnd * (i + 1));
+      var tmp = arr.at(i);
+      arr.splice(i, 1, arr.at(j));
+      arr.splice(j, 1, tmp);
+    }
+    return arr;
+  }
+
+  function getGlobalPeriodInfo() {
+    var now = Date.now();
+    var cycleMs = 25000;
+    var epoch = Math.floor(now / cycleMs);
+    var elapsed = now % cycleMs;
+    var d = new Date(now + 8 * 3600 * 1000);
+    var dayStr = d.toISOString().slice(2, 10).replace(/-/g, '');
+    var seq = String((epoch % 3456) + 1).padStart(4, '0');
+    return { issue: dayStr + seq, epoch: epoch, elapsed: elapsed };
+  }
 
   function showPkrToast(txt) {
     var el = document.getElementById('pkr-toast');
@@ -3563,16 +3589,6 @@ setInterval(() => {
     el.style.display = 'block';
     clearTimeout(el._tm);
     el._tm = setTimeout(function() { el.style.display = 'none'; }, 2400);
-  }
-
-  function loadBlackPeakLogo() {
-    var imgs = document.querySelectorAll('img');
-    for (var i = 0; i < imgs.length; i++) {
-      if (imgs[i].src && imgs[i].naturalWidth > 20) {
-        brandLogoImg = imgs[i];
-        break;
-      }
-    }
   }
 
   function getMemberName() {
@@ -3603,38 +3619,22 @@ setInterval(() => {
     } catch (e) {}
     return 0;
   }
-
-  var raceCars = new Array();
-  var roadDashOffset = 0;
-  var raceRatio = 0;
-  var finishOrder = new Array();
-
-  function setupCars() {
-    raceCars = new Array();
-    for (var i = 1; i <= 10; i++) {
-      raceCars.push({ num: i, color: CAR_PALETTE[i], x: 24, lane: i - 1 });
-    }
-  }
-
   function drawF1Car(ctx, x, y, w, h, color, num, isRun) {
     if (isRun && Math.random() > 0.3) {
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.9)';
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.92)';
       ctx.beginPath();
       ctx.moveTo(x - 2, y + h * 0.3);
       ctx.lineTo(x - (10 + Math.random() * 14), y + h * 0.5);
       ctx.lineTo(x - 2, y + h * 0.7);
       ctx.fill();
     }
-    // 尾翼
-    ctx.fillStyle = '#111827';
+    ctx.fillStyle = '#0f172a';
     ctx.fillRect(x, y + 1, 5, h - 2);
-    // 四顆輪胎
-    ctx.fillStyle = '#030712';
+    ctx.fillStyle = '#020617';
     ctx.fillRect(x + 7, y - 1.5, 9, 3);
     ctx.fillRect(x + 7, y + h - 1.5, 9, 3);
     ctx.fillRect(x + w - 16, y - 1.5, 9, 3);
     ctx.fillRect(x + w - 16, y + h - 1.5, 9, 3);
-    // 流線車身
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.moveTo(x + 4, y + 2);
@@ -3644,7 +3644,6 @@ setInterval(() => {
     ctx.lineTo(x + 4, y + h - 2);
     ctx.closePath();
     ctx.fill();
-    // 駕駛艙與號碼
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillRect(x + 12, y + 3, 16, h - 6);
     ctx.fillStyle = '#fff';
@@ -3656,7 +3655,6 @@ setInterval(() => {
     var cvs = document.getElementById('pkrCanvas');
     if (!cvs) return;
     var ctx = cvs.getContext('2d');
-    setupCars();
 
     function renderFrame() {
       if (isRoomOpen) {
@@ -3668,11 +3666,19 @@ setInterval(() => {
         ctx.clearRect(0, 0, w, h);
         var grad = ctx.createLinearGradient(0, 0, 0, h);
         grad.addColorStop(0, '#090d18');
-        grad.addColorStop(1, '#131b2e');
+        grad.addColorStop(1, '#141c30');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        if (!brandLogoImg) loadBlackPeakLogo();
+        if (!brandLogoImg) {
+          var imgs = document.querySelectorAll('img');
+          for (var i = 0; i < imgs.length; i++) {
+            if (imgs.item(i).src && imgs.item(i).naturalWidth > 20) {
+              brandLogoImg = imgs.item(i);
+              break;
+            }
+          }
+        }
         if (brandLogoImg) {
           ctx.save();
           ctx.globalAlpha = 0.16;
@@ -3684,11 +3690,10 @@ setInterval(() => {
         var trackH = h - topOffset;
         var laneH = trackH / 10;
 
-        // 跑道虛線
-        ctx.strokeStyle = 'rgba(234, 179, 8, 0.18)';
+        ctx.strokeStyle = 'rgba(234, 179, 8, 0.2)';
         ctx.lineWidth = 1;
-        for (var i = 1; i < 10; i++) {
-          var ly = topOffset + i * laneH;
+        for (var l = 1; l < 10; l++) {
+          var ly = topOffset + l * laneH;
           ctx.beginPath();
           ctx.setLineDash(new Array(16, 14));
           ctx.lineDashOffset = -roadDashOffset;
@@ -3698,8 +3703,7 @@ setInterval(() => {
         }
         ctx.setLineDash(new Array());
 
-        // 黑白格終點線 (起跑線與衝線階段皆清晰顯示)
-        var finishX = racingNow ? (w - 36) : 78;
+        var finishX = racingNow ? (w - 38) : 78;
         var sq = 6;
         for (var r = 0; r < trackH / sq; r++) {
           for (var c = 0; c < 3; c++) {
@@ -3721,7 +3725,6 @@ setInterval(() => {
     }
     requestAnimationFrame(renderFrame);
   }
-
   function updateAllNumbers() {
     var u = getMemberName();
     var nameEl = document.getElementById('pkr-user-name');
@@ -3856,6 +3859,45 @@ setInterval(() => {
     };
     return div;
   }
+  function syncRenderHistoryAndRoad(latestEpoch) {
+    drawHistoryList = new Array();
+    roadHistory = new Array();
+    var d = new Date(Date.now() + 8 * 3600 * 1000);
+    var dayStr = d.toISOString().slice(2, 10).replace(/-/g, '');
+
+    for (var k = 24; k >= 1; k--) {
+      var ep = latestEpoch - k;
+      var seq = String((ep % 3456) + 1).padStart(4, '0');
+      var iss = dayStr + seq;
+      var res = syncedDrawByEpoch(ep);
+      drawHistoryList.push({ issue: iss, res: res });
+      var sum = res.at(0) + res.at(1);
+      roadHistory.push(sum >= 12 ? '大' : '小');
+    }
+
+    var lastItem = drawHistoryList.at(drawHistoryList.length - 1);
+    if (lastItem) {
+      var wrap = document.getElementById('pkr-last-balls');
+      if (wrap) {
+        wrap.innerHTML = lastItem.res.map(function(n) {
+          return '<span class="pkr-ball pkb-' + n + '">' + n + '</span>';
+        }).join('');
+      }
+    }
+
+    var rGrid = document.getElementById('pkr-road-grid');
+    if (rGrid) {
+      var bCnt = 0;
+      var sCnt = 0;
+      rGrid.innerHTML = roadHistory.map(function(t) {
+        if (t === '大') bCnt++; else sCnt++;
+        var bg = t === '大' ? '#dc2626' : '#2563eb';
+        return '<div class="pkr-bead" style="background:' + bg + ';">' + t + '</div>';
+      }).join('');
+      var stEl = document.getElementById('pkr-road-stat');
+      if (stEl) stEl.textContent = '大 ' + bCnt + ' 小 ' + sCnt;
+    }
+  }
 
   window.pkrOpenHistory = function() {
     var box = document.getElementById('pkr-hist-list');
@@ -3938,7 +3980,7 @@ setInterval(() => {
     document.getElementById('pkr-report-modal').style.display = 'block';
   };
 
-  async function syncResultToFirebase(netVal, stakeVal, betMapObj, sideNetObj, resDesc) {
+  async function syncResultToFirebase(issueStr, netVal, stakeVal, betMapObj, sideNetObj, resDesc) {
     var u = getMemberName();
     if (!u) return;
     try {
@@ -3955,7 +3997,7 @@ setInterval(() => {
       logs.push({
         date: now.toISOString().slice(0, 10),
         time: now.toTimeString().slice(0, 8),
-        gameNo: String(curIssue),
+        gameNo: String(issueStr),
         table: '極速賽車 (PK10)',
         bet: stakeVal,
         betMap: betMapObj,
@@ -4002,91 +4044,7 @@ setInterval(() => {
       }
     } catch (e) {}
   }, 2000);
-
-  function shuffleCars() {
-    var arr = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-    for (var i = arr.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = arr.at(i);
-      arr.splice(i, 1, arr.at(j));
-      arr.splice(j, 1, tmp);
-    }
-    return arr;
-  }
-
-  function renderTopBalls(issueNo, res) {
-    drawHistoryList.push({ issue: issueNo, res: res });
-    if (drawHistoryList.length > 50) drawHistoryList.shift();
-
-    var wrap = document.getElementById('pkr-last-balls');
-    if (wrap) {
-      wrap.innerHTML = res.map(function(n) {
-        return '<span class="pkr-ball pkb-' + n + '">' + n + '</span>';
-      }).join('');
-    }
-    var sum = res.at(0) + res.at(1);
-    roadHistory.push(sum >= 12 ? '大' : '小');
-    if (roadHistory.length > 36) roadHistory.shift();
-    var rGrid = document.getElementById('pkr-road-grid');
-    if (rGrid) {
-      var bigCnt = 0;
-      var smlCnt = 0;
-      rGrid.innerHTML = roadHistory.map(function(t) {
-        if (t === '大') bigCnt++; else smlCnt++;
-        var bg = t === '大' ? '#dc2626' : '#2563eb';
-        return '<div class="pkr-bead" style="background:' + bg + ';">' + t + '</div>';
-      }).join('');
-      document.getElementById('pkr-road-stat').textContent = '大 ' + bigCnt + ' 小 ' + smlCnt;
-    }
-  }
-
-  function runRace() {
-    if (racingNow) return;
-    racingNow = true;
-    // 倒數結束沒打勾的預備籌碼自動取消
-    if (pendingBet) {
-      pendingBet = null;
-      updateAllNumbers();
-    }
-    raceRatio = 0;
-    finishOrder = shuffleCars();
-
-    document.getElementById('pkr-sec-circle').classList.add('racing');
-    document.getElementById('pkr-sec-circle').textContent = '賽';
-    document.getElementById('pkr-status-pill').textContent = '極速衝刺開獎中...';
-
-    var cvs = document.getElementById('pkrCanvas');
-    var w = cvs ? cvs.width : 360;
-    var t0 = performance.now();
-
-    function frame(now) {
-      var dt = now - t0;
-      raceRatio = Math.min(1, dt / 4200);
-      for (var i = 0; i < raceCars.length; i++) {
-        var car = raceCars.at(i);
-        var rIdx = finishOrder.indexOf(car.num);
-        var targetX = w - 84 - rIdx * ((w - 135) / 10);
-        if (raceRatio < 0.72) {
-          var wave = Math.sin(dt * 0.009 + car.num * 1.6) * 28;
-          car.x = Math.max(15, 25 + (w * 0.55) * (raceRatio / 0.72) + wave);
-        } else {
-          var fr = (raceRatio - 0.72) / 0.28;
-          car.x = car.x + (targetX - car.x) * (1 - Math.pow(1 - fr, 3)) * 0.28;
-        }
-      }
-      if (raceRatio < 1) {
-        requestAnimationFrame(frame);
-      } else {
-        completeRace();
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-
-  async function completeRace() {
-    lastDraw = finishOrder;
-    renderTopBalls(curIssue, lastDraw);
-
+  async function settleCurrentPeriod(issueStr, drawArr) {
     var stake = 0;
     var payout = 0;
     var bMap = {};
@@ -4098,7 +4056,7 @@ setInterval(() => {
       stake += b.amount;
       bMap[b.label] = b.amount;
       txtArr.push(b.label + ':' + b.amount);
-      if (b.fn(lastDraw)) {
+      if (b.fn(drawArr)) {
         var win = Math.round(b.amount * b.odds * 100) / 100;
         payout += win;
         sNet[b.label] = Math.round((win - b.amount) * 100) / 100;
@@ -4110,8 +4068,8 @@ setInterval(() => {
     if (stake > 0) {
       var net = Math.round((payout - stake) * 100) / 100;
       roundWinLoss = net;
-      var summary = '冠亞季:' + lastDraw.at(0) + ',' + lastDraw.at(1) + ',' + lastDraw.at(2) + ' [' + txtArr.join('/') + ']';
-      await syncResultToFirebase(net, stake, bMap, sNet, summary);
+      var summary = '冠亞季:' + drawArr.at(0) + ',' + drawArr.at(1) + ',' + drawArr.at(2) + ' [' + txtArr.join('/') + ']';
+      await syncResultToFirebase(issueStr, net, stake, bMap, sNet, summary);
       if (net > 0) {
         showPkrToast('🎉 本局中獎 +' + net.toLocaleString() + '！');
       } else {
@@ -4124,13 +4082,6 @@ setInterval(() => {
     confirmedBets = {};
     pendingBet = null;
     updateAllNumbers();
-    curIssue++;
-    document.getElementById('pkr-issue-no').textContent = curIssue;
-    timerSec = 20;
-    racingNow = false;
-    for (var i = 0; i < raceCars.length; i++) raceCars.at(i).x = 24;
-    document.getElementById('pkr-sec-circle').classList.remove('racing');
-    document.getElementById('pkr-status-pill').textContent = '下注倒數 20s';
   }
 
   window.pkrPickChip = function(v, el) {
@@ -4184,6 +4135,8 @@ setInterval(() => {
     document.getElementById('pk10-room-overlay').style.display = 'none';
   };
 
+  var syncedLastEpoch = 0;
+
   function initPKRoom() {
     var t3 = document.getElementById('pkr-top-3');
     if (t3 && t3.children.length === 0) {
@@ -4217,7 +4170,8 @@ setInterval(() => {
         })(s);
       }
 
-      for (var h = 6; h >= 1; h--) renderTopBalls(curIssue - h, shuffleCars());
+      var initInfo = getGlobalPeriodInfo();
+      syncRenderHistoryAndRoad(initInfo.epoch);
       startCanvasEngine();
     }
 
@@ -4244,53 +4198,67 @@ setInterval(() => {
   }
 
   setInterval(function() {
-    if (!isRoomOpen || racingNow) return;
-    timerSec--;
-    if (timerSec <= 0) {
-      runRace();
+    var st = getGlobalPeriodInfo();
+    var issEl = document.getElementById('pkr-issue-no');
+    if (issEl) issEl.textContent = st.issue;
+
+    var secCircle = document.getElementById('pkr-sec-circle');
+    var statusPill = document.getElementById('pkr-status-pill');
+
+    if (st.elapsed < 20000) {
+      if (racingNow) {
+        racingNow = false;
+        for (var i = 0; i < raceCars.length; i++) raceCars.at(i).x = 24;
+      }
+      var rem = Math.ceil((20000 - st.elapsed) / 1000);
+      if (secCircle) {
+        secCircle.classList.remove('racing');
+        secCircle.textContent = rem;
+      }
+      if (statusPill) statusPill.textContent = '下注倒數 ' + rem + 's';
     } else {
-      document.getElementById('pkr-sec-circle').textContent = timerSec;
-      document.getElementById('pkr-status-pill').textContent = '下注倒數 ' + timerSec + 's';
+      if (!racingNow) {
+        racingNow = true;
+        if (pendingBet) {
+          pendingBet = null;
+          updateAllNumbers();
+        }
+      }
+      if (secCircle) {
+        secCircle.classList.add('racing');
+        secCircle.textContent = '賽';
+      }
+      if (statusPill) statusPill.textContent = '極速衝刺開獎中...';
+
+      var targetDraw = syncedDrawByEpoch(st.epoch);
+      var cvs = document.getElementById('pkrCanvas');
+      var w = cvs ? cvs.width : 360;
+      var raceProg = Math.min(1, (st.elapsed - 20000) / 4500);
+
+      for (var c = 0; c < raceCars.length; c++) {
+        var car = raceCars.at(c);
+        var rIdx = targetDraw.indexOf(car.num);
+        var endX = w - 84 - rIdx * ((w - 135) / 10);
+        if (raceProg < 0.72) {
+          var wave = Math.sin(st.elapsed * 0.009 + car.num * 1.6) * 28;
+          car.x = Math.max(15, 25 + (w * 0.55) * (raceProg / 0.72) + wave);
+        } else {
+          var fr = (raceProg - 0.72) / 0.28;
+          car.x = car.x + (endX - car.x) * (1 - Math.pow(1 - fr, 3)) * 0.3;
+        }
+      }
+
+      if (st.elapsed >= 24600 && syncedLastEpoch !== st.epoch) {
+        syncedLastEpoch = st.epoch;
+        syncRenderHistoryAndRoad(st.epoch + 1);
+        settleCurrentPeriod(st.issue, targetDraw);
+      }
     }
-  }, 1000);
+  }, 100);
 
   initPKRoom();
   setInterval(initPKRoom, 800);
 })();
 </script>
-
-<script>
-(function() {
-  function attachPKBtn() {
-    if (document.getElementById('pk10-lobby-btn')) return;
-    var all = document.querySelectorAll('button, div, span, a');
-    for (var i = 0; i < all.length; i++) {
-      var el = all.item(i);
-      if (el && el.children.length === 0 && el.textContent.trim() === '多桌廳') {
-        var btn = el.cloneNode(true);
-        btn.id = 'pk10-lobby-btn';
-        btn.textContent = '極速賽車';
-        btn.removeAttribute('onclick');
-        btn.style.marginLeft = '6px';
-        btn.onclick = function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (typeof window.pkrOpenRoom === 'function') {
-            window.pkrOpenRoom();
-          } else {
-            var ov = document.getElementById('pk10-room-overlay');
-            if (ov) ov.style.display = 'block';
-          }
-        };
-        el.parentNode.insertBefore(btn, el.nextSibling);
-        break;
-      }
-    }
-  }
-  attachPKBtn();
-  setInterval(attachPKBtn, 600);
-})();
-</script>
-
 </body>
 </html>
