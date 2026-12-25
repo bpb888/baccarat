@@ -3421,12 +3421,24 @@ setInterval(() => {
           e.stopPropagation();
           if (getPeriod().elap >= 20000) { pending = null; refreshUI(); toast('已封盤開獎'); return; }
           var ex = confirmed[pending.id] ? confirmed[pending.id].amount : 0;
-          if (ex + pending.amount > pending.max) { toast('超過限紅上限 ' + pending.max); return; }
-          if (ex + pending.amount < 50) { toast('最低限紅 50'); return; }
           var uSum = 0; for (var x in confirmed) uSum += confirmed[x].amount;
-          if (getBal() - uSum < pending.amount) { toast('餘額不足'); return; }
+          var availBal = Math.floor(getBal() - uSum);
+          var maxAllow = pending.max - ex;
+
+          if (maxAllow <= 0) { pending = null; refreshUI(); toast('已達最高限紅 ' + pending.max); return; }
+          if (availBal <= 0 || (ex + availBal < 50)) { pending = null; refreshUI(); toast('餘額不足'); return; }
+
+          var finalAdd = pending.amount;
+          if (finalAdd > maxAllow) finalAdd = maxAllow;
+          if (finalAdd > availBal) finalAdd = availBal;
+          if (ex + finalAdd < 50) { pending = null; refreshUI(); toast('最低限紅 50'); return; }
+
           if (!confirmed[pending.id]) confirmed[pending.id] = { label: pending.label, amount: 0, odds: pending.odds };
-          confirmed[pending.id].amount += pending.amount; pending = null; refreshUI(); toast('✓ 下注成功');
+          confirmed[pending.id].amount += finalAdd;
+          var isAllIn = (finalAdd === availBal && availBal < pending.amount);
+          pending = null;
+          refreshUI();
+          toast(isAllIn ? ('🔥 已歐硬全壓 ' + finalAdd) : ('✓ 下注成功 ' + finalAdd));
         };
         var no = document.createElement('span'); no.className = 'pkr-act-no'; no.textContent = '✕';
         no.onclick = function(e) { e.stopPropagation(); pending = null; refreshUI(); };
@@ -3445,13 +3457,24 @@ setInterval(() => {
     d.onclick = function() {
       if (getPeriod().elap >= 20000) { toast('開獎中請稍候'); return; }
       if (!getUser()) { toast('請先登入會員'); return; }
-      if (pending && pending.id === id) pending.amount += chipVal;
-      else pending = { id: id, label: title, amount: chipVal, odds: odds, max: maxLim };
+      var ex = confirmed[id] ? confirmed[id].amount : 0;
+      var uSum = 0; for (var x in confirmed) uSum += confirmed[x].amount;
+      var availBal = Math.floor(getBal() - uSum);
+      var maxAllow = maxLim - ex;
+
+      if (maxAllow <= 0) { toast('已達該盤口最高限紅 ' + maxLim); return; }
+      if (availBal <= 0 || (ex + availBal < 50)) { toast('餘額不足'); return; }
+
+      var curPend = (pending && pending.id === id) ? pending.amount : 0;
+      var nextAmt = curPend + chipVal;
+      if (nextAmt > maxAllow) nextAmt = maxAllow;
+      if (nextAmt > availBal) nextAmt = availBal;
+
+      pending = { id: id, label: title, amount: nextAmt, odds: odds, max: maxLim };
       refreshUI();
     };
     return d;
   }
-
   window.pkrPickChip = function(v, el) {
     chipVal = v;
     var cs = document.querySelectorAll('.pkr-chip-btn');
@@ -3622,6 +3645,10 @@ setInterval(() => {
     var secEl = document.getElementById('pkr-sec-circle'), pillEl = document.getElementById('pkr-status-pill');
 
     if (st.elap < 20000) {
+              if (doneEp !== 0 && st.ep !== doneEp && roundNet !== 0) {
+        roundNet = 0;
+        refreshUI();
+      }
       var rem = Math.ceil((20000 - st.elap) / 1000);
       if (secEl) { secEl.classList.remove('racing'); secEl.textContent = rem; }
       if (pillEl) pillEl.textContent = '下注倒數 ' + rem + 's';
