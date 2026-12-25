@@ -2989,6 +2989,7 @@ setInterval(() => {
     document.addEventListener('click', function() { setTimeout(applyVisuals, 50); });
 })();
 </script>
+<!-- PK10_PART_01 -->
 <style>
 #pk10-room-overlay {
   display: none;
@@ -2999,7 +3000,7 @@ setInterval(() => {
   color: #f3f4f6;
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   overflow-y: auto;
-  padding-bottom: 28px;
+  padding-bottom: 26px;
 }
 .pkr-header {
   display: flex;
@@ -3022,6 +3023,9 @@ setInterval(() => {
   font-size: 16px;
   cursor: pointer;
 }
+</style>
+<!-- PK10_PART_02 -->
+<style>
 .pkr-title-capsule {
   background: linear-gradient(180deg, #1b170d 0%, #0d0b07 100%);
   border: 1.5px solid #eab308;
@@ -3048,67 +3052,34 @@ setInterval(() => {
   font-weight: 900;
   letter-spacing: 1px;
 }
-.pkr-header-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.pkr-header-right { display: flex; align-items: center; gap: 8px; }
 .pkr-sec-circle {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2px solid #22c55e;
-  color: #4ade80;
-  font-weight: 900;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid #22c55e; color: #4ade80;
+  font-weight: 900; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
   background: rgba(20, 83, 45, 0.35);
 }
-.pkr-sec-circle.racing {
-  border-color: #eab308;
-  color: #fde047;
-  background: rgba(161, 98, 7, 0.35);
-}
+.pkr-sec-circle.racing { border-color: #eab308; color: #fde047; background: rgba(161, 98, 7, 0.35); }
 </style>
+<!-- PK10_PART_03 -->
 <style>
 .pkr-last-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 10px;
-  background: #0b101d;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 11px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px; background: #0b101d;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 11px;
 }
 .pkr-issue-btn {
-  background: rgba(234, 179, 8, 0.12);
-  border: 1px solid rgba(234, 179, 8, 0.45);
-  color: #fde047;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.45);
+  color: #fde047; padding: 3px 8px; border-radius: 6px;
+  font-weight: 800; cursor: pointer;
 }
-.pkr-balls-wrap {
-  display: flex;
-  gap: 3px;
-}
+.pkr-balls-wrap { display: flex; gap: 3px; }
 .pkr-ball {
-  width: 19px;
-  height: 19px;
-  border-radius: 4px;
-  font-weight: 900;
-  font-size: 11px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+  width: 19px; height: 19px; border-radius: 4px;
+  font-weight: 900; font-size: 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
 }
 .pkb-1 { background: #e6df00; color: #111; text-shadow: none; }
 .pkb-2 { background: #0089ff; }
@@ -3120,86 +3091,46 @@ setInterval(() => {
 .pkb-8 { background: #ff1e1e; }
 .pkb-9 { background: #7a0000; }
 .pkb-10 { background: #1ea800; }
+</style>
+<!-- PK10_PART_04 -->
+<style>
 .pkr-arena {
-  position: relative;
-  width: 100%;
-  height: 210px;
-  background: #070a12;
-  border-bottom: 1.5px solid #eab308;
-  border-radius: 0 0 16px 16px;
-  overflow: hidden;
+  position: relative; width: 100%; height: 210px;
+  background: #070a12; border-bottom: 1.5px solid #eab308;
+  border-radius: 0 0 16px 16px; overflow: hidden;
 }
-#pkrCanvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+#pkrCanvas { width: 100%; height: 100%; display: block; }
 .pkr-status-pill {
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(10, 25, 18, 0.9);
-  border: 1.5px solid #22c55e;
-  color: #4ade80;
-  padding: 2px 14px;
-  border-radius: 16px;
-  font-size: 11px;
-  font-weight: 800;
-  white-space: nowrap;
-  pointer-events: none;
+  position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+  background: rgba(10, 25, 18, 0.9); border: 1.5px solid #22c55e;
+  color: #4ade80; padding: 2px 14px; border-radius: 16px;
+  font-size: 11px; font-weight: 800; white-space: nowrap; pointer-events: none;
 }
 .pkr-limit-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 12px;
-  font-size: 12px;
-  color: #9ca3af;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; font-size: 12px; color: #9ca3af;
 }
 .pkr-limit-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(234, 179, 8, 0.35);
-  color: #fde047;
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(234, 179, 8, 0.35);
+  color: #fde047; padding: 3px 9px; border-radius: 6px;
+  font-size: 11px; font-weight: 700; cursor: pointer;
 }
-.pkr-mode-tabs {
-  display: flex;
-  gap: 5px;
-}
+.pkr-mode-tabs { display: flex; gap: 5px; }
 .pkr-mode-btn {
-  background: #161d2e;
-  border: 1px solid #334155;
-  color: #cbd5e1;
-  padding: 4px 9px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
+  background: #161d2e; border: 1px solid #334155; color: #cbd5e1;
+  padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
 }
-.pkr-mode-btn.active {
-  border-color: #eab308;
-  color: #fde047;
-  background: rgba(234, 179, 8, 0.16);
-}
+.pkr-mode-btn.active { border-color: #eab308; color: #fde047; background: rgba(234, 179, 8, 0.16); }
 </style>
+<!-- PK10_PART_05 -->
 <style>
 .pkr-bet-area { padding: 0 10px; }
 .pkr-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
 .pkr-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
 .pkr-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
 .pkr-box {
-  border-radius: 10px;
-  padding: 12px 6px;
-  text-align: center;
-  cursor: pointer;
-  position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  user-select: none;
+  border-radius: 10px; padding: 12px 6px; text-align: center; cursor: pointer;
+  position: relative; border: 1px solid rgba(255, 255, 255, 0.14); user-select: none;
 }
 .pkr-box.blue { background: linear-gradient(180deg, #1e40af 0%, #172554 100%); border-color: #3b82f6; }
 .pkr-box.red { background: linear-gradient(180deg, #991b1b 0%, #450a0a 100%); border-color: #ef4444; }
@@ -3210,164 +3141,71 @@ setInterval(() => {
 .pkr-btitle { font-size: 15px; font-weight: 900; color: #fff; margin-bottom: 2px; }
 .pkr-bodds { font-size: 11px; color: #fde047; font-weight: 700; }
 .pkr-confirmed-chip {
-  position: absolute;
-  top: -6px;
-  left: -4px;
+  position: absolute; top: -6px; left: -4px;
   background: linear-gradient(135deg, #22c55e, #15803d);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
-  padding: 2px 6px;
-  border-radius: 10px;
-  border: 1px solid #fff;
+  color: #fff; font-size: 10px; font-weight: 900;
+  padding: 2px 6px; border-radius: 10px; border: 1px solid #fff;
 }
 .pkr-pending-wrap {
-  position: absolute;
-  top: -15px;
-  right: -4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 25;
+  position: absolute; top: -15px; right: -4px;
+  display: flex; flex-direction: column; align-items: center; z-index: 25;
 }
-.pkr-pending-actions {
-  display: flex;
-  gap: 5px;
-  margin-bottom: 2px;
+.pkr-pending-actions { display: flex; gap: 5px; margin-bottom: 2px; }
+.pkr-act-ok, .pkr-act-no {
+  width: 23px; height: 23px; border-radius: 50%; color: #fff;
+  border: 1.5px solid #fff; font-size: 12px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
 }
-.pkr-act-ok {
-  width: 23px;
-  height: 23px;
-  border-radius: 50%;
-  background: #16a34a;
-  color: #fff;
-  border: 1.5px solid #fff;
-  font-size: 12px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.85);
-}
-.pkr-act-no {
-  width: 23px;
-  height: 23px;
-  border-radius: 50%;
-  background: #dc2626;
-  color: #fff;
-  border: 1.5px solid #fff;
-  font-size: 12px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.85);
-}
+.pkr-act-ok { background: #16a34a; }
+.pkr-act-no { background: #dc2626; }
 .pkr-pending-chip {
   background: radial-gradient(circle, #fde047, #ca8a04);
-  color: #111;
-  font-size: 10px;
-  font-weight: 900;
-  padding: 2px 7px;
-  border-radius: 10px;
-  border: 1.5px dashed #111;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.85);
-}
-.pkr-chips-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 10px;
-  gap: 4px;
-}
-.pkr-chip-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px dashed #fff;
-  font-size: 10px;
-  font-weight: 900;
-  color: #fff;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.pkr-chip-btn.active {
-  transform: translateY(-4px) scale(1.1);
-  border: 2px solid #fde047;
-  box-shadow: 0 0 10px #fde047;
-}
-.pkr-stat-bar {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 8px 10px;
-  background: #0b101d;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 12px;
-  font-weight: 800;
-}
-.pkr-road-card {
-  margin: 8px 10px;
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 6px;
-  color: #111;
-}
-.pkr-road-grid {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 2px;
-}
-.pkr-bead {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  font-size: 10px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-}
-.pkr-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  background: rgba(3, 6, 12, 0.92);
-  padding: 16px;
-  overflow-y: auto;
-}
-.pkr-modal-box {
-  max-width: 480px;
-  margin: 16px auto;
-  background: #0f1523;
-  border: 1.5px solid #eab308;
-  border-radius: 12px;
-  padding: 16px;
-  color: #f3f4f6;
-}
-.pkr-toast {
-  display: none;
-  position: fixed;
-  top: 78px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #141926;
-  border: 1.5px solid #fde047;
-  color: #fde047;
-  padding: 7px 16px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  z-index: 999999;
-  white-space: nowrap;
+  color: #111; font-size: 10px; font-weight: 900;
+  padding: 2px 7px; border-radius: 10px; border: 1.5px dashed #111;
 }
 </style>
+<!-- PK10_PART_06 -->
+<style>
+.pkr-chips-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px; gap: 4px;
+}
+.pkr-chip-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px dashed #fff; font-size: 10px; font-weight: 900;
+  color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.pkr-chip-btn.active { transform: translateY(-4px) scale(1.1); border: 2px solid #fde047; box-shadow: 0 0 10px #fde047; }
+.pkr-stat-bar {
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 8px 10px; background: #0b101d;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px; font-weight: 800;
+}
+.pkr-road-card { margin: 8px 10px; background: #fff; border-radius: 8px; padding: 6px; color: #111; }
+.pkr-road-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
+.pkr-bead {
+  aspect-ratio: 1; border-radius: 50%; font-size: 10px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; color: #fff;
+}
+.pkr-modal {
+  display: none; position: fixed; inset: 0; z-index: 99999;
+  background: rgba(3, 6, 12, 0.92); padding: 16px; overflow-y: auto;
+}
+.pkr-modal-box {
+  max-width: 480px; margin: 16px auto; background: #0f1523;
+  border: 1.5px solid #eab308; border-radius: 12px; padding: 16px; color: #f3f4f6;
+}
+.pkr-toast {
+  display: none; position: fixed; top: 78px; left: 50%; transform: translateX(-50%);
+  background: #141926; border: 1.5px solid #fde047; color: #fde047;
+  padding: 7px 16px; border-radius: 8px; font-size: 12px; font-weight: 800;
+  z-index: 999999; white-space: nowrap;
+}
+</style>
+<!-- PK10_PART_07 -->
 <div id="pkr-toast" class="pkr-toast"></div>
-
 <div id="pk10-room-overlay">
   <div class="pkr-header">
     <div class="pkr-back-circle" onclick="pkrCloseRoom()">↩</div>
@@ -3381,19 +3219,16 @@ setInterval(() => {
       <div class="pkr-menu-circle" onclick="pkrOpenReport()">☰</div>
     </div>
   </div>
-
   <div class="pkr-last-strip">
     <button class="pkr-issue-btn" onclick="pkrOpenHistory()">
       <span>第 <strong id="pkr-issue-no">261225001</strong> 期 ▾</span>
     </button>
     <div class="pkr-balls-wrap" id="pkr-last-balls"></div>
   </div>
-
   <div class="pkr-arena">
     <canvas id="pkrCanvas"></canvas>
     <div class="pkr-status-pill" id="pkr-status-pill">下注倒數 20s</div>
   </div>
-
   <div class="pkr-limit-bar">
     <button class="pkr-limit-btn" onclick="pkrOpenLimits()">限紅 50 - 5000 ▾</button>
     <div class="pkr-mode-tabs">
@@ -3402,6 +3237,7 @@ setInterval(() => {
       <button class="pkr-mode-btn" onclick="pkrSwitchMode('sum', this)">冠亞和</button>
     </div>
   </div>
+<!-- PK10_PART_08 -->
   <div class="pkr-bet-area">
     <div id="pkr-view-two">
       <div class="pkr-grid-3" id="pkr-top-3"></div>
@@ -3409,31 +3245,23 @@ setInterval(() => {
       <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px 0;">
         <span style="font-size:11px;color:#eab308;font-weight:700;">名次兩面 (1:1.98 ｜ 限紅 50-5000)</span>
         <select id="pkr-rank-select" onchange="pkrRenderRankBoxes()" style="background:#141a29;color:#fde047;border:1px solid #eab308;border-radius:5px;padding:2px 6px;font-size:11px;">
-          <option value="0">冠軍 (第1名)</option>
-          <option value="1">亞軍 (第2名)</option>
-          <option value="2">季軍 (第3名)</option>
-          <option value="3">第四名</option>
-          <option value="4">第五名</option>
-          <option value="5">第六名</option>
-          <option value="6">第七名</option>
-          <option value="7">第八名</option>
-          <option value="8">第九名</option>
-          <option value="9">第十名</option>
+          <option value="0">冠軍 (第1名)</option><option value="1">亞軍 (第2名)</option>
+          <option value="2">季軍 (第3名)</option><option value="3">第四名</option>
+          <option value="4">第五名</option><option value="5">第六名</option>
+          <option value="6">第七名</option><option value="7">第八名</option>
+          <option value="8">第九名</option><option value="9">第十名</option>
         </select>
       </div>
       <div class="pkr-grid-2" id="pkr-rank-4"></div>
     </div>
-
     <div id="pkr-view-pos" style="display:none;">
       <div id="pkr-pos-tabs" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;"></div>
       <div class="pkr-grid-5" id="pkr-pos-boxes"></div>
     </div>
-
     <div id="pkr-view-sum" style="display:none;">
       <div class="pkr-grid-5" id="pkr-sum-boxes"></div>
     </div>
   </div>
-
   <div class="pkr-chips-row">
     <button class="pkr-chip-btn" style="background:#52525b;" onclick="pkrPickChip(1, this)">1</button>
     <button class="pkr-chip-btn" style="background:#dc2626;" onclick="pkrPickChip(5, this)">5</button>
@@ -3444,74 +3272,52 @@ setInterval(() => {
     <button class="pkr-chip-btn" style="background:#d97706;" onclick="pkrPickChip(1000, this)">1000</button>
     <button class="pkr-chip-btn" style="background:#be123c;" onclick="pkrPickChip(5000, this)">5000</button>
   </div>
-
   <div class="pkr-stat-bar">
     <span>餘額: <strong id="pkr-bal" style="color:#fde047;">0.00</strong></span>
     <span>當局下注: <strong id="pkr-stake" style="color:#fff;">0</strong></span>
     <span>當局輸贏: <strong id="pkr-winloss" style="color:#9ca3af;">0</strong></span>
   </div>
-
   <div class="pkr-road-card">
     <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px;color:#334155;">
-      <span>冠亞和走勢珠盤 (大/小)</span>
-      <span id="pkr-road-stat">大 0 小 0</span>
+      <span>冠亞和走勢珠盤 (大/小)</span><span id="pkr-road-stat">大 0 小 0</span>
     </div>
     <div class="pkr-road-grid" id="pkr-road-grid"></div>
   </div>
 </div>
+<!-- PK10_PART_09 -->
 <div id="pkr-history-modal" class="pkr-modal">
   <div class="pkr-modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(234,179,8,0.3);padding-bottom:8px;margin-bottom:10px;">
       <strong style="color:#fde047;font-size:15px;">🏁 極速賽車歷史開獎紀錄</strong>
-      <button onclick="document.getElementById('pkr-history-modal').style.display='none'" style="background:#991b1b;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer;">關閉</button>
+      <button onclick="document.getElementById('pkr-history-modal').style.display='none'" style="background:#991b1b;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:12px;">關閉</button>
     </div>
     <div id="pkr-hist-list" style="max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
   </div>
 </div>
-
 <div id="pkr-limit-modal" class="pkr-modal">
   <div class="pkr-modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(234,179,8,0.3);padding-bottom:8px;margin-bottom:10px;">
       <strong style="color:#fde047;font-size:15px;">⚖️ 盤口限紅與國際賠率明細</strong>
-      <button onclick="document.getElementById('pkr-limit-modal').style.display='none'" style="background:#991b1b;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer;">關閉</button>
+      <button onclick="document.getElementById('pkr-limit-modal').style.display='none'" style="background:#991b1b;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:12px;">關閉</button>
     </div>
-    <div style="font-size:12px;color:#cbd5e1;line-height:1.7;">
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 0;">
-        <span>1-10名 大小單雙 / 龍虎</span><span style="color:#fde047;">1:1.98 ｜ 50 - 5,000</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 0;">
-        <span>冠亞大 / 冠亞雙</span><span style="color:#fde047;">1:2.18 ｜ 50 - 5,000</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 0;">
-        <span>冠亞小 / 冠亞單</span><span style="color:#fde047;">1:1.78 ｜ 50 - 5,000</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 0;">
-        <span>冠亞和值 11</span><span style="color:#fde047;">1:8.60 ｜ 50 - 1,000</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 0;">
-        <span>1-10名 定位膽單號</span><span style="color:#fde047;">1:9.85 ｜ 50 - 800</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 0;">
-        <span>冠亞和值 9,10,12,13</span><span style="color:#fde047;">1:10.7 ｜ 50 - 700</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 0;">
-        <span>冠亞和值 7,8,14,15</span><span style="color:#fde047;">1:14.3 ｜ 50 - 500</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 0;">
-        <span>冠亞和值 5,6,16,17</span><span style="color:#fde047;">1:21.5 ｜ 50 - 300</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;padding:5px 0;">
-        <span>冠亞和值 3,4,18,19</span><span style="color:#fde047;">1:43.0 ｜ 50 - 200</span>
-      </div>
+    <div style="font-size:12px;color:#cbd5e1;line-height:1.8;">
+      <div>1-10名 大小單雙/龍虎：1:1.98 ｜ 50 - 5,000</div>
+      <div>冠亞大 / 冠亞雙：1:2.18 ｜ 50 - 5,000</div>
+      <div>冠亞小 / 冠亞單：1:1.78 ｜ 50 - 5,000</div>
+      <div>冠亞和值 11：1:8.60 ｜ 50 - 1,000</div>
+      <div>1-10名 定位膽單號：1:9.85 ｜ 50 - 800</div>
+      <div>冠亞和值 9,10,12,13：1:10.7 ｜ 50 - 700</div>
+      <div>冠亞和值 7,8,14,15：1:14.3 ｜ 50 - 500</div>
+      <div>冠亞和值 5,6,16,17：1:21.5 ｜ 50 - 300</div>
+      <div>冠亞和值 3,4,18,19：1:43.0 ｜ 50 - 200</div>
     </div>
   </div>
 </div>
-
 <div id="pkr-report-modal" class="pkr-modal">
   <div class="pkr-modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(234,179,8,0.3);padding-bottom:8px;margin-bottom:10px;">
       <strong style="color:#fde047;font-size:15px;">📋 極速賽車專屬注單報表</strong>
-      <button onclick="document.getElementById('pkr-report-modal').style.display='none'" style="background:#991b1b;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer;">關閉</button>
+      <button onclick="document.getElementById('pkr-report-modal').style.display='none'" style="background:#991b1b;color:#fff;border:none;padding:4px 10px;border-radius:6px;font-size:12px;">關閉</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#080c16;padding:8px;border-radius:8px;margin-bottom:10px;text-align:center;font-size:12px;">
       <div>總有效投注<br><strong id="pkr-rep-bet" style="color:#fde047;">0</strong></div>
@@ -3521,777 +3327,390 @@ setInterval(() => {
     <div id="pkr-rep-list" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
   </div>
 </div>
+<!-- PK10_PART_10 -->
 <script>
 (function() {
   var FB_ROOT = 'https:' + '//' + 'my-boss-d0c42-default-rtdb' + '.' + 'firebaseio.com' + '/bac/users';
-  var CAR_PALETTE = {
-    1: '#e6df00', 2: '#0089ff', 3: '#4d4d4d', 4: '#ff7300', 5: '#00c8c8',
-    6: '#5200ff', 7: '#b8b8b8', 8: '#ff1e1e', 9: '#7a0000', 10: '#1ea800'
-  };
-  var RANK_LABELS = new Array('冠軍', '亞軍', '季軍', '第四名', '第五名', '第六名', '第七名', '第八名', '第九名', '第十名');
-  var SUM_ODDS_MAP = {
-    3: 43.0, 4: 43.0, 5: 21.5, 6: 21.5, 7: 14.3, 8: 14.3,
-    9: 10.7, 10: 10.7, 11: 8.6, 12: 10.7, 13: 10.7,
-    14: 14.3, 15: 14.3, 16: 21.5, 17: 21.5, 18: 43.0, 19: 43.0
-  };
-  var SUM_MAX_MAP = {
-    3: 200, 4: 200, 5: 300, 6: 300, 7: 500, 8: 500,
-    9: 700, 10: 700, 11: 1000, 12: 700, 13: 700,
-    14: 500, 15: 500, 16: 300, 17: 300, 18: 200, 19: 200
-  };
+  var PALETTE = { 1:'#e6df00', 2:'#0089ff', 3:'#4d4d4d', 4:'#ff7300', 5:'#00c8c8', 6:'#5200ff', 7:'#b8b8b8', 8:'#ff1e1e', 9:'#7a0000', 10:'#1ea800' };
+  var RANKS = new Array('冠軍', '亞軍', '季軍', '第四名', '第五名', '第六名', '第七名', '第八名', '第九名', '第十名');
+  var SUM_ODDS = { 3:43, 4:43, 5:21.5, 6:21.5, 7:14.3, 8:14.3, 9:10.7, 10:10.7, 11:8.6, 12:10.7, 13:10.7, 14:14.3, 15:14.3, 16:21.5, 17:21.5, 18:43, 19:43 };
+  var SUM_MAX = { 3:200, 4:200, 5:300, 6:300, 7:500, 8:500, 9:700, 10:700, 11:1000, 12:700, 13:700, 14:500, 15:500, 16:300, 17:300, 18:200, 19:200 };
 
-  var isRoomOpen = false;
-  var curChip = 100;
-  var confirmedBets = {};
-  var pendingBet = null;
-  var racingNow = false;
-  var posRankIdx = 0;
-  var roundWinLoss = 0;
-  var drawHistoryList = new Array();
-  var roadHistory = new Array();
-  var brandLogoImg = null;
-  var raceCars = new Array();
-  var roadDashOffset = 0;
+  var isOpen = false, chipVal = 100, confirmed = {}, pending = null, posIdx = 0, roundNet = 0;
+  var histList = new Array(), roadList = new Array(), cars = new Array();
+  for (var i = 1; i <= 10; i++) cars.push({ num: i, color: PALETTE[i], x: 24, lane: i - 1 });
 
-  for (var i = 1; i <= 10; i++) {
-    raceCars.push({ num: i, color: CAR_PALETTE[i], x: 24, lane: i - 1 });
-  }
-
-  function syncedDrawByEpoch(epochNum) {
-    var arr = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-    var seed = (epochNum * 9301 + 49297) % 233280;
-    for (var i = arr.length - 1; i > 0; i--) {
+  function syncedDraw(ep) {
+    var a = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+    var seed = (ep * 9301 + 49297) % 233280;
+    for (var i = a.length - 1; i > 0; i--) {
       seed = (seed * 9301 + 49297) % 233280;
-      var rnd = seed / 233280;
-      var j = Math.floor(rnd * (i + 1));
-      var tmp = arr.at(i);
-      arr.splice(i, 1, arr.at(j));
-      arr.splice(j, 1, tmp);
+      var j = Math.floor((seed / 233280) * (i + 1));
+      var tmp = a.at(i); a.splice(i, 1, a.at(j)); a.splice(j, 1, tmp);
     }
-    return arr;
+    return a;
   }
 
-  function getGlobalPeriodInfo() {
-    var now = Date.now();
-    var cycleMs = 25000;
-    var epoch = Math.floor(now / cycleMs);
-    var elapsed = now % cycleMs;
+  function getPeriod() {
+    var now = Date.now(), ep = Math.floor(now / 25000), elap = now % 25000;
     var d = new Date(now + 8 * 3600 * 1000);
     var dayStr = d.toISOString().slice(2, 10).replace(/-/g, '');
-    var seq = String((epoch % 3456) + 1).padStart(4, '0');
-    return { issue: dayStr + seq, epoch: epoch, elapsed: elapsed };
+    var seq = String((ep % 3456) + 1).padStart(4, '0');
+    return { issue: dayStr + seq, ep: ep, elap: elap };
   }
 
-  function showPkrToast(txt) {
-    var el = document.getElementById('pkr-toast');
-    if (!el) return;
-    el.textContent = txt;
-    el.style.display = 'block';
-    clearTimeout(el._tm);
-    el._tm = setTimeout(function() { el.style.display = 'none'; }, 2400);
-  }
-
-  function getMemberName() {
+  function getUser() {
     var inp = document.getElementById('login-user');
-    if (inp && inp.value && inp.value.trim() && inp.value.trim() !== '黑峰') {
-      return inp.value.trim();
-    }
+    if (inp && inp.value && inp.value.trim() && inp.value.trim() !== '黑峰') return inp.value.trim();
     try {
-      var localDb = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
-      var pick = '';
-      var maxVer = 0;
-      for (var k in localDb) {
-        if (k !== '黑峰' && localDb[k] && (localDb[k].syncVer || 0) > maxVer) {
-          maxVer = localDb[k].syncVer;
-          pick = k;
-        }
-      }
-      return pick;
+      var dbObj = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
+      var best = '', mv = 0;
+      for (var k in dbObj) { if (k !== '黑峰' && (dbObj[k].syncVer || 0) > mv) { mv = dbObj[k].syncVer; best = k; } }
+      return best;
     } catch (e) { return ''; }
   }
 
-  function getMemberBal() {
-    var u = getMemberName();
-    if (!u) return 0;
+  function getBal() {
+    var u = getUser();
     try {
-      var localDb = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
-      if (localDb[u] && typeof localDb[u].balance === 'number') return localDb[u].balance;
+      var dbObj = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
+      if (u && dbObj[u]) return Number(dbObj[u].balance) || 0;
     } catch (e) {}
     return 0;
   }
-  function drawF1Car(ctx, x, y, w, h, color, num, isRun) {
-    if (isRun && Math.random() > 0.3) {
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.92)';
-      ctx.beginPath();
-      ctx.moveTo(x - 2, y + h * 0.3);
-      ctx.lineTo(x - (10 + Math.random() * 14), y + h * 0.5);
-      ctx.lineTo(x - 2, y + h * 0.7);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(x, y + 1, 5, h - 2);
-    ctx.fillStyle = '#020617';
-    ctx.fillRect(x + 7, y - 1.5, 9, 3);
-    ctx.fillRect(x + 7, y + h - 1.5, 9, 3);
-    ctx.fillRect(x + w - 16, y - 1.5, 9, 3);
-    ctx.fillRect(x + w - 16, y + h - 1.5, 9, 3);
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x + 4, y + 2);
-    ctx.lineTo(x + w - 8, y + 2);
-    ctx.lineTo(x + w, y + h * 0.5);
-    ctx.lineTo(x + w - 8, y + h - 2);
-    ctx.lineTo(x + 4, y + h - 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(x + 12, y + 3, 16, h - 6);
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 9px sans-serif';
-    ctx.fillText(num, x + (num === 10 ? 14 : 17), y + h * 0.76);
+// PK10_PART_11
+  function toast(msg) {
+    var el = document.getElementById('pkr-toast');
+    if (!el) return;
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(el._t); el._t = setTimeout(function() { el.style.display = 'none'; }, 2200);
   }
 
-  function startCanvasEngine() {
-    var cvs = document.getElementById('pkrCanvas');
-    if (!cvs) return;
-    var ctx = cvs.getContext('2d');
-
-    function renderFrame() {
-      if (isRoomOpen) {
-        var w = cvs.parentElement.clientWidth || 360;
-        var h = cvs.parentElement.clientHeight || 210;
-        if (cvs.width !== w) cvs.width = w;
-        if (cvs.height !== h) cvs.height = h;
-
-        ctx.clearRect(0, 0, w, h);
-        var grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#090d18');
-        grad.addColorStop(1, '#141c30');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        if (!brandLogoImg) {
-          var imgs = document.querySelectorAll('img');
-          for (var i = 0; i < imgs.length; i++) {
-            if (imgs.item(i).src && imgs.item(i).naturalWidth > 20) {
-              brandLogoImg = imgs.item(i);
-              break;
-            }
-          }
-        }
-        if (brandLogoImg) {
-          ctx.save();
-          ctx.globalAlpha = 0.16;
-          ctx.drawImage(brandLogoImg, (w - 110) / 2, (h - 110) / 2 + 12, 110, 110);
-          ctx.restore();
-        }
-
-        var topOffset = 32;
-        var trackH = h - topOffset;
-        var laneH = trackH / 10;
-
-        ctx.strokeStyle = 'rgba(234, 179, 8, 0.2)';
-        ctx.lineWidth = 1;
-        for (var l = 1; l < 10; l++) {
-          var ly = topOffset + l * laneH;
-          ctx.beginPath();
-          ctx.setLineDash(new Array(16, 14));
-          ctx.lineDashOffset = -roadDashOffset;
-          ctx.moveTo(0, ly);
-          ctx.lineTo(w, ly);
-          ctx.stroke();
-        }
-        ctx.setLineDash(new Array());
-
-        var finishX = racingNow ? (w - 38) : 78;
-        var sq = 6;
-        for (var r = 0; r < trackH / sq; r++) {
-          for (var c = 0; c < 3; c++) {
-            ctx.fillStyle = (r + c) % 2 === 0 ? '#f8fafc' : '#090d16';
-            ctx.fillRect(finishX + c * sq, topOffset + r * sq, sq, sq);
-          }
-        }
-
-        for (var cIdx = 0; cIdx < raceCars.length; cIdx++) {
-          var car = raceCars.at(cIdx);
-          var cy = topOffset + car.lane * laneH + laneH * 0.12;
-          var ch = Math.max(12, laneH * 0.76);
-          drawF1Car(ctx, car.x, cy, 48, ch, car.color, car.num, racingNow);
-        }
-
-        if (racingNow) roadDashOffset += 18;
-      }
-      requestAnimationFrame(renderFrame);
-    }
-    requestAnimationFrame(renderFrame);
-  }
-  function updateAllNumbers() {
-    var u = getMemberName();
-    var nameEl = document.getElementById('pkr-user-name');
-    if (nameEl) nameEl.textContent = u || '未登入';
-
-    var bal = getMemberBal();
-    var confirmedSum = 0;
-    for (var k in confirmedBets) confirmedSum += confirmedBets[k].amount;
-
-    var balEl = document.getElementById('pkr-bal');
-    if (balEl) balEl.textContent = Math.max(0, bal - confirmedSum).toFixed(2);
-
-    var stEl = document.getElementById('pkr-stake');
-    if (stEl) stEl.textContent = confirmedSum;
-
-    var wlEl = document.getElementById('pkr-winloss');
-    if (wlEl) {
-      wlEl.textContent = (roundWinLoss > 0 ? '+' : '') + roundWinLoss;
-      wlEl.style.color = roundWinLoss > 0 ? '#4ade80' : (roundWinLoss < 0 ? '#f87171' : '#9ca3af');
+  function refreshUI() {
+    var uEl = document.getElementById('pkr-user-name');
+    if (uEl) uEl.textContent = getUser() || '尊爵會員';
+    var used = 0; for (var k in confirmed) used += confirmed[k].amount;
+    var bEl = document.getElementById('pkr-bal');
+    if (bEl) bEl.textContent = Math.max(0, getBal() - used).toFixed(2);
+    var sEl = document.getElementById('pkr-stake');
+    if (sEl) sEl.textContent = used;
+    var wEl = document.getElementById('pkr-winloss');
+    if (wEl) {
+      wEl.textContent = (roundNet > 0 ? '+' : '') + roundNet;
+      wEl.style.color = roundNet > 0 ? '#4ade80' : (roundNet < 0 ? '#f87171' : '#9ca3af');
     }
 
     var boxes = document.querySelectorAll('.pkr-box');
     for (var i = 0; i < boxes.length; i++) {
-      var bx = boxes.at(i);
-      var id = bx.getAttribute('data-id');
-      bx.classList.remove('confirmed-bet');
-      bx.classList.remove('pending-bet');
+      var bx = boxes.item(i), id = bx.getAttribute('data-id');
+      bx.classList.remove('confirmed-bet', 'pending-bet');
+      var oc = bx.querySelector('.pkr-confirmed-chip'); if (oc) oc.remove();
+      var op = bx.querySelector('.pkr-pending-wrap'); if (op) op.remove();
 
-      var oldConf = bx.querySelector('.pkr-confirmed-chip');
-      if (oldConf) oldConf.remove();
-      var oldPend = bx.querySelector('.pkr-pending-wrap');
-      if (oldPend) oldPend.remove();
-
-      if (confirmedBets[id] && confirmedBets[id].amount > 0) {
+      if (confirmed[id] && confirmed[id].amount > 0) {
         bx.classList.add('confirmed-bet');
-        var sp = document.createElement('span');
-        sp.className = 'pkr-confirmed-chip';
-        sp.textContent = '已下 ' + confirmedBets[id].amount;
-        bx.appendChild(sp);
+        var sp = document.createElement('span'); sp.className = 'pkr-confirmed-chip';
+        sp.textContent = '已下 ' + confirmed[id].amount; bx.appendChild(sp);
       }
-
-      if (pendingBet && pendingBet.id === id) {
+      if (pending && pending.id === id) {
         bx.classList.add('pending-bet');
-        var wrap = document.createElement('div');
-        wrap.className = 'pkr-pending-wrap';
-
-        var acts = document.createElement('div');
-        acts.className = 'pkr-pending-actions';
-
-        var okBtn = document.createElement('span');
-        okBtn.className = 'pkr-act-ok';
-        okBtn.textContent = '✓';
-        okBtn.onclick = function(ev) {
-          ev.stopPropagation();
-          confirmPendingBet();
+        var wrap = document.createElement('div'); wrap.className = 'pkr-pending-wrap';
+        var acts = document.createElement('div'); acts.className = 'pkr-pending-actions';
+        var ok = document.createElement('span'); ok.className = 'pkr-act-ok'; ok.textContent = '✓';
+        ok.onclick = function(e) {
+          e.stopPropagation();
+          if (getPeriod().elap >= 20000) { pending = null; refreshUI(); toast('已封盤開獎'); return; }
+          var ex = confirmed[pending.id] ? confirmed[pending.id].amount : 0;
+          if (ex + pending.amount > pending.max) { toast('超過限紅上限 ' + pending.max); return; }
+          if (ex + pending.amount < 50) { toast('最低限紅 50'); return; }
+          var uSum = 0; for (var x in confirmed) uSum += confirmed[x].amount;
+          if (getBal() - uSum < pending.amount) { toast('餘額不足'); return; }
+          if (!confirmed[pending.id]) confirmed[pending.id] = { label: pending.label, amount: 0, odds: pending.odds };
+          confirmed[pending.id].amount += pending.amount; pending = null; refreshUI(); toast('✓ 下注成功');
         };
-
-        var noBtn = document.createElement('span');
-        noBtn.className = 'pkr-act-no';
-        noBtn.textContent = '✕';
-        noBtn.onclick = function(ev) {
-          ev.stopPropagation();
-          pendingBet = null;
-          updateAllNumbers();
-        };
-
-        acts.appendChild(okBtn);
-        acts.appendChild(noBtn);
-
-        var chipTag = document.createElement('span');
-        chipTag.className = 'pkr-pending-chip';
-        chipTag.textContent = pendingBet.amount;
-
-        wrap.appendChild(acts);
-        wrap.appendChild(chipTag);
-        bx.appendChild(wrap);
+        var no = document.createElement('span'); no.className = 'pkr-act-no'; no.textContent = '✕';
+        no.onclick = function(e) { e.stopPropagation(); pending = null; refreshUI(); };
+        acts.appendChild(ok); acts.appendChild(no);
+        var tg = document.createElement('span'); tg.className = 'pkr-pending-chip'; tg.textContent = pending.amount;
+        wrap.appendChild(acts); wrap.appendChild(tg); bx.appendChild(wrap);
       }
     }
   }
-
-  function confirmPendingBet() {
-    if (!pendingBet) return;
-    if (racingNow) {
-      pendingBet = null;
-      updateAllNumbers();
-      showPkrToast('已封盤開獎，預備籌碼已自動取消');
-      return;
-    }
-    var p = pendingBet;
-    var existing = confirmedBets[p.id] ? confirmedBets[p.id].amount : 0;
-    if (existing + p.amount > p.maxLimit) {
-      showPkrToast('超過該玩法單注限紅上限 ' + p.maxLimit + '！');
-      return;
-    }
-    if (existing + p.amount < 50) {
-      showPkrToast('單注最低限紅為 50！');
-      return;
-    }
-    var bal = getMemberBal();
-    var totalUsed = 0;
-    for (var k in confirmedBets) totalUsed += confirmedBets[k].amount;
-    if (bal - totalUsed < p.amount) {
-      showPkrToast('餘額不足，請通知後台補分！');
-      return;
-    }
-
-    if (!confirmedBets[p.id]) {
-      confirmedBets[p.id] = { label: p.label, amount: 0, odds: p.odds, fn: p.fn };
-    }
-    confirmedBets[p.id].amount += p.amount;
-    pendingBet = null;
-    updateAllNumbers();
-    showPkrToast('✓ 下注成功！');
-  }
-
-  function buildBetBox(id, title, oddsText, oddsVal, maxLimit, colorCls, checkFn) {
-    var div = document.createElement('div');
-    div.className = 'pkr-box ' + colorCls;
-    div.setAttribute('data-id', id);
-    div.innerHTML = '<div class="pkr-btitle">' + title + '</div><div class="pkr-bodds">' + oddsText + '</div>';
-    div.onclick = function() {
-      if (racingNow) { showPkrToast('開獎衝刺中，請稍候再下注！'); return; }
-      var u = getMemberName();
-      if (!u) { showPkrToast('請先在百家樂大廳登入會員！'); return; }
-
-      if (pendingBet && pendingBet.id === id) {
-        pendingBet.amount += curChip;
-      } else {
-        pendingBet = { id: id, label: title, amount: curChip, odds: oddsVal, maxLimit: maxLimit, fn: checkFn };
-      }
-      updateAllNumbers();
+// PK10_PART_12
+  function makeBox(id, title, odds, maxLim, cls) {
+    var d = document.createElement('div');
+    d.className = 'pkr-box ' + cls;
+    d.setAttribute('data-id', id);
+    d.innerHTML = '<div class="pkr-btitle">' + title + '</div><div class="pkr-bodds">1:' + odds + '</div>';
+    d.onclick = function() {
+      if (getPeriod().elap >= 20000) { toast('開獎中請稍候'); return; }
+      if (!getUser()) { toast('請先登入會員'); return; }
+      if (pending && pending.id === id) pending.amount += chipVal;
+      else pending = { id: id, label: title, amount: chipVal, odds: odds, max: maxLim };
+      refreshUI();
     };
-    return div;
-  }
-  function syncRenderHistoryAndRoad(latestEpoch) {
-    drawHistoryList = new Array();
-    roadHistory = new Array();
-    var d = new Date(Date.now() + 8 * 3600 * 1000);
-    var dayStr = d.toISOString().slice(2, 10).replace(/-/g, '');
-
-    for (var k = 24; k >= 1; k--) {
-      var ep = latestEpoch - k;
-      var seq = String((ep % 3456) + 1).padStart(4, '0');
-      var iss = dayStr + seq;
-      var res = syncedDrawByEpoch(ep);
-      drawHistoryList.push({ issue: iss, res: res });
-      var sum = res.at(0) + res.at(1);
-      roadHistory.push(sum >= 12 ? '大' : '小');
-    }
-
-    var lastItem = drawHistoryList.at(drawHistoryList.length - 1);
-    if (lastItem) {
-      var wrap = document.getElementById('pkr-last-balls');
-      if (wrap) {
-        wrap.innerHTML = lastItem.res.map(function(n) {
-          return '<span class="pkr-ball pkb-' + n + '">' + n + '</span>';
-        }).join('');
-      }
-    }
-
-    var rGrid = document.getElementById('pkr-road-grid');
-    if (rGrid) {
-      var bCnt = 0;
-      var sCnt = 0;
-      rGrid.innerHTML = roadHistory.map(function(t) {
-        if (t === '大') bCnt++; else sCnt++;
-        var bg = t === '大' ? '#dc2626' : '#2563eb';
-        return '<div class="pkr-bead" style="background:' + bg + ';">' + t + '</div>';
-      }).join('');
-      var stEl = document.getElementById('pkr-road-stat');
-      if (stEl) stEl.textContent = '大 ' + bCnt + ' 小 ' + sCnt;
-    }
-  }
-
-  window.pkrOpenHistory = function() {
-    var box = document.getElementById('pkr-hist-list');
-    box.innerHTML = '';
-    for (var i = drawHistoryList.length - 1; i >= 0; i--) {
-      var item = drawHistoryList.at(i);
-      var r = item.res;
-      var sum = r.at(0) + r.at(1);
-      var bs = sum >= 12 ? '大' : '小';
-      var oe = sum % 2 === 1 ? '單' : '雙';
-      var lh = r.at(0) > r.at(9) ? '龍' : '虎';
-      var row = document.createElement('div');
-      row.style.cssText = 'background:#080c16;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px;';
-      row.innerHTML =
-        '<div style="display:flex;justify-content:space-between;font-size:11px;color:#9ca3af;margin-bottom:5px;">' +
-          '<span>第 <strong style="color:#fde047;">' + item.issue + '</strong> 期</span>' +
-          '<span style="color:#60a5fa;font-weight:700;">冠亞 ' + sum + ' (' + bs + oe + ') ｜ 1V10' + lh + '</span>' +
-        '</div>' +
-        '<div style="display:flex;gap:3px;">' +
-          r.map(function(n) { return '<span class="pkr-ball pkb-' + n + '">' + n + '</span>'; }).join('') +
-        '</div>';
-      box.appendChild(row);
-    }
-    document.getElementById('pkr-history-modal').style.display = 'block';
-  };
-
-  window.pkrOpenLimits = function() {
-    document.getElementById('pkr-limit-modal').style.display = 'block';
-  };
-
-  window.pkrOpenReport = function() {
-    var u = getMemberName();
-    if (!u) { showPkrToast('請先登入會員！'); return; }
-    var listEl = document.getElementById('pkr-rep-list');
-    listEl.innerHTML = '';
-    var totBet = 0;
-    var totPay = 0;
-    var totNet = 0;
-    var cnt = 0;
-
-    try {
-      var localDb = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
-      var logs = (localDb[u] && Array.isArray(localDb[u].logs)) ? localDb[u].logs.slice().reverse() : new Array();
-      for (var i = 0; i < logs.length; i++) {
-        var lg = logs.at(i);
-        if (!lg || String(lg.table || '').indexOf('極速賽車') === -1) continue;
-        cnt++;
-        var bAmt = Number(lg.bet) || 0;
-        var nAmt = Number(lg.net) || 0;
-        var pAmt = Math.max(0, Math.round((bAmt + nAmt) * 100) / 100);
-        totBet += bAmt;
-        totPay += pAmt;
-        totNet += nAmt;
-
-        var card = document.createElement('div');
-        card.style.cssText = 'background:#080c16;border:1px solid rgba(234,179,8,0.25);border-radius:8px;padding:8px 10px;font-size:11px;';
-        var netClr = nAmt > 0 ? '#4ade80' : (nAmt < 0 ? '#f87171' : '#9ca3af');
-        var stTxt = nAmt > 0 ? '已派彩' : (nAmt < 0 ? '未中獎' : '退還');
-        card.innerHTML =
-          '<div style="display:flex;justify-content:space-between;color:#9ca3af;margin-bottom:4px;">' +
-            '<span>期號: ' + (lg.gameNo || '-') + '</span>' +
-            '<span>' + (lg.date || '') + ' ' + (lg.time || '') + '</span>' +
-          '</div>' +
-          '<div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:4px;">' +
-            '<span style="color:#fde047;">極速賽車 (' + stTxt + ')</span>' +
-            '<span style="color:' + netClr + ';">輸贏: ' + (nAmt > 0 ? '+' : '') + nAmt + '</span>' +
-          '</div>' +
-          '<div style="color:#e5e7eb;line-height:1.4;">投注: ' + bAmt + ' ｜ 派彩: ' + pAmt + '<br>明細: ' + (lg.res || '') + '</div>';
-        listEl.appendChild(card);
-      }
-    } catch (e) {}
-
-    if (cnt === 0) {
-      listEl.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:24px 0;">尚無極速賽車注單紀錄</div>';
-    }
-    document.getElementById('pkr-rep-bet').textContent = totBet.toLocaleString();
-    document.getElementById('pkr-rep-pay').textContent = Math.round(totPay).toLocaleString();
-    document.getElementById('pkr-rep-net').textContent = (totNet > 0 ? '+' : '') + Math.round(totNet * 100) / 100;
-    document.getElementById('pkr-rep-net').style.color = totNet >= 0 ? '#4ade80' : '#f87171';
-    document.getElementById('pkr-report-modal').style.display = 'block';
-  };
-
-  async function syncResultToFirebase(issueStr, netVal, stakeVal, betMapObj, sideNetObj, resDesc) {
-    var u = getMemberName();
-    if (!u) return;
-    try {
-      var uUrl = FB_ROOT + '/' + encodeURIComponent(u) + '.json';
-      var res = await fetch(uUrl + '?t=' + Date.now());
-      var remote = await res.json();
-      if (!remote || typeof remote !== 'object') return;
-
-      var newBal = Math.round(((Number(remote.balance) || 0) + netVal) * 100) / 100;
-      if (newBal < 0) newBal = 0;
-
-      var logs = Array.isArray(remote.logs) ? remote.logs : new Array();
-      var now = new Date();
-      logs.push({
-        date: now.toISOString().slice(0, 10),
-        time: now.toTimeString().slice(0, 8),
-        gameNo: String(issueStr),
-        table: '極速賽車 (PK10)',
-        bet: stakeVal,
-        betMap: betMapObj,
-        sideNet: sideNetObj,
-        net: netVal,
-        res: resDesc
-      });
-
-      var ver = Date.now();
-      await fetch(uUrl, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application' + '/' + 'json' },
-        body: JSON.stringify({ balance: newBal, syncVer: ver, logs: logs })
-      });
-
-      remote.balance = newBal;
-      remote.syncVer = ver;
-      remote.logs = logs;
-      var localDb = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
-      localDb[u] = remote;
-      localStorage.setItem('bac_users_db', JSON.stringify(localDb));
-
-      if (typeof db === 'object' && db[u]) db[u] = remote;
-      if (typeof updateBalanceUI === 'function') {
-        try { updateBalanceUI(); } catch (e) {}
-      }
-      updateAllNumbers();
-    } catch (e) {}
-  }
-
-  setInterval(async function() {
-    if (!isRoomOpen || racingNow) return;
-    var u = getMemberName();
-    if (!u) return;
-    try {
-      var res = await fetch(FB_ROOT + '/' + encodeURIComponent(u) + '.json?t=' + Date.now());
-      var remote = await res.json();
-      if (remote && typeof remote.balance === 'number') {
-        var localDb = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
-        localDb[u] = remote;
-        localStorage.setItem('bac_users_db', JSON.stringify(localDb));
-        if (typeof db === 'object' && db[u]) db[u] = remote;
-        updateAllNumbers();
-      }
-    } catch (e) {}
-  }, 2000);
-  async function settleCurrentPeriod(issueStr, drawArr) {
-    var stake = 0;
-    var payout = 0;
-    var bMap = {};
-    var sNet = {};
-    var txtArr = new Array();
-
-    for (var k in confirmedBets) {
-      var b = confirmedBets[k];
-      stake += b.amount;
-      bMap[b.label] = b.amount;
-      txtArr.push(b.label + ':' + b.amount);
-      if (b.fn(drawArr)) {
-        var win = Math.round(b.amount * b.odds * 100) / 100;
-        payout += win;
-        sNet[b.label] = Math.round((win - b.amount) * 100) / 100;
-      } else {
-        sNet[b.label] = -b.amount;
-      }
-    }
-
-    if (stake > 0) {
-      var net = Math.round((payout - stake) * 100) / 100;
-      roundWinLoss = net;
-      var summary = '冠亞季:' + drawArr.at(0) + ',' + drawArr.at(1) + ',' + drawArr.at(2) + ' [' + txtArr.join('/') + ']';
-      await syncResultToFirebase(issueStr, net, stake, bMap, sNet, summary);
-      if (net > 0) {
-        showPkrToast('🎉 本局中獎 +' + net.toLocaleString() + '！');
-      } else {
-        showPkrToast('本局結算 ' + net.toLocaleString());
-      }
-    } else {
-      roundWinLoss = 0;
-    }
-
-    confirmedBets = {};
-    pendingBet = null;
-    updateAllNumbers();
+    return d;
   }
 
   window.pkrPickChip = function(v, el) {
-    curChip = v;
-    var all = document.querySelectorAll('.pkr-chip-btn');
-    for (var i = 0; i < all.length; i++) all.at(i).classList.remove('active');
-    el.classList.add('active');
+    chipVal = v;
+    var cs = document.querySelectorAll('.pkr-chip-btn');
+    for (var i = 0; i < cs.length; i++) cs.item(i).classList.remove('active');
+    if (el) el.classList.add('active');
   };
 
   window.pkrSwitchMode = function(m, el) {
-    var btns = document.querySelectorAll('.pkr-mode-btn');
-    for (var i = 0; i < btns.length; i++) btns.at(i).classList.remove('active');
-    el.classList.add('active');
+    var tabs = document.querySelectorAll('.pkr-mode-btn');
+    for (var i = 0; i < tabs.length; i++) tabs.item(i).classList.remove('active');
+    if (el) el.classList.add('active');
     document.getElementById('pkr-view-two').style.display = (m === 'two') ? 'block' : 'none';
     document.getElementById('pkr-view-pos').style.display = (m === 'pos') ? 'block' : 'none';
     document.getElementById('pkr-view-sum').style.display = (m === 'sum') ? 'block' : 'none';
   };
 
   window.pkrRenderRankBoxes = function() {
-    var idx = parseInt(document.getElementById('pkr-rank-select').value, 10);
-    var nm = RANK_LABELS.at(idx);
+    var idx = parseInt(document.getElementById('pkr-rank-select').value || '0', 10);
+    var nm = RANKS.at(idx);
     var box = document.getElementById('pkr-rank-4');
     box.innerHTML = '';
-    box.appendChild(buildBetBox('rk_b_' + idx, nm + '大', '1:1.98', 1.98, 5000, 'red', function(r) { return r.at(idx) >= 6; }));
-    box.appendChild(buildBetBox('rk_s_' + idx, nm + '小', '1:1.98', 1.98, 5000, 'blue', function(r) { return r.at(idx) <= 5; }));
-    box.appendChild(buildBetBox('rk_o_' + idx, nm + '單', '1:1.98', 1.98, 5000, 'dark', function(r) { return r.at(idx) % 2 === 1; }));
-    box.appendChild(buildBetBox('rk_e_' + idx, nm + '雙', '1:1.98', 1.98, 5000, 'dark', function(r) { return r.at(idx) % 2 === 0; }));
-    updateAllNumbers();
+    box.appendChild(makeBox('rk_b_' + idx, nm + '大', 1.98, 5000, 'red'));
+    box.appendChild(makeBox('rk_s_' + idx, nm + '小', 1.98, 5000, 'blue'));
+    box.appendChild(makeBox('rk_o_' + idx, nm + '單', 1.98, 5000, 'dark'));
+    box.appendChild(makeBox('rk_e_' + idx, nm + '雙', 1.98, 5000, 'dark'));
+    refreshUI();
   };
 
-  function renderPosBoxes() {
+  function buildPos() {
     var box = document.getElementById('pkr-pos-boxes');
     box.innerHTML = '';
-    var nm = RANK_LABELS.at(posRankIdx);
-    for (var n = 1; n <= 10; n++) {
-      (function(carNo) {
-        box.appendChild(buildBetBox('ps_' + posRankIdx + '_' + carNo, nm + carNo + '號', '1:9.85', 9.85, 800, 'dark', function(r) { return r.at(posRankIdx) === carNo; }));
-      })(n);
+    var nm = RANKS.at(posIdx);
+    for (var n = 1; n <= 10; n++) box.appendChild(makeBox('ps_' + posIdx + '_' + n, nm + n + '號', 9.85, 800, 'dark'));
+    refreshUI();
+  }
+// PK10_PART_13
+  function syncHistory(latestEp) {
+    histList = new Array(); roadList = new Array();
+    var d = new Date(Date.now() + 8 * 3600 * 1000);
+    var dayStr = d.toISOString().slice(2, 10).replace(/-/g, '');
+    for (var k = 24; k >= 1; k--) {
+      var ep = latestEp - k;
+      var iss = dayStr + String((ep % 3456) + 1).padStart(4, '0');
+      var res = syncedDraw(ep);
+      histList.push({ issue: iss, res: res });
+      roadList.push((res.at(0) + res.at(1)) >= 12 ? '大' : '小');
     }
-    updateAllNumbers();
+    var last = histList.at(histList.length - 1);
+    if (last) {
+      document.getElementById('pkr-last-balls').innerHTML = last.res.map(function(n) {
+        return '<span class="pkr-ball pkb-' + n + '">' + n + '</span>';
+      }).join('');
+    }
+    var bCnt = 0, sCnt = 0;
+    document.getElementById('pkr-road-grid').innerHTML = roadList.map(function(t) {
+      if (t === '大') bCnt++; else sCnt++;
+      return '<div class="pkr-bead" style="background:' + (t === '大' ? '#dc2626' : '#2563eb') + ';">' + t + '</div>';
+    }).join('');
+    document.getElementById('pkr-road-stat').textContent = '大 ' + bCnt + ' 小 ' + sCnt;
   }
 
-  window.pkrOpenRoom = function() {
-    isRoomOpen = true;
-    document.getElementById('pk10-room-overlay').style.display = 'block';
-    updateAllNumbers();
+  window.pkrOpenHistory = function() {
+    var box = document.getElementById('pkr-hist-list'); box.innerHTML = '';
+    for (var i = histList.length - 1; i >= 0; i--) {
+      var it = histList.at(i), r = it.res, sum = r.at(0) + r.at(1);
+      var div = document.createElement('div');
+      div.style.cssText = 'background:#080c16;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px;';
+      div.innerHTML = '<div style="display:flex;justify-content:space-between;font-size:11px;color:#9ca3af;margin-bottom:4px;"><span>第 <strong style="color:#fde047;">' + it.issue + '</strong> 期</span><span>冠亞 ' + sum + (sum>=12?'大':'小') + '</span></div><div style="display:flex;gap:3px;">' + r.map(function(n){return '<span class="pkr-ball pkb-'+n+'">'+n+'</span>';}).join('') + '</div>';
+      box.appendChild(div);
+    }
+    document.getElementById('pkr-history-modal').style.display = 'block';
   };
 
-  window.pkrCloseRoom = function() {
-    isRoomOpen = false;
-    document.getElementById('pk10-room-overlay').style.display = 'none';
+  window.pkrOpenLimits = function() { document.getElementById('pkr-limit-modal').style.display = 'block'; };
+
+  window.pkrOpenReport = function() {
+    var u = getUser(); if (!u) return;
+    var listEl = document.getElementById('pkr-rep-list'); listEl.innerHTML = '';
+    var tb = 0, tp = 0, tn = 0;
+    try {
+      var ldb = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
+      var logs = (ldb[u] && Array.isArray(ldb[u].logs)) ? ldb[u].logs.slice().reverse() : new Array();
+      for (var i = 0; i < logs.length; i++) {
+        var lg = logs.at(i);
+        if (!lg || String(lg.table || '').indexOf('極速賽車') === -1) continue;
+        var b = Number(lg.bet) || 0, n = Number(lg.net) || 0, p = Math.max(0, Math.round((b + n) * 100) / 100);
+        tb += b; tp += p; tn += n;
+        var c = document.createElement('div');
+        c.style.cssText = 'background:#080c16;border:1px solid rgba(234,179,8,0.25);border-radius:8px;padding:8px;font-size:11px;';
+        c.innerHTML = '<div style="display:flex;justify-content:space-between;color:#9ca3af;"><span>期號:' + lg.gameNo + '</span><span>' + lg.time + '</span></div><div style="display:flex;justify-content:space-between;font-weight:800;margin:3px 0;"><span style="color:#fde047;">極速賽車</span><span style="color:' + (n>=0?'#4ade80':'#f87171') + ';">' + (n>0?'+':'') + n + '</span></div><div>投注:' + b + ' ｜ ' + lg.res + '</div>';
+        listEl.appendChild(c);
+      }
+    } catch (e) {}
+    document.getElementById('pkr-rep-bet').textContent = tb;
+    document.getElementById('pkr-rep-pay').textContent = Math.round(tp);
+    document.getElementById('pkr-rep-net').textContent = (tn > 0 ? '+' : '') + Math.round(tn * 100) / 100;
+    document.getElementById('pkr-report-modal').style.display = 'block';
   };
+// PK10_PART_14
+  var dash = 0;
+  function drawLoop() {
+    var cvs = document.getElementById('pkrCanvas');
+    if (isOpen && cvs) {
+      var ctx = cvs.getContext('2d');
+      var w = cvs.parentElement.clientWidth || 360;
+      var h = cvs.parentElement.clientHeight || 210;
+      if (cvs.width !== w) cvs.width = w;
+      if (cvs.height !== h) cvs.height = h;
 
-  var syncedLastEpoch = 0;
+      var st = getPeriod(), isRun = st.elap >= 20000, order = syncedDraw(st.ep);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#0b101d'; ctx.fillRect(0, 0, w, h);
 
-  function initPKRoom() {
+      var imgs = document.querySelectorAll('img');
+      for (var m = 0; m < imgs.length; m++) {
+        if (imgs.item(m).src && imgs.item(m).naturalWidth > 20) {
+          ctx.save(); ctx.globalAlpha = 0.18;
+          ctx.drawImage(imgs.item(m), (w - 110) / 2, (h - 110) / 2 + 10, 110, 110);
+          ctx.restore(); break;
+        }
+      }
+
+      var topY = 30, laneH = (h - topY) / 10;
+      ctx.strokeStyle = 'rgba(234,179,8,0.22)';
+      for (var l = 1; l < 10; l++) {
+        ctx.beginPath(); ctx.setLineDash(new Array(14, 14)); ctx.lineDashOffset = -dash;
+        ctx.moveTo(0, topY + l * laneH); ctx.lineTo(w, topY + l * laneH); ctx.stroke();
+      }
+      ctx.setLineDash(new Array());
+
+      var fx = isRun ? (w - 38) : 78;
+      for (var r = 0; r < (h - topY) / 6; r++) {
+        for (var c = 0; c < 3; c++) {
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#fff' : '#090d16';
+          ctx.fillRect(fx + c * 6, topY + r * 6, 6, 6);
+        }
+      }
+
+      for (var i = 0; i < cars.length; i++) {
+        var car = cars.at(i), cy = topY + car.lane * laneH + laneH * 0.14, ch = Math.max(12, laneH * 0.72), cw = 46;
+        if (!isRun) { car.x = 24; }
+        else {
+          var prog = Math.min(1, (st.elap - 20000) / 4500);
+          var endX = w - 84 - order.indexOf(car.num) * ((w - 135) / 10);
+          if (prog < 0.72) car.x = Math.max(16, 26 + (w * 0.55) * (prog / 0.72) + Math.sin(st.elap * 0.009 + car.num * 1.6) * 26);
+          else car.x = car.x + (endX - car.x) * (1 - Math.pow(1 - (prog - 0.72) / 0.28, 3)) * 0.3;
+          ctx.fillStyle = 'rgba(251,191,36,0.9)'; ctx.beginPath();
+          ctx.moveTo(car.x - 2, cy + ch * 0.3); ctx.lineTo(car.x - 16, cy + ch * 0.5); ctx.lineTo(car.x - 2, cy + ch * 0.7); ctx.fill();
+        }
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(car.x, cy + 1, 5, ch - 2); ctx.fillRect(car.x + 7, cy - 1.5, 9, 3);
+        ctx.fillRect(car.x + 7, cy + ch - 1.5, 9, 3); ctx.fillRect(car.x + cw - 16, cy - 1.5, 9, 3); ctx.fillRect(car.x + cw - 16, cy + ch - 1.5, 9, 3);
+        ctx.fillStyle = car.color; ctx.beginPath();
+        ctx.moveTo(car.x + 4, cy + 2); ctx.lineTo(car.x + cw - 8, cy + 2); ctx.lineTo(car.x + cw, cy + ch * 0.5);
+        ctx.lineTo(car.x + cw - 8, cy + ch - 2); ctx.lineTo(car.x + 4, cy + ch - 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif';
+        ctx.fillText(car.num, car.x + (car.num === 10 ? 14 : 17), cy + ch * 0.76);
+      }
+      if (isRun) dash += 18;
+    }
+    requestAnimationFrame(drawLoop);
+  }
+// PK10_PART_15
+  var doneEp = 0;
+  setInterval(async function() {
+    var st = getPeriod();
+    var issEl = document.getElementById('pkr-issue-no'); if (issEl) issEl.textContent = st.issue;
+    var secEl = document.getElementById('pkr-sec-circle'), pillEl = document.getElementById('pkr-status-pill');
+
+    if (st.elap < 20000) {
+      var rem = Math.ceil((20000 - st.elap) / 1000);
+      if (secEl) { secEl.classList.remove('racing'); secEl.textContent = rem; }
+      if (pillEl) pillEl.textContent = '下注倒數 ' + rem + 's';
+    } else {
+      if (pending) { pending = null; refreshUI(); }
+      if (secEl) { secEl.classList.add('racing'); secEl.textContent = '賽'; }
+      if (pillEl) pillEl.textContent = '極速衝刺開獎中...';
+
+      if (st.elap >= 24600 && doneEp !== st.ep) {
+        doneEp = st.ep;
+        var draw = syncedDraw(st.ep);
+        syncHistory(st.ep + 1);
+        var stake = 0, pay = 0, bMap = {}, sNet = {}, txt = new Array(), sum = draw.at(0) + draw.at(1);
+        for (var k in confirmed) {
+          var b = confirmed[k]; stake += b.amount; bMap[b.label] = b.amount; txt.push(b.label + ':' + b.amount);
+          var won = false;
+          if (k === 'gy_b' && sum >= 12) won = true; else if (k === 'gy_s' && sum <= 11) won = true;
+          else if (k === 'gy_11' && sum === 11) won = true; else if (k === 'gy_o' && sum % 2 === 1) won = true;
+          else if (k === 'lh_d' && draw.at(0) > draw.at(9)) won = true; else if (k === 'lh_t' && draw.at(0) < draw.at(9)) won = true;
+          else if (k.indexOf('rk_') === 0) {
+            var p = k.split('_'), v = draw.at(parseInt(p.at(2), 10));
+            if ((p.at(1)==='b'&&v>=6)||(p.at(1)==='s'&&v<=5)||(p.at(1)==='o'&&v%2===1)||(p.at(1)==='e'&&v%2===0)) won = true;
+          } else if (k.indexOf('ps_') === 0) {
+            var pp = k.split('_'); if (draw.at(parseInt(pp.at(1), 10)) === parseInt(pp.at(2), 10)) won = true;
+          } else if (k.indexOf('sm_') === 0) { if (sum === parseInt(k.split('_').at(1), 10)) won = true; }
+          if (won) { var w = Math.round(b.amount * b.odds * 100) / 100; pay += w; sNet[b.label] = Math.round((w - b.amount) * 100) / 100; }
+          else sNet[b.label] = -b.amount;
+        }
+        if (stake > 0) {
+          roundNet = Math.round((pay - stake) * 100) / 100;
+          var u = getUser();
+          if (u) {
+            try {
+              var uUrl = FB_ROOT + '/' + encodeURIComponent(u) + '.json';
+              var r = await (await fetch(uUrl + '?t=' + Date.now())).json();
+              if (r) {
+                var nb = Math.max(0, Math.round(((Number(r.balance) || 0) + roundNet) * 100) / 100);
+                var lgs = Array.isArray(r.logs) ? r.logs : new Array();
+                var dt = new Date();
+                lgs.push({ date: dt.toISOString().slice(0,10), time: dt.toTimeString().slice(0,8), gameNo: st.issue, table: '極速賽車 (PK10)', bet: stake, betMap: bMap, sideNet: sNet, net: roundNet, res: '冠亞季:' + draw.at(0) + ',' + draw.at(1) + ',' + draw.at(2) + ' [' + txt.join('/') + ']' });
+                await fetch(uUrl, { method: 'PATCH', headers: { 'Content-Type': 'application' + '/' + 'json' }, body: JSON.stringify({ balance: nb, syncVer: Date.now(), logs: lgs }) });
+                r.balance = nb; r.logs = lgs;
+                var ldb = JSON.parse(localStorage.getItem('bac_users_db') || '{}'); ldb[u] = r; localStorage.setItem('bac_users_db', JSON.stringify(ldb));
+              }
+            } catch (e) {}
+          }
+        } else roundNet = 0;
+        confirmed = {}; refreshUI();
+      }
+    }
+  }, 150);
+
+  window.pkrOpenRoom = function() { isOpen = true; document.getElementById('pk10-room-overlay').style.display = 'block'; refreshUI(); };
+  window.pkrCloseRoom = function() { isOpen = false; document.getElementById('pk10-room-overlay').style.display = 'none'; };
+
+  function boot() {
     var t3 = document.getElementById('pkr-top-3');
     if (t3 && t3.children.length === 0) {
-      t3.appendChild(buildBetBox('gy_b', '冠亞大', '1:2.18', 2.18, 5000, 'dark', function(r) { return (r.at(0) + r.at(1)) >= 12; }));
-      t3.appendChild(buildBetBox('gy_11', '冠亞11', '1:8.60', 8.60, 1000, 'dark', function(r) { return (r.at(0) + r.at(1)) === 11; }));
-      t3.appendChild(buildBetBox('gy_s', '冠亞小', '1:1.78', 1.78, 5000, 'dark', function(r) { return (r.at(0) + r.at(1)) <= 11; }));
-
+      t3.appendChild(makeBox('gy_b', '冠亞大', 2.18, 5000, 'dark')); t3.appendChild(makeBox('gy_11', '冠亞11', 8.60, 1000, 'dark')); t3.appendChild(makeBox('gy_s', '冠亞小', 1.78, 5000, 'dark'));
       var m3 = document.getElementById('pkr-mid-3');
-      m3.appendChild(buildBetBox('lh_d', '1V10龍', '1:1.98', 1.98, 5000, 'blue', function(r) { return r.at(0) > r.at(9); }));
-      m3.appendChild(buildBetBox('gy_o', '冠亞單', '1:1.78', 1.78, 5000, 'green', function(r) { return (r.at(0) + r.at(1)) % 2 === 1; }));
-      m3.appendChild(buildBetBox('lh_t', '1V10虎', '1:1.98', 1.98, 5000, 'red', function(r) { return r.at(0) < r.at(9); }));
-
+      m3.appendChild(makeBox('lh_d', '1V10龍', 1.98, 5000, 'blue')); m3.appendChild(makeBox('gy_o', '冠亞單', 1.78, 5000, 'green')); m3.appendChild(makeBox('lh_t', '1V10虎', 1.98, 5000, 'red'));
       window.pkrRenderRankBoxes();
-
       var pTabs = document.getElementById('pkr-pos-tabs');
       for (var i = 0; i < 10; i++) {
         (function(idx) {
-          var sp = document.createElement('span');
-          sp.textContent = RANK_LABELS.at(idx);
-          sp.style.cssText = 'padding:3px 7px;border-radius:6px;font-size:11px;cursor:pointer;background:#161d2e;border:1px solid #334155;color:#cbd5e1;';
-          sp.onclick = function() { posRankIdx = idx; renderPosBoxes(); };
-          pTabs.appendChild(sp);
+          var sp = document.createElement('span'); sp.textContent = RANKS.at(idx);
+          sp.style.cssText = 'padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;background:#161d2e;border:1px solid #334155;color:#fde047;';
+          sp.onclick = function() { posIdx = idx; buildPos(); }; pTabs.appendChild(sp);
         })(i);
       }
-      renderPosBoxes();
-
+      buildPos();
       var sBox = document.getElementById('pkr-sum-boxes');
-      for (var s = 3; s <= 19; s++) {
-        (function(sv) {
-          sBox.appendChild(buildBetBox('sm_' + sv, '和值' + sv, '1:' + SUM_ODDS_MAP[sv], SUM_ODDS_MAP[sv], SUM_MAX_MAP[sv], 'dark', function(r) { return (r.at(0) + r.at(1)) === sv; }));
-        })(s);
-      }
-
-      var initInfo = getGlobalPeriodInfo();
-      syncRenderHistoryAndRoad(initInfo.epoch);
-      startCanvasEngine();
+      for (var s = 3; s <= 19; s++) sBox.appendChild(makeBox('sm_' + s, '和值' + s, SUM_ODDS[s], SUM_MAX[s], 'dark'));
+      syncHistory(getPeriod().ep); requestAnimationFrame(drawLoop);
     }
-
     if (!document.getElementById('pk10-lobby-btn')) {
       var btns = document.querySelectorAll('button, div, span, a');
       for (var j = 0; j < btns.length; j++) {
-        var el = btns.at(j);
+        var el = btns.item(j);
         if (el.children.length === 0 && el.textContent.trim() === '多桌廳') {
-          var raceBtn = el.cloneNode(true);
-          raceBtn.id = 'pk10-lobby-btn';
-          raceBtn.textContent = '極速賽車';
-          raceBtn.removeAttribute('onclick');
-          raceBtn.style.marginLeft = '6px';
-          raceBtn.onclick = function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            window.pkrOpenRoom();
-          };
-          el.parentNode.insertBefore(raceBtn, el.nextSibling);
-          break;
+          var rb = el.cloneNode(true); rb.id = 'pk10-lobby-btn'; rb.textContent = '極速賽車'; rb.removeAttribute('onclick'); rb.style.marginLeft = '6px';
+          rb.onclick = function(e) { e.preventDefault(); e.stopPropagation(); window.pkrOpenRoom(); };
+          el.parentNode.insertBefore(rb, el.nextSibling); break;
         }
       }
     }
   }
-
-  setInterval(function() {
-    var st = getGlobalPeriodInfo();
-    var issEl = document.getElementById('pkr-issue-no');
-    if (issEl) issEl.textContent = st.issue;
-
-    var secCircle = document.getElementById('pkr-sec-circle');
-    var statusPill = document.getElementById('pkr-status-pill');
-
-    if (st.elapsed < 20000) {
-      if (racingNow) {
-        racingNow = false;
-        for (var i = 0; i < raceCars.length; i++) raceCars.at(i).x = 24;
-      }
-      var rem = Math.ceil((20000 - st.elapsed) / 1000);
-      if (secCircle) {
-        secCircle.classList.remove('racing');
-        secCircle.textContent = rem;
-      }
-      if (statusPill) statusPill.textContent = '下注倒數 ' + rem + 's';
-    } else {
-      if (!racingNow) {
-        racingNow = true;
-        if (pendingBet) {
-          pendingBet = null;
-          updateAllNumbers();
-        }
-      }
-      if (secCircle) {
-        secCircle.classList.add('racing');
-        secCircle.textContent = '賽';
-      }
-      if (statusPill) statusPill.textContent = '極速衝刺開獎中...';
-
-      var targetDraw = syncedDrawByEpoch(st.epoch);
-      var cvs = document.getElementById('pkrCanvas');
-      var w = cvs ? cvs.width : 360;
-      var raceProg = Math.min(1, (st.elapsed - 20000) / 4500);
-
-      for (var c = 0; c < raceCars.length; c++) {
-        var car = raceCars.at(c);
-        var rIdx = targetDraw.indexOf(car.num);
-        var endX = w - 84 - rIdx * ((w - 135) / 10);
-        if (raceProg < 0.72) {
-          var wave = Math.sin(st.elapsed * 0.009 + car.num * 1.6) * 28;
-          car.x = Math.max(15, 25 + (w * 0.55) * (raceProg / 0.72) + wave);
-        } else {
-          var fr = (raceProg - 0.72) / 0.28;
-          car.x = car.x + (endX - car.x) * (1 - Math.pow(1 - fr, 3)) * 0.3;
-        }
-      }
-
-      if (st.elapsed >= 24600 && syncedLastEpoch !== st.epoch) {
-        syncedLastEpoch = st.epoch;
-        syncRenderHistoryAndRoad(st.epoch + 1);
-        settleCurrentPeriod(st.issue, targetDraw);
-      }
-    }
-  }, 100);
-
-  initPKRoom();
-  setInterval(initPKRoom, 800);
+  boot(); setInterval(boot, 800);
 })();
 </script>
-    <script>
-(function() {
-  function forceAddPKBtn() {
-    if (document.getElementById('pk10-lobby-btn')) return;
-    var nodes = document.getElementsByTagName('*');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (el.children.length === 0 && el.textContent && el.textContent.trim() === '多桌廳') {
-        var btn = el.cloneNode(true);
-        btn.id = 'pk10-lobby-btn';
-        btn.textContent = '極速賽車';
-        btn.removeAttribute('onclick');
-        btn.style.marginLeft = '6px';
-        btn.onclick = function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (typeof window.pkrOpenRoom === 'function') {
-            window.pkrOpenRoom();
-          } else {
-            var room = document.getElementById('pk10-room-overlay');
-            if (room) room.style.display = 'block';
-          }
-        };
-        el.parentNode.insertBefore(btn, el.nextSibling);
-        break;
-      }
-    }
-  }
-  forceAddPKBtn();
-  setInterval(forceAddPKBtn, 500);
-})();
-</script>
-
 </body>
 </html>
