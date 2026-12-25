@@ -4259,6 +4259,38 @@ setInterval(() => {
 })();
 </script>
 
+<script>
+(function() {
+  function attachPKBtn() {
+    if (document.getElementById('pk10-lobby-btn')) return;
+    var all = document.querySelectorAll('button, div, span, a');
+    for (var i = 0; i < all.length; i++) {
+      var el = all.item(i);
+      if (el && el.children.length === 0 && el.textContent.trim() === '多桌廳') {
+        var btn = el.cloneNode(true);
+        btn.id = 'pk10-lobby-btn';
+        btn.textContent = '極速賽車';
+        btn.removeAttribute('onclick');
+        btn.style.marginLeft = '6px';
+        btn.onclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof window.pkrOpenRoom === 'function') {
+            window.pkrOpenRoom();
+          } else {
+            var ov = document.getElementById('pk10-room-overlay');
+            if (ov) ov.style.display = 'block';
+          }
+        };
+        el.parentNode.insertBefore(btn, el.nextSibling);
+        break;
+      }
+    }
+  }
+  attachPKBtn();
+  setInterval(attachPKBtn, 600);
+})();
+</script>
 
 </body>
 </html>
