@@ -3358,6 +3358,7 @@ setInterval(() => {
     var seq = String((ep % 3456) + 1).padStart(4, '0');
     return { issue: dayStr + seq, ep: ep, elap: elap };
   }
+
   function getUser() {
     if (typeof currentUser === 'string' && currentUser.trim() && currentUser.trim() !== '黑峰') {
       return currentUser.trim();
@@ -3366,24 +3367,14 @@ setInterval(() => {
     if (inp && inp.value && inp.value.trim() && inp.value.trim() !== '黑峰') {
       return inp.value.trim();
     }
-    var spans = document.querySelectorAll('body > div span, body > div div');
-    for (var i = 0; i < spans.length; i++) {
-      var el = spans.item(i);
-      if (el && el.id !== 'pkr-user-name' && el.children.length === 0) {
-        var txt = (el.textContent || '').replace('👑', '').trim();
-        if (txt && txt.length <= 16 && txt !== '黑峰' && txt !== '極速賽車' && txt !== '尊爵會員' && txt !== '未登入') {
-          var pTxt = (el.parentElement && el.parentElement.textContent) || '';
-          if (pTxt.indexOf('👑') !== -1 && pTxt.indexOf('極速賽車') === -1) {
-            return txt;
-          }
-        }
-      }
-    }
     try {
       var dbObj = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
       var best = '', mv = 0;
       for (var k in dbObj) {
-        if (k !== '黑峰' && (dbObj[k].syncVer || 0) > mv) { mv = dbObj[k].syncVer; best = k; }
+        if (k && k !== '黑峰' && k.indexOf('廳') === -1 && k.indexOf('(') === -1) {
+          var ver = Number(dbObj[k].syncVer) || 1;
+          if (ver >= mv) { mv = ver; best = k; }
+        }
       }
       return best;
     } catch (e) { return ''; }
@@ -3397,6 +3388,7 @@ setInterval(() => {
     } catch (e) {}
     return 0;
   }
+
 // PK10_PART_11
   function toast(msg) {
     var el = document.getElementById('pkr-toast');
