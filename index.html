@@ -3896,13 +3896,12 @@ setInterval(() => {
 .l5-num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .l5-cell {
   background: #0f141f; border: 1px solid #1f2937; border-radius: 6px;
-  padding: 7px 4px; text-align: center; cursor: pointer; user-select: none; position: relative;
+  padding: 7px 4px; text-align: center; cursor: pointer; user-select: none;
 }
 .l5-cell.picked {
   background: rgba(234, 179, 8, 0.22); border: 1.5px solid #fde047;
   box-shadow: inset 0 0 10px rgba(234, 179, 8, 0.3);
 }
-.l5-cell.blocked { border-color: #1f2937; }
 .l5-cnum { font-size: 15px; font-weight: 900; margin-bottom: 2px; }
 .l5-cnum.r { color: #f87171; }
 .l5-cnum.b { color: #38bdf8; }
@@ -3929,7 +3928,7 @@ setInterval(() => {
   background: rgba(3, 6, 12, 0.88); padding: 16px; overflow-y: auto;
 }
 </style>
-    <!-- L539_PART_05 -->
+<!-- L539_PART_05 -->
 <div id="l539-overlay">
   <div class="l5-top">
     <div class="l5-back" onclick="l5Close()">←</div>
@@ -3950,13 +3949,13 @@ setInterval(() => {
 
   <div class="l5-notice" id="l5-notice-box">
     <div class="l5-notice-title">【今彩539】『期數 <span id="l5-cur-issue">26313</span>』</div>
-    <div style="text-align:center;font-weight:700;" id="l5-notice-sub">擋牌通知（20:25 封盤 / 20:30 開獎 / 21:00 抓牌派彩）</div>
-    <div id="l5-block-txt" style="margin-top:2px;font-weight:600;"></div>
+    <div style="text-align:center;font-weight:700;" id="l5-notice-sub">每週一至週六 20:25 封盤 / 20:30 開獎 / 21:00 抓牌派彩</div>
+    <div id="l5-block-txt" style="margin-top:2px;font-weight:600;text-align:center;">全盤固定高賠率（無擋牌限制）</div>
   </div>
 <!-- L539_PART_06 -->
   <div class="l5-body">
     <div class="l5-sidebar">
-      <div class="l5-side-btn" onclick="l5ToggleNotice()">擋牌<br>公告</div>
+      <div class="l5-side-btn" onclick="l5ToggleNotice()">開獎<br>公告</div>
       <div class="l5-side-btn" onclick="l5SwitchSide('history', this)">歷史</div>
       <div class="l5-side-btn" onclick="l5SwitchSide('analysis', this)">分析</div>
       <div class="l5-side-btn active" id="l5-side-bet" onclick="l5SwitchSide('bet', this)">投注</div>
@@ -4004,8 +4003,7 @@ setInterval(() => {
     </div>
     <div style="padding:14px 12px;text-align:center;">
       <div id="l5-m-sub" style="font-size:13px;font-weight:800;color:#334155;margin-bottom:4px;">連碼-連碼快速</div>
-      <div id="l5-m-picks" style="font-size:14px;font-weight:900;color:#dc2626;margin-bottom:10px;word-break:break-all;"></div>
-      <div id="l5-m-warn" style="font-size:11px;font-weight:800;color:#b45309;margin-bottom:8px;"></div>
+      <div id="l5-m-picks" style="font-size:14px;font-weight:900;color:#dc2626;margin-bottom:12px;word-break:break-all;"></div>
       <div id="l5-m-rows" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
       <div style="display:flex;justify-content:center;gap:6px;margin-bottom:12px;">
         <button onclick="l5AddChip(1)" style="width:42px;height:32px;border-radius:16px;border:2px solid #16a34a;background:#fff;color:#15803d;font-weight:900;font-size:12px;cursor:pointer;">1</button>
@@ -4029,14 +4027,12 @@ setInterval(() => {
 <script>
 (function() {
   var FB_ROOT = 'https:' + '//' + 'my-boss-d0c42-default-rtdb' + '.' + 'firebaseio.com' + '/bac/users';
-  var FB_POOL = 'https:' + '//' + 'my-boss-d0c42-default-rtdb' + '.' + 'firebaseio.com' + '/bac/l539_pool';
   var FB_RES = 'https:' + '//' + 'my-boss-d0c42-default-rtdb' + '.' + 'firebaseio.com' + '/bac/l539_results';
-  var RED_BALLS = new Array(1, 2, 7, 8, 12, 13, 18, 19, 23, 24, 25, 29, 34, 35);
-  var BLUE_BALLS = new Array(3, 4, 9, 10, 14, 15, 20, 26, 31, 37);
+  var RED_BALLS = new Array(1, 2, 7, 8, 12, 13, 18, 19, 23, 24, 29, 30, 34, 35);
+  var BLUE_BALLS = new Array(3, 4, 9, 10, 14, 15, 20, 25, 26, 31, 36, 37);
   var ZODIAC_NAMES = new Array('馬', '蛇', '龍', '兔', '虎', '牛', '鼠', '豬', '狗', '雞', '猴', '羊');
 
   var isL5Open = false, playMode = 'combo', subOpt = 2, pickedSet = new Array();
-  var livePoolMap = {};
 
   var REAL_539_DB = {
     26312: { t: '12-26 20:33:40', n: new Array(25, 7, 34, 30, 27) },
@@ -4044,8 +4040,8 @@ setInterval(() => {
     26310: { t: '12-24 20:34:36', n: new Array(26, 14, 15, 16, 7) },
     26309: { t: '12-23 20:34:15', n: new Array(36, 16, 12, 32, 37) },
     26308: { t: '12-22 20:33:52', n: new Array(22, 6, 36, 7, 38) },
-    26307: { t: '12-21 20:33:41', n: new Array(12, 18, 25, 31, 39) },
-    26306: { t: '12-19 20:34:05', n: new Array(3, 11, 19, 28, 35) },
+    26307: { t: '12-21 20:33:41', n: new Array(23, 20, 26, 24, 19) },
+    26306: { t: '12-19 20:34:05', n: new Array(11, 28, 39, 35, 20) },
     26305: { t: '12-18 20:33:29', n: new Array(8, 14, 21, 29, 33) },
     26304: { t: '12-17 20:34:11', n: new Array(2, 9, 17, 24, 36) },
     26303: { t: '12-16 20:33:50', n: new Array(5, 13, 20, 30, 38) }
@@ -4053,7 +4049,6 @@ setInterval(() => {
 
   function pad2(n) { return n < 10 ? ('0' + n) : String(n); }
   function pad3(n) { return n < 10 ? ('00' + n) : (n < 100 ? ('0' + n) : String(n)); }
-
 // L539_PART_09
   function getBallColor(n) {
     if (RED_BALLS.indexOf(n) !== -1) return 'r';
@@ -4086,7 +4081,7 @@ setInterval(() => {
   function get539DrawTime(issueNum) {
     var rec = REAL_539_DB[Number(issueNum)];
     if (rec && rec.t) return rec.t;
-    var baseDay = Date.UTC(2025, 11, 26, 20, 33, 40);
+    var baseDay = Date.UTC(2026, 11, 26, 20, 33, 40);
     var d = new Date(baseDay + (Number(issueNum) - 26312) * 86400000);
     return pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' 20:33:45';
   }
@@ -4101,11 +4096,6 @@ setInterval(() => {
       }
     } catch (e) {}
   }
-
-  function getBlockedNums(issueNum) {
-    return new Array('01', '02', '05', '10', '13', '18', '25', '31');
-  }
-
 // L539_PART_10
   function calcTaiHao(drawNums) {
     var s = drawNums.slice().sort(function(a, b) { return a - b; });
@@ -4123,11 +4113,10 @@ setInterval(() => {
     var twNow = new Date(Date.now() + 8 * 3600 * 1000);
     var shifted = new Date(twNow.getTime() - 21 * 3600 * 1000);
     var target = new Date(Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate(), 20, 30, 0) + 86400000);
-    // 週日不開獎，自動順延至週一 20:30（產生 42+ 小時倒數）
     if (target.getUTCDay() === 0) target.setUTCDate(target.getUTCDate() + 1);
 
     var diffSec = Math.floor((target.getTime() - twNow.getTime()) / 1000);
-    var baseAnchor = Date.UTC(2025, 11, 29, 20, 30, 0);
+    var baseAnchor = Date.UTC(2026, 11, 28, 20, 30, 0);
     var diffDays = Math.round((target.getTime() - baseAnchor) / 86400000);
     var sundays = Math.floor(diffDays / 7);
     var issueNo = 26313 + (diffDays - sundays);
@@ -4148,7 +4137,6 @@ setInterval(() => {
 
     return { issue: String(issueNo), shortPrev: shortNo, countdown: cdText, isClosed: isClosed };
   }
-
 // L539_PART_11
   function l5GetUser() {
     if (typeof currentUser === 'string' && currentUser.trim() && currentUser.trim() !== '黑峰') return currentUser.trim();
@@ -4184,15 +4172,6 @@ setInterval(() => {
     return Math.round(num / den);
   }
 
-  function getDynamicBallOdds(baseOdds, codeStr) {
-    var vol = Number(livePoolMap[codeStr]) || 0;
-    if (vol <= 0) return baseOdds;
-    var dropSteps = Math.floor(vol / 1000);
-    if (dropSteps <= 0) return baseOdds;
-    var ratio = Math.max(0.88, 1 - dropSteps * 0.015);
-    return Math.round(baseOdds * ratio * 10) / 10;
-  }
-// L539_PART_12
   function getPlayRule() {
     if (playMode === 'combo') {
       if (subOpt === 2) return { name: '二星連碼', odds: 70.6, min: 10, max: 200, need: 2, isComb: true };
@@ -4224,7 +4203,7 @@ setInterval(() => {
     if (playMode === 'taihao') return { name: '台號', odds: 16.5, min: 20, max: 800, need: 1 };
     return { name: '特三', odds: 680, min: 10, max: 20, need: 1 };
   }
-// L539_PART_13
+// L539_PART_12
   function renderSubTabs() {
     var bar = document.getElementById('l5-sub-bar');
     if (!bar) return;
@@ -4248,9 +4227,9 @@ setInterval(() => {
     }
   }
 
-  function makeGridCell(code, label, oddsTxt, colorCls, isBlocked) {
+  function makeGridCell(code, label, oddsTxt, colorCls) {
     var div = document.createElement('div');
-    div.className = 'l5-cell' + (pickedSet.indexOf(code) !== -1 ? ' picked' : '') + (isBlocked ? ' blocked' : '');
+    div.className = 'l5-cell' + (pickedSet.indexOf(code) !== -1 ? ' picked' : '');
     div.innerHTML = '<div class="l5-cnum ' + colorCls + '">' + label + '</div><div class="l5-codds">' + oddsTxt + '</div>';
     div.onclick = function() {
       var idx = pickedSet.indexOf(code);
@@ -4266,43 +4245,41 @@ setInterval(() => {
     };
     return div;
   }
-// L539_PART_14
+// L539_PART_13
   function l5RenderGrid() {
     var grid = document.getElementById('l5-grid');
     if (!grid) return;
     grid.innerHTML = '';
-    var sch = getTaiwan539Schedule();
-    var blocked = getBlockedNums(sch.issue);
     var rule = getPlayRule();
 
     if (playMode === 'color') {
       grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
-      grid.appendChild(makeGridCell('紅波', '紅波', '2.85', 'r', false));
-      grid.appendChild(makeGridCell('藍波', '藍波', '2.85', 'b', false));
-      grid.appendChild(makeGridCell('綠波', '綠波', '2.85', 'g', false));
+      grid.appendChild(makeGridCell('紅波', '紅波', '2.85', 'r'));
+      grid.appendChild(makeGridCell('藍波', '藍波', '2.85', 'b'));
+      grid.appendChild(makeGridCell('綠波', '綠波', '2.85', 'g'));
     } else if (playMode === 'zodiac' || playMode === 'zcombo') {
       grid.style.gridTemplateColumns = 'repeat(4, 1fr)';
       for (var z = 0; z < 12; z++) {
         var zNm = ZODIAC_NAMES.at(z);
-        grid.appendChild(makeGridCell(zNm, zNm, String(rule.odds), 'y', false));
+        grid.appendChild(makeGridCell(zNm, zNm, String(rule.odds), 'y'));
       }
     } else if (playMode === 'tail') {
       grid.style.gridTemplateColumns = 'repeat(5, 1fr)';
-      for (var t = 0; t <= 9; t++) grid.appendChild(makeGridCell(t + '尾', t + '尾', String(rule.odds), 'b', false));
+      for (var t = 0; t <= 9; t++) grid.appendChild(makeGridCell(t + '尾', t + '尾', String(rule.odds), 'b'));
     } else if (playMode === 'parlay') {
       grid.style.gridTemplateColumns = 'repeat(4, 1fr)';
       for (var b = 1; b <= 5; b++) {
-        grid.appendChild(makeGridCell('第' + b + '球大', '第' + b + '球大', '1.95', 'r', false));
-        grid.appendChild(makeGridCell('第' + b + '球小', '第' + b + '球小', '1.95', 'b', false));
-        grid.appendChild(makeGridCell('第' + b + '球單', '第' + b + '球單', '1.95', 'y', false));
-        grid.appendChild(makeGridCell('第' + b + '球雙', '第' + b + '球雙', '1.95', 'g', false));
+        grid.appendChild(makeGridCell('第' + b + '球大', '第' + b + '球大', '1.95', 'r'));
+        grid.appendChild(makeGridCell('第' + b + '球小', '第' + b + '球小', '1.95', 'b'));
+        grid.appendChild(makeGridCell('第' + b + '球單', '第' + b + '球單', '1.95', 'y'));
+        grid.appendChild(makeGridCell('第' + b + '球雙', '第' + b + '球雙', '1.95', 'g'));
       }
     } else if (playMode === 'taihao') {
       grid.style.gridTemplateColumns = 'repeat(5, 1fr)';
-      for (var th = 0; th < 100; th++) { var code = pad2(th); grid.appendChild(makeGridCell(code, code, '16.5', 'y', false)); }
+      for (var th = 0; th < 100; th++) { var code = pad2(th); grid.appendChild(makeGridCell(code, code, '16.5', 'y')); }
     } else if (playMode === 'te3') {
       grid.style.gridTemplateColumns = 'repeat(5, 1fr)';
-      for (var s3 = 0; s3 < 100; s3++) { var tCode = pad3(s3); grid.appendChild(makeGridCell(tCode, tCode, '680', 'r', false)); }
+      for (var s3 = 0; s3 < 100; s3++) { var tCode = pad3(s3); grid.appendChild(makeGridCell(tCode, tCode, '680', 'r')); }
     } else {
       grid.style.gridTemplateColumns = 'repeat(4, 1fr)';
       for (var row = 1; row <= 10; row++) {
@@ -4310,15 +4287,13 @@ setInterval(() => {
           var num = row + col * 10;
           if (num > 39) { grid.appendChild(document.createElement('div')); continue; }
           var cStr = pad2(num);
-          var isBlk = (playMode === 'combo' && blocked.indexOf(cStr) !== -1);
-          var dynOdds = getDynamicBallOdds(rule.odds, cStr);
-          grid.appendChild(makeGridCell(cStr, cStr, String(dynOdds), getBallColor(num), isBlk));
+          grid.appendChild(makeGridCell(cStr, cStr, String(rule.odds), getBallColor(num)));
         }
       }
     }
     l5UpdateStat();
   }
-// L539_PART_15
+// L539_PART_14
   var activeModalInput = null;
   var modalItems = new Array();
 
@@ -4338,42 +4313,6 @@ setInterval(() => {
     }
   }
 
-  window.l5QuickPick = function(type) {
-    if (playMode !== 'combo' && playMode !== 'single' && playMode !== 'pick1' && playMode !== 'noball') return;
-    pickedSet = new Array();
-    var lim = (playMode === 'pick1' || playMode === 'noball') ? subOpt : 8;
-    for (var i = 1; i <= 39; i++) {
-      var ok = false;
-      if (type === 'big' && i >= 20) ok = true;
-      else if (type === 'small' && i <= 19) ok = true;
-      else if (type === 'odd' && i % 2 === 1) ok = true;
-      else if (type === 'even' && i % 2 === 0) ok = true;
-      else if (type === 'r' && getBallColor(i) === 'r') ok = true;
-      else if (type === 'b' && getBallColor(i) === 'b') ok = true;
-      else if (type === 'g' && getBallColor(i) === 'g') ok = true;
-      if (ok && pickedSet.length < lim) pickedSet.push(pad2(i));
-    }
-    l5RenderGrid();
-  };
-
-  function checkHasBlockedPick(issueStr) {
-    if (playMode !== 'combo') return false;
-    var blk = getBlockedNums(issueStr);
-    for (var i = 0; i < pickedSet.length; i++) {
-      if (blk.indexOf(pickedSet.at(i)) !== -1) return true;
-    }
-    return false;
-  }
-
-  function getPickedLowestOdds(baseOdds) {
-    var lowest = baseOdds;
-    for (var i = 0; i < pickedSet.length; i++) {
-      var d = getDynamicBallOdds(baseOdds, pickedSet.at(i));
-      if (d < lowest) lowest = d;
-    }
-    return lowest;
-  }
-// L539_PART_16
   window.l5AddChip = function(val) {
     if (!activeModalInput && modalItems.length > 0) activeModalInput = document.getElementById('l5-inp-0');
     if (!activeModalInput) return;
@@ -4391,10 +4330,8 @@ setInterval(() => {
     var u = l5GetUser();
     if (!u) { alert('請先在百家樂大廳登入會員！'); return; }
 
-    var hasBlk = checkHasBlockedPick(sch.issue);
     var sorted = pickedSet.slice().sort();
     modalItems = new Array();
-    var warnMsgs = new Array();
 
     if (playMode === 'combo' || playMode === 'zcombo' || (playMode === 'tail' && subOpt >= 2)) {
       if (pickedSet.length < 2) { alert('連碼玩法至少需選擇 2 個號碼！'); return; }
@@ -4404,18 +4341,10 @@ setInterval(() => {
         var cnt = nCr(pickedSet.length, st);
         var labelPrefix = playMode === 'combo' ? (st === 2 ? '二星' : (st === 3 ? '三星' : '四星')) : (st + (playMode === 'zcombo' ? '肖連' : '尾連'));
         var oddsVal = 70.6, minV = 10, maxV = 200;
-
         if (playMode === 'combo') {
-          if (st === 2) {
-            oddsVal = getPickedLowestOdds(70.6); minV = 10; maxV = 200;
-            if (hasBlk && cnt >= 46) { oddsVal = 67; warnMsgs.push('二星達46碰(含)以上擋牌下修67'); }
-          } else if (st === 3) {
-            oddsVal = getPickedLowestOdds(840); minV = 10; maxV = 40;
-            if (hasBlk && cnt >= 166) { oddsVal = 775; warnMsgs.push('三星達166碰(含)以上擋牌下修775'); }
-          } else {
-            oddsVal = getPickedLowestOdds(14848); minV = 5; maxV = 15;
-            if (hasBlk && cnt >= 331) { oddsVal = 12000; warnMsgs.push('四星達331碰(含)以上擋牌下修12000'); }
-          }
+          if (st === 2) { oddsVal = 70.6; minV = 10; maxV = 200; }
+          else if (st === 3) { oddsVal = 840; minV = 10; maxV = 40; }
+          else { oddsVal = 14848; minV = 5; maxV = 15; }
         } else if (playMode === 'zcombo') {
           oddsVal = st === 2 ? 4.3 : (st === 3 ? 11.5 : 34.0); minV = 20; maxV = st === 2 ? 3000 : (st === 3 ? 1000 : 400);
         } else {
@@ -4427,14 +4356,13 @@ setInterval(() => {
       var rule = getPlayRule();
       if (pickedSet.length < rule.need) { alert('此玩法至少需選擇 ' + rule.need + ' 項！'); return; }
       var units = (rule.isParlay || rule.isSingleGroup) ? 1 : pickedSet.length;
-      var realOdds = rule.isParlay ? Math.round(Math.pow(1.95, pickedSet.length) * 100) / 100 : getPickedLowestOdds(rule.odds);
+      var realOdds = rule.isParlay ? Math.round(Math.pow(1.95, pickedSet.length) * 100) / 100 : rule.odds;
       modalItems.push({ label: rule.name, sub: subOpt, units: units, odds: realOdds, min: rule.min, max: rule.max });
     }
-// L539_PART_17
+// L539_PART_15
     document.getElementById('l5-m-title').textContent = '今彩539 期號' + sch.issue;
     document.getElementById('l5-m-sub').textContent = (playMode === 'combo') ? '連碼-連碼快速' : modalItems.at(0).label;
     document.getElementById('l5-m-picks').textContent = sorted.join(',');
-    document.getElementById('l5-m-warn').textContent = warnMsgs.join(' ｜ ');
 
     var rowsBox = document.getElementById('l5-m-rows');
     rowsBox.innerHTML = '';
@@ -4467,7 +4395,7 @@ setInterval(() => {
     }
     document.getElementById('l5-modal-total').textContent = Math.round(grandTotal * 100) / 100;
   };
-// L539_PART_18
+// L539_PART_16
   window.l5SubmitBet = async function() {
     var sch = getTaiwan539Schedule();
     var u = l5GetUser();
@@ -4525,17 +4453,6 @@ setInterval(() => {
         body: JSON.stringify({ balance: newBal, syncVer: ver, logs: logs })
       });
 
-      try {
-        var pUrl = FB_POOL + '/' + sch.issue + '.json';
-        var curPool = (await (await fetch(pUrl)).json()) || {};
-        for (var p = 0; p < sorted.length; p++) {
-          var code = sorted.at(p);
-          curPool[code] = (Number(curPool[code]) || 0) + grandTotal;
-        }
-        await fetch(pUrl, { method: 'PATCH', headers: { 'Content-Type': 'application' + '/' + 'json' }, body: JSON.stringify(curPool) });
-        livePoolMap = curPool;
-      } catch (pe) {}
-
       remote.balance = newBal; remote.syncVer = ver; remote.logs = logs;
       var ldb = JSON.parse(localStorage.getItem('bac_users_db') || '{}');
       ldb[u] = remote; localStorage.setItem('bac_users_db', JSON.stringify(ldb));
@@ -4549,7 +4466,7 @@ setInterval(() => {
       alert('✓ 下注成功！共扣除 ' + grandTotal + ' 元（全遊戲餘額即時同步）。');
     } catch (e) { alert('後台連線失敗'); }
   };
-// L539_PART_19
+// L539_PART_17
   async function l5CheckAutoSettle() {
     await syncReal539Results();
     var u = l5GetUser();
@@ -4583,7 +4500,7 @@ setInterval(() => {
           var dCols = dNums.map(function(n) { var c = getBallColor(n); return c === 'r' ? '紅波' : (c === 'b' ? '藍波' : '綠波'); });
           for (var c1 = 0; c1 < picks.length; c1++) for (var c2 = 0; c2 < dCols.length; c2++) if (dCols.at(c2) === picks.at(c1)) winUnits++;
         }
-// L539_PART_20
+// L539_PART_18
         else if (lg.l5Mode === 'zodiac' || lg.l5Mode === 'zcombo') {
           var zHits = 0;
           for (var z = 0; z < picks.length; z++) {
@@ -4639,7 +4556,7 @@ setInterval(() => {
       l5RefreshTop();
     } catch (e) {}
   }
-// L539_PART_21
+// L539_PART_19
   var anaTab = 'res', anaOrder = 'draw', anaShowMode = 'num', anaColdMode = 'hot', anaSortDesc = false, anaPeriodCnt = 200;
 
   function mkEl(tag, css, txt, parent) {
@@ -4685,7 +4602,7 @@ setInterval(() => {
     }
     window.l5RenderAnaContent();
   };
-// L539_PART_22
+// L539_PART_20
   function renderAnaRes(body, curIss) {
     var row1 = mkEl('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;', null, body);
     var bDraw = mkEl('button', 'padding:7px;border-radius:18px;border:1px solid #cbd5e1;font-weight:800;font-size:13px;background:' + (anaOrder==='draw'?'#dbeafe;color:#1d4ed8':'#fff;color:#475569'), '開獎順序', row1);
@@ -4734,7 +4651,7 @@ setInterval(() => {
       })(modes.at(m));
     }
   }
-// L539_PART_23
+// L539_PART_21
   window.l5RenderAnaContent = function() {
     var body = document.getElementById('l5-ana-body');
     if (!body) return;
@@ -4807,24 +4724,17 @@ setInterval(() => {
       }
     }
   };
-// L539_PART_24
+// L539_PART_22
   function l5RefreshTop() {
     var sch = getTaiwan539Schedule();
     var cdEl = document.getElementById('l5-countdown');
     if (cdEl) cdEl.textContent = sch.countdown;
-    document.getElementById('l5-cur-issue').textContent = sch.issue;
-    document.getElementById('l5-prev-no').textContent = sch.shortPrev;
-    document.getElementById('l5-bal').textContent = l5GetBal().toFixed(2);
-
-    var blk = getBlockedNums(sch.issue);
-    var blkStr = blk.join('x') + 'x其他';
-    var blkEl = document.getElementById('l5-block-txt');
-    if (blkEl) {
-      blkEl.innerHTML = '';
-      mkEl('div', '', '二星:(' + blkStr + ')未滿46碰(含),以上賠率將下修67', blkEl);
-      mkEl('div', '', '三星:(' + blkStr + ')未滿166碰(含),以上賠率將下修775', blkEl);
-      mkEl('div', '', '四星:(' + blkStr + ')未滿331碰(含),以上賠率將下修12000', blkEl);
-    }
+    var curEl = document.getElementById('l5-cur-issue');
+    if (curEl) curEl.textContent = sch.issue;
+    var prevEl = document.getElementById('l5-prev-no');
+    if (prevEl) prevEl.textContent = sch.shortPrev;
+    var balEl = document.getElementById('l5-bal');
+    if (balEl) balEl.textContent = l5GetBal().toFixed(2);
 
     var prevDraw = synced539Draw(Number(sch.issue) - 1);
     var bWrap = document.getElementById('l5-last-balls');
@@ -4854,7 +4764,7 @@ setInterval(() => {
   };
 
   window.l5Clear = function() { pickedSet = new Array(); l5RenderGrid(); };
-// L539_PART_25
+
   window.l5SwitchSide = function(sec, el) {
     if (sec === 'history' || sec === 'analysis') {
       ensureAnaModal();
@@ -4896,15 +4806,6 @@ setInterval(() => {
     }
   };
 
-  async function syncLivePool() {
-    if (!isL5Open) return;
-    try {
-      var sch = getTaiwan539Schedule();
-      var res = await (await fetch(FB_POOL + '/' + sch.issue + '.json?t=' + Date.now())).json();
-      if (res && typeof res === 'object') { livePoolMap = res; l5RenderGrid(); }
-    } catch (e) {}
-  }
-
   window.l5Open = function() {
     isL5Open = true;
     document.getElementById('l539-overlay').style.display = 'block';
@@ -4912,7 +4813,6 @@ setInterval(() => {
     l5RenderGrid();
     l5RefreshTop();
     l5CheckAutoSettle();
-    syncLivePool();
   };
 
   window.l5Close = function() {
@@ -4921,7 +4821,6 @@ setInterval(() => {
   };
 
   setInterval(function() { if (isL5Open) l5RefreshTop(); }, 1000);
-  setInterval(syncLivePool, 5000);
 
   function mountL5Btn() {
     if (document.getElementById('l539-lobby-btn')) return;
